@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');const {setup}=require('./t2.js');
+(async()=>{const b=await chromium.launch();const ctx=await setup(b);const p=await ctx.newPage();p.on('dialog',d=>d.accept());const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://hp.local/old-studio.html');await p.waitForSelector('.card .thumb');await p.waitForTimeout(1500);
+const before=await p.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('__mockdb')).find(x=>x.content.site._seed==='estar'&&x.theme==='luxe').content));
+await p.goto('http://hp.local/hp-studio.html');await p.waitForSelector('.card .thumb');await p.waitForTimeout(2000);
+const after=await p.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('__mockdb')).find(x=>x.content.site._seed==='estar'&&x.theme==='luxe').content));
+const cnt=(s,w)=>s.split(w).length-1;
+for(const w of ['인정의','1인 전용','모든 진료실','멈춘 충치','감염된 신경','깨지지 않도록','정확히 시술','lxL7B','asset:estar/gum"','lxL6A','eLogoW"','심미 프라이빗','전공 임상 경력','resinB','diaB','crownA','eLogoW2','비교적 작을','정확하게 정량','신경관내','25년차 보존과 전공 원장이','"n":"3","u":"실"'])console.log(w.padEnd(22),cnt(before,w),'->',cnt(after,w));
+require('fs').writeFileSync('shots/after.json',after);
+const ctxs=[...after.matchAll(/.{25}(전공 25년|25년차 보존과|심미 프라이빗).{25}/g)].map(m=>m[0]);console.log([...new Set(ctxs)].slice(0,40).join('\n'));
+console.log('errors',errs);await b.close()})();

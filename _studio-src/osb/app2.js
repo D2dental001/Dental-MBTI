@@ -897,5 +897,9 @@ $('#q').addEventListener('input', drawList);
       p.content.pages.forEach(pg => (pg.blocks||[]).forEach(b => { if (b.type === 'lvideo' && b.data && /estar\/estar_hero2?\.mp4$/.test(b.data.video||'')){ b.data.video = 'assets/hp-studio/estar/estar_hero3.mp4'; if (b.data.poster === 'asset:estar/heroPoster') b.data.poster = 'asset:estar/heroPoster2'; hit = true; } }));
       if (hit){ p.content.site._v1080b = 1; p.updated = now(); await DB.put(clone(p)); } } catch(e){}
   }
+  // e-스타 2026-11-30 원장님 피드백 반영 (인정의→전공, 심미 프라이빗 진료실, 치료 문구, 사진, 로고)
+  if (typeof esFix1130 === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1130)){
+    try { p.content = esFix1130(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
   await restoreDrafts(all.filter(p => p.id)); await renderList(); show('list');
 })();

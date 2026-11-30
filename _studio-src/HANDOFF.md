@@ -104,3 +104,11 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 홈 순서: 메인 배너 → POINT → 개선 전후 비교 배너(sig, 1개면 넓은 배너형) → 제작 사례 8 → 숫자 → 서비스 → 과정 → FAQ → CTA. 제작 사례 페이지 12개(실제 제작: e-스타 3, D2 Dental 2).
 - 개선 전 화면은 임시 이미지(baBeforePc.webp '개선 전 화면 (준비 중)'). 예전 star-dental.kr이 내려가 있고 web.archive.org는 이 환경에서 막힘 → 사용자 캡처 또는 크롬으로 보관소(20250420) 캡처 후 교체.
 - c_treat 버튼에 href 지원(없으면 기존처럼 전화).
+
+## 2026-11-30 김소연 원장님 피드백 반영
+- 로고 재제작: `assets/hp-studio/estar/eLogoC2.webp`(남색 글자)·`eLogoW2.webp`(흰 글자) — 'e-스타치과의원' 전체 표기, 원본처럼 지구 엠블럼+글자 한 줄. 소스 `logo/logoC.html`·`logoW.html`(Gowun Batang 700 + Noto Serif Italic e). 헤더 logoH 38, 모바일 폭 min(56vw,230px).
+- 문구: 인정의 → 전공(경력 라벨 '치과보존과 전공 임상 경력', 이력 목록에서 인정의 줄 삭제), '모든 진료실/1인 전용 진료실' → '심미 프라이빗 진료실'(통계 3실), 신경치료 설명·과정(진단/신경 제거/크라운), 보톡스 '정확하게 정량을', 충치 '작거나 얕은 충치', '비교적 작을 때', 신경치료 상단 '25년차 보존과 전공 원장이…'.
+- 사진: 올세라믹 페이지·첫 화면 카드 → `crownA`(원장님 제공 크라운 사진), 충치·레진 사례: 레진 수복=`resinB/resinA`(원장님 제공), 깨진 앞니 수복=기존 레진 사진(lxRB/A, 크라운 사진 lxL7 제거), 앞니 틈 레진 수복 `diaB/diaA` 추가, 첫 화면 충치 카드 lxRA.
+- 모바일 메뉴 겹침 수정(헤더 블러가 고정 메뉴를 가두던 문제, luxe.js 끝).
+- 저장본 반영: estar.js `esFix1130`(ES_FIX5 부분 문자열 치환 + 사진 교체), app2.js 플래그 `_fix1130` — **관리자가 스튜디오를 한 번 열어야 공개 화면에 반영**. 검증 `node tmig.js`(이전 빌드 os/old-studio.html → 새 빌드).
+- 대기: 내부 사진(1월 초 인테리어 후 교체), FAQ 보강(원장님 추가 질문 대기), 사용자가 함께 올린 '신촌 e스타치과' 전후 사진 2장(KakaoTalk_20261127_170323779) 사용처 미정.
