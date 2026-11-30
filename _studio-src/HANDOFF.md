@@ -123,3 +123,8 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 모바일 화면 흔들림 대응: 메인 배너 높이 100vh → 100svh.
 - 저장본 반영 함수 `esFix1130b`(플래그 `_fix1130b`).
 - 대기: 임플란트 페이지 내용(기존 홈페이지 star-dental.kr/c06/c06_04.php 참고하기로 했으나 사이트가 내려가 있어 원문 필요), FAQ 보강, 내부 사진.
+
+## 2026-11-30 (3차) 임플란트 페이지 개편
+- 기존 홈페이지 star-dental.kr/c06/c06_01~06 (이미지로만 된 페이지, `ref/oldsite/`에 보관) 내용으로 임플란트 페이지 재구성: 정의·종류(최소 절개/발치 즉시/틀니/심미)·구조·장점·추천 대상·FAQ. 가격·이벤트·옛 보험 기준(70세)은 제외, 보험은 '만 65세 이상 조건부' 안내만.
+- 페이지 대표 사진 implantT(그림), 추천 대상 lxCare. 저장본 반영 `esFix1130c`(esRebuildPage, 플래그 `_fix1130c`).
+- 원장님 블로그(m.blog.naver.com/estarclinic/224235443460)는 이 환경에서 네이버 차단 → 충치치료 문구는 원문 받아서 다시 맞출 것.

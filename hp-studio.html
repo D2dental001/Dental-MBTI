@@ -2649,12 +2649,19 @@ const ES_TX = {
     points:[['shield','과잉진료 없음','작거나 얕은 충치는 무리하게 치료하지 않습니다.'],['tooth','맞춤 재료','크기와 위치에 맞는 재료를 선택합니다.'],['cal','정기 검진','비교적 작을 때 발견하면 치료가 간단합니다.']],
     steps:[['검진','엑스레이와 구강내 검진으로 충치를 확인합니다.'],['치료 결정','관찰할지, 어떤 방법으로 치료할지 설명드립니다.'],['치료','충치를 제거하고 레진 · 인레이 · 크라운으로 수복합니다.'],['관리','정기 검진으로 관리합니다.']],
     faq:[['치과마다 충치 개수가 다른데 과잉진료인가요?','초기 충치에 대한 판단 기준이 달라서이며, 기준을 자세히 설명해 드립니다.'],['레진과 인레이는 어떻게 다른가요?','레진은 충치를 제거한 자리에 바로 채워 굳히는 방법이고, 인레이는 본을 떠 따로 제작한 수복물을 붙이는 방법입니다. 충치가 넓을수록 인레이가 더 튼튼합니다.'],['크라운은 언제 하나요?','충치가 커서 남은 치아가 약하거나 신경치료를 받은 치아는 깨지지 않도록 전체를 씌웁니다.'],['인레이가 떨어졌어요.','상태가 좋으면 다시 붙일 수 있으니 보관해서 내원해 주세요.']] },
-  implant: { title:'임플란트', en:'IMPLANT', img:'scanner', heroImg:'heroCare', desc:'25년 경력, 필요한 개수만 정확하게',
-    lead:'빠진 개수만큼이 아니라\n꼭 필요한 만큼', d:'빠진 치아 개수만큼 임플란트를 심어야 하는 것은 아닙니다. 3D CT로 잇몸뼈의 양과 위치를 분석해 가장 안전하고 꼭 필요한 개수와 위치를 결정합니다.',
-    pts:'3D CT 정밀 분석\n필요한 개수만 식립\n뼈이식 · 상악동 거상술 가능\n나사풀림 등 사후관리',
+  implant: { title:'임플란트', en:'IMPLANT', img:'implantT', heroImg:'heroCare', desc:'25년 경력, 필요한 개수만 정확하게',
+    lead:'빠진 개수만큼이 아니라\n꼭 필요한 만큼', d:'임플란트는 상실된 치아 대신 잇몸뼈에 티타늄으로 된 인공치근을 심고, 치유 기간 후 그 위에 인공치아를 만드는 치료입니다. 빠진 치아 개수만큼 임플란트를 심어야 하는 것은 아닙니다. 3D CT로 잇몸뼈의 양과 위치를 분석해 가장 안전하고 꼭 필요한 개수와 위치를 결정합니다.',
+    pts:'3D CT 정밀 분석\n필요한 개수만 식립\n최소 절개 · 발치 즉시 · 틀니 · 심미 임플란트\n뼈이식 · 상악동 거상술 가능\n나사풀림 등 사후관리',
+    methodsT:'e-스타치과 임플란트 종류', methodsS:'잇몸뼈 상태와 치아 위치에 맞춰 방법을 정합니다',
+    methods:[['shield','최소 절개 임플란트','잇몸 절개가 꼭 필요한지 충분히 파악한 뒤, 필요 없을 때는 아주 작은 부위만 열어 식립합니다. 통증과 출혈, 붓기가 적고 시술 시간이 짧습니다.'],['clock','발치 즉시 임플란트','잇몸뼈의 양과 밀도가 충분하면 발치와 동시에 식립해 치료 기간을 줄입니다. 한 번의 마취로 진행하며, 앞니는 잇몸과 뼈의 손실을 줄여 심미적으로 유리합니다.'],['implant','틀니 임플란트','임플란트 2~4개를 심고 틀니를 연결해 잘 빠지지 않게 고정합니다. 쓰시던 틀니를 활용할 수도 있고, 전체 틀니보다 씹는 느낌이 좋고 잇몸 상처가 적습니다.'],['sparkle','심미 임플란트','앞니를 잃은 경우 보철의 색과 모양, 투명도와 잇몸 라인까지 고려해 자연치아처럼 만듭니다.']],
     points:[['implant','정밀 진단','3D CT로 뼈와 신경 위치를 확인합니다.'],['won','맞춤 계획','빠진 개수보다 적게 심어도 되는 경우를 찾습니다.'],['shield','사후관리','흔들림·나사풀림도 끝까지 책임집니다.']],
     steps:[['CT 진단','뼈의 양과 질을 분석합니다.'],['식립','계획한 위치에 정확히 식립합니다.'],['회복','뼈와 단단히 붙을 때까지 기다립니다.'],['보철 · 관리','치아를 연결하고 정기 점검합니다.']],
-    faq:[['3개가 빠졌는데 3개 다 심어야 하나요?','뼈 상태에 따라 2개를 심고 3개 치아를 연결할 수 있습니다.'],['금니·임플란트가 있으면 MRI 촬영이 되나요?','대부분 가능하며, 촬영 전 의료진에게 알려주시면 됩니다.']] },
+    extra:() => [
+      blk('c_points', { lab:'STRUCTURE', t:'임플란트는 이렇게 이루어져 있습니다', s:'', items:[['implant','인공치근 (Fixture)','잇몸뼈에 심어져 치아의 뿌리 역할을 합니다.'],['shield','지대주 (Abutment)','크라운과 인공치근 사이를 나사로 단단히 연결합니다.'],['tooth','보철 (Crown)','이웃 치아와 어울리도록 만든 인공치아를 씌워 완성합니다.']].map(([icon,t,d])=>({icon,t,d})) }),
+      blk('c_points', { lab:'ADVANTAGE', t:'임플란트의 장점', s:'', items:[['tooth','자연치아 보존','브릿지처럼 이웃한 건강한 치아를 깎지 않아도 됩니다.'],['shield','잇몸뼈 보호','씹는 힘이 전달되어 치아를 잃은 뒤 생기는 잇몸뼈 흡수를 막아 줍니다.'],['implant','자연치에 가까운 씹는 힘','틀니보다 자연치아에 가까운 힘으로 씹고, 잇몸을 누르지 않아 헐거나 아픈 일이 적습니다.'],['sparkle','자연스러운 모양','치아뿐 아니라 필요하면 뼈와 잇몸까지 자연스럽게 회복합니다.']].map(([icon,t,d])=>({icon,t,d})) }),
+      blk('c_treat', { img:ES('lxCare'), lab:'FOR WHOM', t:'이런 분께 임플란트를 권합니다', d:'치아를 잃은 뒤의 불편함은 시간이 지날수록 커집니다. 잇몸뼈 상태를 먼저 확인하고 가장 적은 개수로 편안하게 씹을 수 있는 방법을 찾아 드립니다.', pts:'옆의 건강한 치아를 깎는 브릿지가 싫으신 분\n전체 틀니 사용이 불편하신 분\n틀니로 잇몸뼈가 줄어 늙어 보일까 걱정되시는 분\n사고나 병으로 잃은 치아를 회복하고 싶으신 분\n어금니 2~3개를 잃었는데 부분 틀니는 싫으신 분', btn:'임플란트 상담 예약', side:'right' })
+    ],
+    faq:[['3개가 빠졌는데 3개 다 심어야 하나요?','뼈 상태에 따라 2개를 심고 3개 치아를 연결할 수 있습니다.'],['최소 절개 임플란트는 누구나 가능한가요?','엑스레이와 CT에서 잇몸뼈가 충분하고 뼈이식이 필요 없는 경우에 가능합니다. 잇몸 상태가 좋지 않으면 일반 임플란트로 진행합니다.'],['발치하고 바로 임플란트를 심을 수 있나요?','잇몸뼈의 양과 밀도가 충분하고 염증이 심하지 않으면 가능합니다. 정확한 진단이 먼저 필요합니다.'],['임플란트도 건강보험이 되나요?','만 65세 이상은 조건에 따라 건강보험이 적용될 수 있습니다. 적용 여부는 상담 때 자세히 안내해 드립니다.'],['금니·임플란트가 있으면 MRI 촬영이 되나요?','대부분 가능하며, 촬영 전 의료진에게 알려주시면 됩니다.']] },
   'bone-graft': { title:'뼈이식 · 상악동 거상술', en:'BONE GRAFT', img:'xrayRc', heroImg:'heroCare', desc:'뼈가 부족해도 임플란트가 가능하도록',
     lead:'부족한 잇몸뼈,\n채워서 안전하게', d:'잇몸뼈가 부족하면 뼈이식이나 상악동 거상술로 임플란트를 심을 공간을 만듭니다. 3D CT로 상악동 위치와 뼈의 양을 세밀하게 분석하고, 25년차 경력의 풍부한 수술 경험으로 안전하게 진행합니다.',
     pts:'3D CT 상악동 분석\n자가골 · 동종골 · 이종골 · 합성골\n위 어금니 상악동 거상술\n25년차 수술 경험',
@@ -3083,6 +3090,17 @@ function esFix1130b(c){
   site._fix1130b = 1;
   return o;
 }
+
+function esRebuildPage(o, slug, group){
+  const ci = o.pages.findIndex(p => p.slug === slug); if (ci < 0 || typeof esTx !== 'function') return;
+  const old = o.pages[ci], np = esTx(slug, group);
+  const oba = old.blocks.find(b => b.type === 'c_ba'), nba = np.blocks.find(b => b.type === 'c_ba'); if (oba && nba) nba.data.items = oba.data.items;
+  const h = np.blocks.find(b => b.type === 'c_subhero'); if (h && !/^신촌/.test(h.data.t)) h.data.t = '신촌 ' + h.data.t;
+  old.blocks = np.blocks; old.title = np.title;
+  if (typeof ES_SEO !== 'undefined' && ES_SEO[slug]){ old.seoTitle = ES_SEO[slug][0]; old.seoDesc = ES_SEO[slug][1]; }
+}
+function esFix1130c(o){ esRebuildPage(o, 'implant', '임플란트'); o.site._fix1130c = 1; return o; }
+
 
 /* =====================================================================
    08 모두의마케팅 — 치과 홈페이지 제작·관리 회사 홈페이지 (luxe 디자인 기반)
@@ -4125,6 +4143,9 @@ $('#q').addEventListener('input', drawList);
   }
   if (typeof esFix1130b === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1130b)){
     try { p.content = esFix1130b(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
+  if (typeof esFix1130c === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1130c)){
+    try { p.content = esFix1130c(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
   await restoreDrafts(all.filter(p => p.id)); await renderList(); show('list');
 })();
