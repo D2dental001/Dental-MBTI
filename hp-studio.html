@@ -3004,7 +3004,7 @@ const ES_VIDEO = () => ({ video:'assets/hp-studio/estar/estar_hero3.mp4', poster
 function estarLuxe(){
   const old = estarContent();
   const c = defaultContent('luxe');
-  c.site = Object.assign({}, c.site, old.site, { color:'#3a2f29', color2:'#c9a876', _seedVer:5, logo:'asset:estar/eLogoW3', logoLight:'asset:estar/eLogoC3', logoH:'38', mapImg:'asset:estar/mapIllust4', _map1:1, logoTone:'', bal_cta:'상담 예약', bal_book:'' });
+  c.site = Object.assign({}, c.site, old.site, { color:'#3a2f29', color2:'#c9a876', _seedVer:5, logo:'asset:estar/eLogoW3', logoLight:'asset:estar/eLogoC3', logoH:'38', mapImg:'asset:estar/mapIllust4', _map1:1, logoTone:'', bal_cta:'상담 예약', bal_book:'https://m.booking.naver.com/booking/13/bizes/417153', kakao:'https://pf.kakao.com/_auFPj/chat', email:'estarclinic@naver.com' });
   const home = c.pages[0], by = t => home.blocks.find(b => b.type === t);
   by('lhero').data.slides = [
     ['hxSide','','Smile Design','웃는 순간 가장 먼저 보이는','자연스러운 미소 라인','치아의 길이와 색, 입술 라인까지 함께 보고 디자인합니다','심미치료 보기','pg-laminate'],
@@ -3169,6 +3169,13 @@ function esFix1130e(o){
     NEW.forEach(([slug, title]) => { if (g.children.some(c => c.href === 'p:pg-' + slug)) return; g.children.splice(k < 0 ? g.children.length : ++k, 0, { label:title, href:'p:pg-' + slug, children:[] }); }); }
   o.site._fix1130e = 1; return o;
 }
+
+// 2026-11-30 (6차) 퀵배너 연결: 카카오채널 · 네이버예약 · 상담 이메일
+function esFix1130f(o){ const s = o.site;
+  if (!s.kakao) s.kakao = 'https://pf.kakao.com/_auFPj/chat';
+  if (!s.bal_book) s.bal_book = 'https://m.booking.naver.com/booking/13/bizes/417153';
+  if (!s.email) s.email = 'estarclinic@naver.com';
+  s._fix1130f = 1; return o; }
 
 /* =====================================================================
    08 모두의마케팅 — 치과 홈페이지 제작·관리 회사 홈페이지 (luxe 디자인 기반)
@@ -4220,6 +4227,9 @@ $('#q').addEventListener('input', drawList);
   }
   if (typeof esFix1130e === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1130e)){
     try { p.content = esFix1130e(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
+  if (typeof esFix1130f === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1130f)){
+    try { p.content = esFix1130f(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
   await restoreDrafts(all.filter(p => p.id)); await renderList(); show('list');
 })();

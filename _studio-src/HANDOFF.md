@@ -139,3 +139,7 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 임플란트 메뉴: 임플란트(제목 '신촌역 치과 임플란트') + 최소 절개 / 발치 즉시 / 틀니 / 심미 임플란트 하위 페이지 신설(기존 홈페이지 c06_02~05 내용·이미지). 각 페이지 SEO 제목에 '신촌 ○○ 임플란트 | 신촌역 e-스타치과'.
 - 기존 홈페이지 이미지 추출: impMinB/A, impImmB/A, impEstB/A, impDenture(과정 6컷 합성, `impl/den.html`), impParts(구조도, 파란 표시 인페인트 + `impl/parts.html`), impDenA.
 - 임플란트 페이지에 LOCATION(신촌역 1번 출구 · 목 야간진료 · 18년) 블록, 사례 3건, FAQ 위치/기간 추가. 저장본 반영 `esFix1130e`(`_fix1130e`, 새 페이지·메뉴 삽입).
+
+## 2026-11-30 (6차) 퀵배너 연결
+- 카카오 채널 https://pf.kakao.com/_auFPj/chat , 네이버 예약 https://m.booking.naver.com/booking/13/bizes/417153 , 상담 메일 estarclinic@naver.com (formsubmit 첫 신청 시 확인 메일 Activate 필요). `esFix1130f`(`_fix1130f`).
+- 카카오 채널 비즈니스 인증 미완료 — 병원(대표원장) 명의로 신청 필요.
