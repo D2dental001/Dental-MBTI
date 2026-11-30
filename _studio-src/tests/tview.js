@@ -9,7 +9,7 @@ const html=await p.evaluate((slug)=>{const d=JSON.parse(localStorage.getItem('__
  return renderSite(c,e.theme,'view',{},{page:pg.id});},slug);
 const q=await ctx.newPage();await q.setViewportSize({width:w,height:h});q.on('pageerror',e=>errs.push(e.message));
 await q.route('http://hp.local/__v',r=>r.fulfill({body:html,contentType:'text/html'}));
-await q.goto('http://hp.local/__v');await q.waitForTimeout(1500);
+await q.goto('http://hp.local/__v');await q.addStyleTag({content:'.rv{opacity:1!important;transform:none!important;transition:none!important}'});await q.waitForTimeout(1500);
 const sel=fl.find(f=>f.startsWith('sel='));if(sel){await q.evaluate(s=>{const e=document.querySelector(s);if(e)window.scrollTo(0,e.getBoundingClientRect().top+scrollY-80)},sel.slice(4));await q.waitForTimeout(1200);}
 if(fl.includes('menu')){await q.evaluate(()=>{const t=document.querySelector('.hd .burger,.hd .mb,.hd button[aria-label*="메뉴"],.hd .menu-btn,.nav-tg');if(t)t.click();else document.body.classList.add('nav-open')});await q.waitForTimeout(700);}
 await q.screenshot({path:out,fullPage:fl.includes('full')});

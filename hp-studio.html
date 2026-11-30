@@ -2563,6 +2563,9 @@ T_LUXE.css += '\n.lsg .grid:has(>.card:only-child){grid-template-columns:1fr}.ls
 T_LUXE.css += '\n@media(max-width:900px){body.nav-open .hd{z-index:2000!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#211b18!important}body.nav-open .hd nav{background:#f8f4ee!important;height:auto!important;bottom:0!important;max-height:none!important;flex-wrap:nowrap!important;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:2001;padding-bottom:90px}body.nav-open{overflow:hidden}body.nav-open .hd nav .mi>.mi-a,body.nav-open .hd nav>a{color:#2e2622!important;font-weight:700;font-size:16px}body.nav-open .hd nav .mi.on>.mi-a{color:#a8834f!important}body.nav-open .hd nav .mi>.mi-a:after{display:none}body.nav-open .hd nav .sub-in{border:0!important;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}body.nav-open .hd nav .sub a{color:#5b4d43!important;opacity:1}body.nav-open .hd nav .sub a:before{display:none}body.nav-open .hd nav .mi+.mi{border-top:1px solid #e6dccd;padding-top:14px}}'
  + '@media(max-width:600px){.hd .logo img{height:auto!important;width:min(56vw,230px)}}';
 
+T_LUXE.css += '\n@supports(height:100svh){.lh,.lv{height:100svh}@media(max-width:900px){.lv{height:82svh}.lh .stage{height:62svh}}}html{overflow-anchor:auto}';
+T_LUXE.css += '\n@media(min-width:1101px){.bt .grid:has(> :nth-child(10):last-child){grid-template-columns:repeat(5,1fr);gap:20px;width:min(1360px,100% - 160px)}.bt .grid:has(> :nth-child(10):last-child) h3{font-size:19px}}';
+
 /* =====================================================================
    7. 신촌 e-스타치과 — 밸런스형 디자인 + 심미(라미네이트·미백) 강조 샘플
    사진·글: e-스타치과 공식 블로그(blog.naver.com/estarclinic)에서 발췌·재구성
@@ -2638,12 +2641,14 @@ const ES_TX = {
     points:[['tooth','자연치 보존','임플란트 전에 내 치아를 살리는 방법을 먼저 봅니다.'],['shield','정밀 장비','근관 확대 장비와 정밀 기구로 치료합니다.'],['cal','경과 관찰','엑스레이로 뼈가 차오르는 것을 확인합니다.']],
     steps:[['정밀 진단','염증 크기와 원인을 확인합니다.'],['기존 충전물 제거','이전 치료 재료를 제거합니다.'],['재소독 · 충전','다시 꼼꼼히 소독하고 채웁니다.'],['경과 관찰','회복을 정기적으로 확인합니다.']],
     faq:[['재신경치료 성공률은요?','원인과 상태에 따라 다르지만, 큰 병소도 회복되는 경우가 많습니다.'],['실패하면 어떻게 하나요?','치근단 절제술이나 발치 후 임플란트를 고려합니다.']] },
-  cavity: { title:'충치 · 인레이', en:'CAVITY & INLAY', img:'inlay', heroImg:'heroCare', desc:'과잉진료 없이, 꼭 필요한 만큼만',
-    lead:'정직하게 진단하는\n충치치료', d:'치과마다 충치 개수가 다른 이유는 초기 충치를 치료할지 관찰할지에 대한 기준이 다르기 때문입니다. e-스타치과는 작거나 얕은 충치는 관찰하고, 꼭 필요한 치아만 치료합니다.',
-    pts:'초기 충치는 관찰 · 관리\n레진 · 인레이 맞춤 선택\n떨어진 인레이 재부착 검토\n정기 검진으로 조기 발견',
+  cavity: { title:'충치치료', en:'CAVITY TREATMENT', img:'inlay', heroImg:'heroCare', desc:'과잉진료 없이, 꼭 필요한 만큼만',
+    lead:'정직하게 진단하는\n충치치료', d:'치과마다 충치 개수가 다른 이유는 초기 충치를 치료할지 관찰할지에 대한 기준이 다르기 때문입니다. e-스타치과는 작거나 얕은 충치는 관찰하고, 꼭 필요한 치아만 치료합니다. 충치의 크기와 깊이에 따라 레진, 인레이, 크라운 중 가장 적게 깎는 방법을 선택합니다.',
+    pts:'작거나 얕은 충치는 관찰 · 관리\n충치 크기에 맞춘 레진 · 인레이 · 크라운\n떨어진 인레이 재부착 검토\n정기 검진으로 조기 발견',
+    methodsT:'충치 크기에 따른 치료 방법', stepsT:'충치치료 과정', baT:'충치치료 사례', methodsS:'같은 충치라도 크기와 위치, 씹는 힘에 따라 치료 방법이 달라집니다',
+    methods:[['tooth','레진치료','작거나 중간 크기의 충치를 제거한 자리에 치아색 레진을 채워 굳힙니다. 치아를 적게 깎고 한 번의 내원으로 끝나는 경우가 많습니다.'],['shield','인레이치료','레진으로 채우기에는 넓은 충치는 본을 떠서 정밀하게 제작한 수복물을 끼워 붙입니다. 세라믹 · 금 등 재료를 상태에 맞게 선택합니다.'],['implant','크라운치료','충치가 크거나 신경치료를 받은 치아는 치아 전체를 씌워 치아파절을 방지합니다. 금속 없는 지르코니아 · 올세라믹으로 자연스럽게 제작합니다.']],
     points:[['shield','과잉진료 없음','작거나 얕은 충치는 무리하게 치료하지 않습니다.'],['tooth','맞춤 재료','크기와 위치에 맞는 재료를 선택합니다.'],['cal','정기 검진','비교적 작을 때 발견하면 치료가 간단합니다.']],
-    steps:[['검진','엑스레이와 육안으로 충치를 확인합니다.'],['치료 결정','관찰할지 치료할지 설명드립니다.'],['치료','충치를 제거하고 메웁니다.'],['관리','정기 검진으로 관리합니다.']],
-    faq:[['치과마다 충치 개수가 다른데 과잉진료인가요?','초기 충치에 대한 판단 기준이 달라서이며, 기준을 자세히 설명해 드립니다.'],['인레이가 떨어졌어요.','상태가 좋으면 다시 붙일 수 있으니 보관해서 내원해 주세요.']] },
+    steps:[['검진','엑스레이와 구강내 검진으로 충치를 확인합니다.'],['치료 결정','관찰할지, 어떤 방법으로 치료할지 설명드립니다.'],['치료','충치를 제거하고 레진 · 인레이 · 크라운으로 수복합니다.'],['관리','정기 검진으로 관리합니다.']],
+    faq:[['치과마다 충치 개수가 다른데 과잉진료인가요?','초기 충치에 대한 판단 기준이 달라서이며, 기준을 자세히 설명해 드립니다.'],['레진과 인레이는 어떻게 다른가요?','레진은 충치를 제거한 자리에 바로 채워 굳히는 방법이고, 인레이는 본을 떠 따로 제작한 수복물을 붙이는 방법입니다. 충치가 넓을수록 인레이가 더 튼튼합니다.'],['크라운은 언제 하나요?','충치가 커서 남은 치아가 약하거나 신경치료를 받은 치아는 깨지지 않도록 전체를 씌웁니다.'],['인레이가 떨어졌어요.','상태가 좋으면 다시 붙일 수 있으니 보관해서 내원해 주세요.']] },
   implant: { title:'임플란트', en:'IMPLANT', img:'scanner', heroImg:'heroCare', desc:'25년 경력, 필요한 개수만 정확하게',
     lead:'빠진 개수만큼이 아니라\n꼭 필요한 만큼', d:'빠진 치아 개수만큼 임플란트를 심어야 하는 것은 아닙니다. 3D CT로 잇몸뼈의 양과 위치를 분석해 가장 안전하고 꼭 필요한 개수와 위치를 결정합니다.',
     pts:'3D CT 정밀 분석\n필요한 개수만 식립\n뼈이식 · 상악동 거상술 가능\n나사풀림 등 사후관리',
@@ -2659,7 +2664,7 @@ const ES_TX = {
   wisdom: { title:'사랑니 발치', en:'WISDOM TOOTH', img:'wisdom', heroImg:'heroCare', desc:'섬세한 여성 원장이 직접 뽑는 사랑니',
     lead:'성별보다 중요한 건\n경험과 섬세함', d:'사랑니 발치는 힘으로 빼는 것이 아니라 정확하게 접근하는 것이 중요합니다. 3D CT로 신경과의 거리를 확인하고, 충분한 설명과 함께 섬세하게 발치합니다.',
     pts:'3D CT로 신경 위치 확인\n매복 사랑니 발치\n발치 후 주의사항 상세 안내\n실비 청구 서류 발급',
-    points:[['shield','안전한 발치','신경 손상 위험을 CT로 미리 확인합니다.'],['chat','친절한 설명','과정과 회복을 자세히 설명합니다.'],['clock','빠른 회복','최소 절개로 붓기를 줄입니다.']],
+    points:[['shield','안전한 발치','신경 손상 위험을 CT로 미리 확인합니다.'],['sparkle','안아픈 마취 & 안아픈 발치','마취주사 하는 부위에 도포 마취 후 무통마취기로 마취하여, 안아픈 상태에서 발치합니다.'],['chat','친절한 설명','과정과 회복을 자세히 설명합니다.'],['clock','빠른 회복','최소 절개로 붓기를 줄입니다.']],
     steps:[['CT 촬영','사랑니와 신경 위치를 확인합니다.'],['마취','충분히 마취합니다.'],['발치','섬세하게 발치합니다.'],['관리 안내','식사·지혈 방법을 안내합니다.']],
     faq:[['여성 원장이 사랑니를 뽑아도 괜찮을까요?','성별보다 발치 경험과 설명, 치과 시스템이 훨씬 중요합니다.'],['발치 구멍은 언제 없어지나요?','잇몸은 1~2주, 뼈는 3개월 이후 대부분 채워집니다.']] },
   gum: { title:'잇몸치료 · 스케일링', en:'GUM CARE', img:'scaling', heroImg:'heroWhite', desc:'건강한 잇몸이 아름다운 미소의 시작',
@@ -2702,8 +2707,9 @@ function esTx(slug, group){
   const blocks = [
     blk('c_subhero', { img:ES(x.heroImg), en:x.en, t:x.title, d:x.desc, crumb:`HOME  >  ${group}  >  ${x.title}` }),
     blk('c_treat', { img:ES(x.img), lab:x.en, t:x.lead.replace('\n',' '), d:x.d, pts:x.pts, btn:'상담 예약하기', side:'left' }),
+    ...(x.methods ? [blk('c_points', { lab:'TREATMENT', t:x.methodsT, s:x.methodsS || '', items:x.methods.map(([icon,t,d])=>({icon,t,d})) })] : []),
     blk('c_points', { lab:'POINT', t:`e-스타치과 ${x.title}, 이런 점이 다릅니다`, s:'', items:x.points.map(([icon,t,d])=>({icon,t,d})) }),
-    blk('c_steps', { lab:'PROCESS', t:`${x.title} 치료 과정`, items:x.steps.map(([t,d])=>({t,d})) })
+    blk('c_steps', { lab:'PROCESS', t:x.stepsT || `${x.title} 치료 과정`, items:x.steps.map(([t,d])=>({t,d})) })
   ];
   if (x.extra) x.extra().forEach(b => blocks.push(b));
   if (x.ba) blocks.push(blk('c_ba', { lab:'BEFORE & AFTER', t:x.baT || `${x.title} 치료 사례`, s:x.baSub || '신촌 e-스타치과에서 실제 치료한 사례입니다', items:esBaItems(x.ba) }));
@@ -2715,7 +2721,7 @@ function esInfo(slug, title, group){
   const hero = (img, en, d) => blk('c_subhero', { img:ES(img), en, t:title, d, crumb:`HOME  >  ${group}  >  ${title}` });
   const greet = { img:ES('doctor'), lab:'GREETING', t:'내 가족이라 생각하고\n따뜻하고 양심적으로 진료합니다',
     msg:'안녕하세요, 신촌 e-스타치과 대표원장 김소연입니다.\n\n저는 25년차 보존과 전공 치과의사로, 18년째 신촌의 같은 자리에서 환자분들을 만나고 있습니다. 원장 1인이 처음부터 끝까지 책임지고 진료합니다.\n\n오랜 기간 대한심미치과학회에서 활동해 온 여성 원장으로서, 섬세함과 꼼꼼함으로 자연치아를 최대한 지키면서 아름다운 미소를 만들어 드리겠습니다.',
-    sign:'신촌 e-스타치과 대표원장 김소연', cr:'부산대학교 치의학과 졸업\n부산대학교 치의학대학원 보존 · 보철학 석사\n대한치과보존학회 · 대한치과근관치료학회 정회원\n대한심미치과학회 정회원' };
+    sign:'신촌 e-스타치과 대표원장 김소연', cr:'부산대학교 치의학과 졸업\n부산대학교 치의학대학원 보존 · 보철학 석사\n부산대학교병원 인턴 · 레지던트 수련\n대한치과보존학회 · 대한치과근관치료학회 정회원\n대한심미치과학회 정회원' };
   const P = {
     greeting: [hero('heroDoc','GREETING','18년째 같은 자리, 신촌 e-스타치과입니다'), blk('c_greet', greet),
       blk('c_points',{ lab:'PRINCIPLE', t:'e-스타치과의 진료 원칙', items:[['tooth','자연치아 보존','보존과 전공 원장으로 살릴 수 있는 치아는 먼저 살립니다.'],['shield','양심 진료','작거나 얕은 충치는 관찰하고 꼭 필요한 치료만 권합니다.'],['sparkle','섬세한 심미안','오랜 기간 심미학회에서 활동해 온 여성 원장의 꼼꼼함으로 자연스러운 미소를 디자인합니다.']].map(([icon,t,d])=>({icon,t,d})) })],
@@ -2730,7 +2736,7 @@ function esInfo(slug, title, group){
       blk('c_gallery',{ lab:'PRIVATE ROOMS', t:'심미 프라이빗 진료실', items:[['tourEntry','입구'],['tourConsult','상담실'],['tourPre','예진실'],['tourBlue','블루실'],['tourGreen','그린실'],['tourAntique','엔틱실'],['tourPink1','핑크 1호실'],['tourPink2','핑크 2호실'],['tourHall','복도']].map(([a,c])=>({img:ES(a),c})) }),
       blk('c_cta',{ t:'편안한 심미 프라이빗 진료실에서 상담받아 보세요', s:'다른 환자 눈치 보지 않고 충분히 이야기 나눌 수 있습니다', btn:'전화 예약하기' })],
     location: [hero('heroGum','LOCATION','신촌역 현대백화점 옆, 신촌로 79 3층'), blk('c_location',{ lab:'LOCATION', t:'진료안내 · 오시는 길' }), blk('c_cta',{ t:'방문 전 예약하시면 대기 없이 진료받으실 수 있습니다', s:'전화 또는 카카오톡으로 편하게 예약하세요', btn:'전화 예약하기' })],
-    cases: [hero('heroLami','BEFORE & AFTER','e-스타치과에서 달라진 미소'), blk('c_ba',{ lab:'CASES', t:'심미치료 전후 사례', s:'무삭제 라미네이트 · 치아미백 · 잇몸미백 실제 사례입니다', items:esBaItems(['lamiA','lamiB','oldLami','whiteA','whiteB','whiteC','gum']) }), blk('c_cta',{ t:'나도 이렇게 바뀔 수 있을까요?', s:'사진 한 장으로도 상담이 가능합니다', btn:'전화 상담하기' })],
+    cases: [hero('heroLami','BEFORE & AFTER','e-스타치과에서 달라진 미소'), blk('c_ba',{ lab:'CASES', t:'심미치료 전후 사례', s:'무삭제 라미네이트 · 치아미백 · 잇몸미백 · 레진 실제 사례입니다', items:esBaItems(['lamiA','lamiB','oldLami','whiteA','whiteB','whiteC','gum','SP','DIA']) }), blk('c_cta',{ t:'나도 이렇게 바뀔 수 있을까요?', s:'사진 한 장으로도 상담이 가능합니다', btn:'전화 상담하기' })],
     reviews: [hero('heroWhite','REVIEW','e-스타치과를 경험한 분들의 이야기'), blk('c_reviews',{ lab:'REVIEW', t:'환자분들이 남겨주신 이야기', items:[
       ['깎지 않아서 안심','무삭제라 이를 갈아낼 걱정 없이 했는데 앞니가 정말 자연스러워졌어요.','김**님 · 무삭제 라미네이트'],
       ['한 번에 밝아졌어요','커피를 많이 마셔서 누렇던 치아가 확실히 밝아졌습니다.','이**님 · 치아미백'],
@@ -2751,7 +2757,7 @@ function esInfo(slug, title, group){
 const ES_MAP = [
   { label:'병원소개', children:[['greeting','대표원장 인사말'],['doctors','의료진 소개'],['special','e-스타만의 특별함'],['tour','심미 프라이빗 진료실 둘러보기'],['location','진료안내 · 오시는길']] },
   { label:'심미치료', children:[['laminate','무삭제 라미네이트'],['whitening','전문가 치아미백'],['gum-whitening','레이저 잇몸미백'],['gum-contour','잇몸성형술'],['laminate-repair','라미네이트 파절 · 재부착'],['esthetic-crown','올세라믹 · 지르코니아'],['cervical','치경부마모증 치료']] },
-  { label:'자연치아보존', children:[['root-canal','신경치료'],['retreatment','재신경치료'],['cavity','충치 · 인레이'],['overlay','지르코니아 오버레이']] },
+  { label:'자연치아보존', children:[['root-canal','신경치료'],['retreatment','재신경치료'],['cavity','충치치료'],['overlay','지르코니아 오버레이']] },
   { label:'임플란트', children:[['implant','임플란트'],['maryland','메릴랜드 브릿지'],['bone-graft','뼈이식 · 상악동 거상술']] },
   { label:'일반진료', children:[['wisdom','사랑니 발치'],['gum','잇몸치료 · 스케일링'],['kids','소아 · 성장기 진료'],['pregnancy','임산부 치과치료']] },
   { label:'커뮤니티', children:[['cases','치료전후 사진'],['reviews','치료후기'],['notice','공지사항'],['faq','자주하는 질문']] }
@@ -2795,7 +2801,7 @@ function estarContent(){
   by('video').hidden = true;
   Object.assign(by('ba').data, { en:'BEFORE & AFTER', t:'심미치료 전후 사진', items:esBaItems(['lamiA','lamiB','whiteA','gum']).map(x => ({ t:x.t, s:x.d, b:x.b, a:x.a })) });
   Object.assign(by('doctors').data, { en:'e-STAR DENTAL CLINIC', t:'대한심미치과학회 정회원 원장의 1인 책임진료', items:[{ img:ES('doctor'), sp:'치과보존과 전공 25년 · 심미보철', n:'김소연', pos:'대표원장' }] });
-  Object.assign(by('about').data, { en:'ABOUT e-STAR', t1:'한 분 한 분 특별하게,', t2:'심미 프라이빗 진료실', d:'신촌역 현대백화점 옆, 18년째 같은 자리에서 진료합니다.\n독립된 심미 프라이빗 진료실에서 다른 환자 눈치 보지 않고 편안하게 상담하고 치료받으세요.', btn:'진료실 둘러보기', href:'p:pg-tour', img:ES('tourPink1') });
+  Object.assign(by('about').data, { en:'ABOUT e-STAR', t1:'한 분 한 분 특별하게,', t2:'심미 프라이빗 진료실을 갖추고 있습니다', d:'신촌역 현대백화점 옆, 18년째 같은 자리에서 진료합니다.\n독립된 심미 프라이빗 진료실에서 다른 환자 눈치 보지 않고 편안하게 상담하고 치료받으세요.', btn:'진료실 둘러보기', href:'p:pg-tour', img:ES('tourPink1') });
   Object.assign(by('info').data, { qs:[['답변완료','무삭제 라미네이트 상담 문의','2026.11.12'],['답변완료','치아미백 상담 받고 싶어요','2026.11.11'],['답변대기','잇몸이 검은데 미백 가능한가요?','2026.11.10'],['답변완료','앞니 사이 틈이 벌어졌어요','2026.11.08'],['답변완료','라미네이트 몇 개 해야 하나요?','2026.11.06'],['답변완료','턱에서 딱딱 소리가 나요','2026.11.05'],['답변대기','이갈이 보톡스 문의드려요','2026.11.04'],['답변완료','신경치료 중 임시재료가 빠졌어요','2026.11.03']].map(([st,q,dt])=>({st,q,dt})), kk:'카카오톡 채널 @e스타치과' });
   // 홈 · 심미 시그니처 블록 추가 (이유 있는 선택 배너 다음)
   const sig = blk('c_treat',{ img:ES('lamiAA'), lab:'e-STAR SIGNATURE', t:'이를 깎지 않는 무삭제 라미네이트', d:'치아 모양이나 색이 마음에 들지 않지만 건강한 치아를 깎는 것이 부담스러우셨나요? 0.1mm 지르코니아를 붙여 마취 없이 하얗고 고른 치열을 만들어 드립니다. 충분한 상담으로 내 치아에 맞는 방법부터 찾아드립니다.', pts:'0.1mm 초박형 고강도 지르코니아\n자연치아 보존 우선 치료 계획\n변색 걱정 없는 밝은 치아색', btn:'라미네이트 상담 예약', side:'right' });
@@ -2816,7 +2822,8 @@ Object.assign(ES_BA, {
   L5:['무삭제 라미네이트','누런 앞니를 밝고 고르게','estar/lxL5B','estar/lxL5A'],
   L6:['앞니 심미보철','배열과 색을 함께 개선','estar/lxL6B','estar/lxL6A'],
   L7:['깨진 앞니 수복','작게 깨진 앞니 회복','estar/lxRB','estar/lxRA'],
-  DIA:['앞니 틈 레진 수복','벌어진 앞니 사이를 레진으로 메움','estar/diaB','estar/diaA'],
+  DIA:['앞니 사이 공간 레진 수복','벌어진 앞니 사이를 레진으로 메움','estar/diaB','estar/diaA'],
+  SP:['앞니 사이 공간 레진 수복','앞니 사이 검은 공간을 레진으로 메움','estar/spaceB','estar/spaceA'],
   W1:['전문가 치아미백','착색된 치아 밝기 개선','estar/lxW1B','estar/lxW1A'],
   W2:['전문가 치아미백','누런 치아를 한 톤 밝게','estar/lxW2B','estar/lxW2A'],
   W3:['전문가 치아미백','셰이드 가이드로 확인한 변화','estar/lxW3B','estar/lxW3A'],
@@ -2887,7 +2894,7 @@ if (!ES_MAP.some(g => g.label === '턱관절 · 보톡스')) ES_MAP.splice(3, 0,
 
 
 /* 2026-11-24 SEO·AEO·GEO: 페이지별 검색 제목·설명, 구조화 데이터용 정보, 지역 안내, FAQ */
-const ES_SEO = {"home": ["신촌역 치과 e-스타치과 | 무삭제 라미네이트 · 치아미백 · 신경치료", "신촌역 1번 출구 도보 1분, 치과보존과 전공 25년차 대표원장이 1인 책임진료하는 신촌 e-스타치과. 무삭제 라미네이트, 전문가 치아미백, 신경치료·재신경치료. 홍대·이대·연세대에서도 가깝습니다."], "greeting": ["대표원장 인사말 | 신촌 e-스타치과 김소연 원장", "25년차 치과보존과 전공, 대한심미치과학회 정회원 김소연 대표원장이 신촌역 같은 자리에서 18년째 직접 진료합니다."], "doctors": ["의료진 소개 | 신촌 e-스타치과 보존과 전공 원장", "치과보존과 전공 25년 김소연 대표원장의 학력·학회 활동과 진료 분야를 소개합니다. 신촌역 1번 출구 e-스타치과."], "special": ["e-스타만의 특별함 | 신촌 심미 프라이빗 진료실 치과", "심미 프라이빗 진료실을 갖춘 신촌 e-스타치과. 원장 1인 책임진료와 과잉진료 없는 치료 원칙을 소개합니다."], "tour": ["심미 프라이빗 진료실 둘러보기 | 신촌 e-스타치과", "다른 환자 눈치 보지 않고 상담받는 심미 프라이빗 진료실. 신촌역 현대백화점 옆 e-스타치과 내부를 미리 둘러보세요."], "location": ["진료시간 · 오시는 길 | 신촌역 1번 출구 도보 1분 e-스타치과", "서울 서대문구 신촌로 79, 3층(창천동). 2호선 신촌역 1번 출구 도보 1분, 현대백화점 신촌점 옆 KFC 건물. 홍대입구역·이대역에서 한 정거장, 목요일 야간진료."], "laminate": ["신촌 무삭제 라미네이트 | 신촌역 라미네이트 e-스타치과", "0.1mm 지르코니아로 치아를 깎지 않고 마취 없이 하는 신촌 무삭제 라미네이트. 신촌역 1번 출구 e-스타치과, 25년차 보존과 원장이 직접 진료합니다."], "whitening": ["신촌 치아미백 | 신촌역 미백치과 e-스타치과", "18년, 수만 명의 미백 노하우. 치아 손상 없이 한 톤 밝게 하는 신촌 전문가 치아미백. 신촌역 1번 출구 도보 1분 e-스타치과."], "gum-whitening": ["신촌 레이저 잇몸미백 | e-스타치과", "검게 변한 잇몸을 레이저로 분홍빛으로. 출혈과 통증을 줄인 신촌 레이저 잇몸미백, 신촌역 e-스타치과."], "gum-contour": ["신촌 잇몸성형 · 거미스마일 | e-스타치과", "웃을 때 잇몸이 많이 보인다면 잇몸 라인을 정리하는 신촌 잇몸성형술. 신촌역 1번 출구 e-스타치과."], "laminate-repair": ["라미네이트 파절 · 재부착 | 신촌 e-스타치과", "깨지거나 떨어진 라미네이트를 상태에 맞게 다시 붙이거나 새로 만듭니다. 신촌역 e-스타치과 라미네이트 수리."], "esthetic-crown": ["신촌 올세라믹 · 지르코니아 크라운 | e-스타치과", "금속 없는 보철로 잇몸 변색 걱정 없이. 신촌 올세라믹·지르코니아 심미보철, 신촌역 e-스타치과."], "cervical": ["신촌 치경부마모증 치료 | 시린 이 · 패인 치아 목 e-스타치과", "패인 치아 목과 시린 이를 보험·비보험 재료로 치료합니다. 신촌역 e-스타치과 보존과 원장 진료."], "root-canal": ["신촌 신경치료 | 신촌 보존치과 e-스타치과", "뽑기 전에 살릴 수 있는지 먼저. 치과보존과 전공 25년 원장이 러버댐으로 직접 하는 신촌 신경치료, 신촌역 e-스타치과."], "retreatment": ["신촌 재신경치료 | 자연치아 살리는 신촌 보존치과 e-스타치과", "뿌리 끝 염증으로 빼야 한다는 치아도 다시 한 번. 25년차 보존과 전공 원장의 신촌 재신경치료, 신촌역 e-스타치과."], "cavity": ["신촌 충치치료 · 인레이 | e-스타치과", "꼭 필요한 만큼만 치료하는 신촌 충치치료와 인레이. 작거나 얕은 충치는 관찰합니다. 신촌역 e-스타치과."], "overlay": ["신촌 지르코니아 오버레이 | 자연치아 보존 e-스타치과", "크라운 대신 필요한 부분만 덮어 자연치아를 지키는 지르코니아 오버레이. 신촌역 e-스타치과 보존과 원장 진료."], "implant": ["신촌 임플란트 | 신촌역 e-스타치과", "빠진 개수보다 꼭 필요한 만큼만. 25년 경력 원장이 직접 계획하는 신촌 임플란트, 신촌역 1번 출구 e-스타치과."], "maryland": ["신촌 메릴랜드 브릿지 | 앞니 하나 빠졌을 때 e-스타치과", "옆 치아를 깎지 않고 수술 없이 빠진 앞니 하나를 채우는 지르코니아 메릴랜드 브릿지. 신촌역 1번 출구 e-스타치과."], "bone-graft": ["신촌 뼈이식 · 상악동 거상술 | e-스타치과", "부족한 잇몸뼈를 채워 안전하게 임플란트를 심습니다. 신촌역 e-스타치과."], "tmj-phl": ["신촌 턱관절 물리치료 | 턱 통증 e-스타치과", "턱 통증이나 소리가 난다면 레이저 물리치료로 관리합니다. 신촌역 e-스타치과 턱관절 진료."], "botox": ["신촌 이갈이 · 사각턱 보톡스 | e-스타치과", "이갈이·이 악물기로 아픈 턱과 치아를 보톡스로 지킵니다. 신촌역 e-스타치과."], "wisdom": ["신촌 사랑니 발치 | 신촌역 e-스타치과", "3D CT로 신경 위치를 확인하고 섬세하게 뽑는 신촌 사랑니 발치. 신촌역 1번 출구 e-스타치과."], "gum": ["신촌 잇몸치료 · 스케일링 | e-스타치과", "건강한 잇몸이 미소의 시작. 보험 스케일링과 잇몸치료, 신촌역 e-스타치과."], "kids": ["신촌 소아 · 성장기 치과 진료 | e-스타치과", "아이의 첫 치과를 즐거운 기억으로. 신촌역 e-스타치과 소아·성장기 진료."], "pregnancy": ["신촌 임산부 치과치료 | e-스타치과", "임신 중기에는 대부분의 치과치료가 가능합니다. 엄마와 아기 모두 안전한 신촌역 e-스타치과 임산부 진료."], "cases": ["치료 전후 사례 | 신촌 라미네이트 · 미백 e-스타치과", "신촌 e-스타치과에서 실제 치료한 무삭제 라미네이트·치아미백·잇몸미백 전후 사진입니다."], "reviews": ["치료 후기 | 신촌 e-스타치과", "신촌 e-스타치과에서 치료받은 분들의 후기입니다."], "notice": ["공지사항 | 신촌 e-스타치과", "진료 일정과 휴진 안내 등 신촌 e-스타치과 공지사항입니다."], "faq": ["자주 묻는 질문 | 신촌역 치과 e-스타치과", "진료시간, 오시는 길, 라미네이트·미백·신경치료 등 신촌 e-스타치과에 자주 묻는 질문을 모았습니다."]};
+const ES_SEO = {"home": ["신촌역 치과 e-스타치과 | 무삭제 라미네이트 · 치아미백 · 신경치료", "신촌역 1번 출구 도보 1분, 치과보존과 전공 25년차 대표원장이 1인 책임진료하는 신촌 e-스타치과. 무삭제 라미네이트, 전문가 치아미백, 신경치료·재신경치료. 홍대·이대·연세대에서도 가깝습니다."], "greeting": ["대표원장 인사말 | 신촌 e-스타치과 김소연 원장", "25년차 치과보존과 전공, 대한심미치과학회 정회원 김소연 대표원장이 신촌역 같은 자리에서 18년째 직접 진료합니다."], "doctors": ["의료진 소개 | 신촌 e-스타치과 보존과 전공 원장", "치과보존과 전공 25년 김소연 대표원장의 학력·학회 활동과 진료 분야를 소개합니다. 신촌역 1번 출구 e-스타치과."], "special": ["e-스타만의 특별함 | 신촌 심미 프라이빗 진료실 치과", "심미 프라이빗 진료실을 갖춘 신촌 e-스타치과. 원장 1인 책임진료와 과잉진료 없는 치료 원칙을 소개합니다."], "tour": ["심미 프라이빗 진료실 둘러보기 | 신촌 e-스타치과", "다른 환자 눈치 보지 않고 상담받는 심미 프라이빗 진료실. 신촌역 현대백화점 옆 e-스타치과 내부를 미리 둘러보세요."], "location": ["진료시간 · 오시는 길 | 신촌역 1번 출구 도보 1분 e-스타치과", "서울 서대문구 신촌로 79, 3층(창천동). 2호선 신촌역 1번 출구 도보 1분, 현대백화점 신촌점 옆 KFC 건물. 홍대입구역·이대역에서 한 정거장, 목요일 야간진료."], "laminate": ["신촌 무삭제 라미네이트 | 신촌역 라미네이트 e-스타치과", "0.1mm 지르코니아로 치아를 깎지 않고 마취 없이 하는 신촌 무삭제 라미네이트. 신촌역 1번 출구 e-스타치과, 25년차 보존과 원장이 직접 진료합니다."], "whitening": ["신촌 치아미백 | 신촌역 미백치과 e-스타치과", "18년, 수만 명의 미백 노하우. 치아 손상 없이 한 톤 밝게 하는 신촌 전문가 치아미백. 신촌역 1번 출구 도보 1분 e-스타치과."], "gum-whitening": ["신촌 레이저 잇몸미백 | e-스타치과", "검게 변한 잇몸을 레이저로 분홍빛으로. 출혈과 통증을 줄인 신촌 레이저 잇몸미백, 신촌역 e-스타치과."], "gum-contour": ["신촌 잇몸성형 · 거미스마일 | e-스타치과", "웃을 때 잇몸이 많이 보인다면 잇몸 라인을 정리하는 신촌 잇몸성형술. 신촌역 1번 출구 e-스타치과."], "laminate-repair": ["라미네이트 파절 · 재부착 | 신촌 e-스타치과", "깨지거나 떨어진 라미네이트를 상태에 맞게 다시 붙이거나 새로 만듭니다. 신촌역 e-스타치과 라미네이트 수리."], "esthetic-crown": ["신촌 올세라믹 · 지르코니아 크라운 | e-스타치과", "금속 없는 보철로 잇몸 변색 걱정 없이. 신촌 올세라믹·지르코니아 심미보철, 신촌역 e-스타치과."], "cervical": ["신촌 치경부마모증 치료 | 시린 이 · 패인 치아 목 e-스타치과", "패인 치아 목과 시린 이를 보험·비보험 재료로 치료합니다. 신촌역 e-스타치과 보존과 원장 진료."], "root-canal": ["신촌 신경치료 | 신촌 보존치과 e-스타치과", "뽑기 전에 살릴 수 있는지 먼저. 치과보존과 전공 25년 원장이 러버댐으로 직접 하는 신촌 신경치료, 신촌역 e-스타치과."], "retreatment": ["신촌 재신경치료 | 자연치아 살리는 신촌 보존치과 e-스타치과", "뿌리 끝 염증으로 빼야 한다는 치아도 다시 한 번. 25년차 보존과 전공 원장의 신촌 재신경치료, 신촌역 e-스타치과."], "cavity": ["신촌 충치치료 · 레진 · 인레이 · 크라운 | e-스타치과", "꼭 필요한 만큼만 치료하는 신촌 충치치료. 충치 크기에 따라 레진 · 인레이 · 크라운 중 가장 적게 깎는 방법을 선택합니다. 신촌역 e-스타치과."], "overlay": ["신촌 지르코니아 오버레이 | 자연치아 보존 e-스타치과", "크라운 대신 필요한 부분만 덮어 자연치아를 지키는 지르코니아 오버레이. 신촌역 e-스타치과 보존과 원장 진료."], "implant": ["신촌 임플란트 | 신촌역 e-스타치과", "빠진 개수보다 꼭 필요한 만큼만. 25년 경력 원장이 직접 계획하는 신촌 임플란트, 신촌역 1번 출구 e-스타치과."], "maryland": ["신촌 메릴랜드 브릿지 | 앞니 하나 빠졌을 때 e-스타치과", "옆 치아를 깎지 않고 수술 없이 빠진 앞니 하나를 채우는 지르코니아 메릴랜드 브릿지. 신촌역 1번 출구 e-스타치과."], "bone-graft": ["신촌 뼈이식 · 상악동 거상술 | e-스타치과", "부족한 잇몸뼈를 채워 안전하게 임플란트를 심습니다. 신촌역 e-스타치과."], "tmj-phl": ["신촌 턱관절 물리치료 | 턱 통증 e-스타치과", "턱 통증이나 소리가 난다면 레이저 물리치료로 관리합니다. 신촌역 e-스타치과 턱관절 진료."], "botox": ["신촌 이갈이 · 사각턱 보톡스 | e-스타치과", "이갈이·이 악물기로 아픈 턱과 치아를 보톡스로 지킵니다. 신촌역 e-스타치과."], "wisdom": ["신촌 사랑니 발치 | 신촌역 e-스타치과", "3D CT로 신경 위치를 확인하고 섬세하게 뽑는 신촌 사랑니 발치. 신촌역 1번 출구 e-스타치과."], "gum": ["신촌 잇몸치료 · 스케일링 | e-스타치과", "건강한 잇몸이 미소의 시작. 보험 스케일링과 잇몸치료, 신촌역 e-스타치과."], "kids": ["신촌 소아 · 성장기 치과 진료 | e-스타치과", "아이의 첫 치과를 즐거운 기억으로. 신촌역 e-스타치과 소아·성장기 진료."], "pregnancy": ["신촌 임산부 치과치료 | e-스타치과", "임신 중기에는 대부분의 치과치료가 가능합니다. 엄마와 아기 모두 안전한 신촌역 e-스타치과 임산부 진료."], "cases": ["치료 전후 사례 | 신촌 라미네이트 · 미백 e-스타치과", "신촌 e-스타치과에서 실제 치료한 무삭제 라미네이트·치아미백·잇몸미백 전후 사진입니다."], "reviews": ["치료 후기 | 신촌 e-스타치과", "신촌 e-스타치과에서 치료받은 분들의 후기입니다."], "notice": ["공지사항 | 신촌 e-스타치과", "진료 일정과 휴진 안내 등 신촌 e-스타치과 공지사항입니다."], "faq": ["자주 묻는 질문 | 신촌역 치과 e-스타치과", "진료시간, 오시는 길, 라미네이트·미백·신경치료 등 신촌 e-스타치과에 자주 묻는 질문을 모았습니다."]};
 const ES_SITE_SEO = {"siteUrl": "https://star-dental.kr", "altNames": "e-스타치과, 이스타치과, e스타치과의원, 신촌 이스타치과", "areaServed": "신촌, 신촌역, 홍대, 이대, 연세대, 이화여대, 서대문구, 마포구", "ldAddr": {"streetAddress": "신촌로 79, 3층", "addressLocality": "서대문구", "addressRegion": "서울특별시"}, "ldHours": [{"days": ["Monday", "Tuesday", "Wednesday", "Friday"], "opens": "09:00", "closes": "18:30"}, {"days": ["Thursday"], "opens": "09:30", "closes": "20:30"}, {"days": ["Saturday"], "opens": "09:30", "closes": "15:00"}], "ldDoctor": {"name": "김소연", "job": "대표원장", "desc": "치과보존과 전공 25년, 대한심미치과학회 정회원"}};
 const ES_FAQ_HOME = [["e-스타치과는 신촌역 몇 번 출구에서 가까운가요?", "2호선 신촌역 1번 출구에서 도보 1분, 현대백화점 신촌점 옆 KFC 건물 3층(서울 서대문구 신촌로 79)에 있습니다."], ["홍대 · 이대 · 연세대에서도 가까운가요?", "2호선 홍대입구역과 이대역에서 한 정거장이면 신촌역입니다. 연세대 신촌캠퍼스 정문에서는 연세로를 따라 걸어서 오실 수 있습니다."], ["진료시간과 야간진료는 언제인가요?", "평일 오전 9시부터 오후 6시 30분까지, 목요일은 오후 8시 30분까지 야간진료를 합니다. 토요일은 오전 9시 30분부터 오후 3시까지이며 일요일·공휴일은 휴진합니다."], ["어떤 진료를 주로 하나요?", "치과보존과 전공 25년차 대표원장이 무삭제 라미네이트, 전문가 치아미백, 신경치료·재신경치료처럼 자연치아를 지키는 치료와 심미치료를 1인 책임진료합니다."]];
 const ES_FAQ_LOC = [["e-스타치과는 신촌역 몇 번 출구에서 가까운가요?", "2호선 신촌역 1번 출구에서 도보 1분, 현대백화점 신촌점 옆 KFC 건물 3층(서울 서대문구 신촌로 79)에 있습니다."], ["홍대 · 이대 · 연세대에서도 가까운가요?", "2호선 홍대입구역과 이대역에서 한 정거장이면 신촌역입니다. 연세대 신촌캠퍼스 정문에서는 연세로를 따라 걸어서 오실 수 있습니다."], ["진료시간과 야간진료는 언제인가요?", "평일 오전 9시부터 오후 6시 30분까지, 목요일은 오후 8시 30분까지 야간진료를 합니다. 토요일은 오전 9시 30분부터 오후 3시까지이며 일요일·공휴일은 휴진합니다."]];
@@ -2945,7 +2952,7 @@ const ES_VIDEO = () => ({ video:'assets/hp-studio/estar/estar_hero3.mp4', poster
 function estarLuxe(){
   const old = estarContent();
   const c = defaultContent('luxe');
-  c.site = Object.assign({}, c.site, old.site, { color:'#3a2f29', color2:'#c9a876', _seedVer:5, logo:'asset:estar/eLogoW2', logoLight:'asset:estar/eLogoC2', logoH:'38', mapImg:'asset:estar/mapIllust4', _map1:1, logoTone:'', bal_cta:'상담 예약', bal_book:'' });
+  c.site = Object.assign({}, c.site, old.site, { color:'#3a2f29', color2:'#c9a876', _seedVer:5, logo:'asset:estar/eLogoW3', logoLight:'asset:estar/eLogoC3', logoH:'38', mapImg:'asset:estar/mapIllust4', _map1:1, logoTone:'', bal_cta:'상담 예약', bal_book:'' });
   const home = c.pages[0], by = t => home.blocks.find(b => b.type === t);
   by('lhero').data.slides = [
     ['hxSide','','Smile Design','웃는 순간 가장 먼저 보이는','자연스러운 미소 라인','치아의 길이와 색, 입술 라인까지 함께 보고 디자인합니다','심미치료 보기','pg-laminate'],
@@ -2968,14 +2975,15 @@ function estarLuxe(){
     ['gumA','웃을 때 보이는 잇몸까지','잇몸 ','미백 · 성형','레이저로 정리하는 잇몸 라인','gum-whitening'],
     ['crownA','금속 없이 자연치아처럼','올세라믹 ','심미보철','잇몸 변색 걱정 없는 보철','esthetic-crown'],
     ['lxHands','25년차 보존과 전공 원장의','자연치아 ','신경치료','빼기 전에 살릴 수 있는지 먼저','root-canal'],
+    ['implantT','3D CT 정밀 진단','','임플란트','꼭 필요한 개수만 정확하게','implant'],
+    ['lxRA','과잉진료 없는 정직한 진단','','충치치료','꼭 필요한 치아만 치료합니다','cavity'],
+    ['wisdom','3D CT로 신경 위치 확인','','사랑니 발치','섬세하고 안전한 발치','wisdom'],
     ['lxPhl','PHL 레이저 장비 보유','턱관절 ','물리치료','턱 통증 · 소리가 난다면','tmj-phl'],
-    ['lxBrux','치아와 턱관절 보호','이갈이 ','보톡스','이 악물기 · 사각턱 관리','botox'],
-    ['lxRA','과잉진료 없는 정직한 진단','충치 ','· 레진','꼭 필요한 치아만 치료합니다','cavity'],
-    ['wisdom','3D CT로 신경 위치 확인','','사랑니 발치','섬세하고 안전한 발치','wisdom']
+    ['lxBrux','치아와 턱관절 보호','이갈이 ','보톡스','이 악물기 · 사각턱 관리','botox']
   ].map(([a,cap,t1,hl,d,p]) => ({ img:ES(a), tone:'', cap, t1, hl, d, href:'p:pg-'+p })) });
   Object.assign(by('dfeat').data, { img:ES('lxDoc'), chip:'치과보존과 전공 25년', n:'김소연', pos:'대표원장',
     hl:'부산대학교 치의학대학원 보존 · 보철학 석사\n대한심미치과학회 정회원',
-    cr:'부산대학교 치의학과 졸업\n부산대학교 치의학대학원 보존 · 보철학 석사\nHanmi Dental Society Prosthodontic Study 수료\n대한치과보존학회 정회원\n대한치과근관치료학회 정회원\n대한심미치과학회 정회원\n하버드 · 오스템 임플란트 코스 수료', sg:'e-Star Dental Clinic · 신촌' });
+    cr:'부산대학교 치의학과 졸업\n부산대학교 치의학대학원 보존 · 보철학 석사\n부산대학교병원 인턴 · 레지던트 수련\nHanmi Dental Society Prosthodontic Study 수료\n대한치과보존학회 정회원\n대한치과근관치료학회 정회원\n대한심미치과학회 정회원\n하버드 · 오스템 임플란트 코스 수료', sg:'e-Star Dental Clinic · 신촌' });
   const oh = old.pages[0], ob = t => oh.blocks.find(b => b.type === t);
   Object.assign(by('about').data, ob('about').data, { en:'PRIVATE ROOM' });
   Object.assign(by('info').data, ob('info').data);
@@ -3024,8 +3032,55 @@ function esFix1130(c){
     }
   });
   const s = o.site;
-  if (/^asset:estar\/eLogoW$/.test(s.logo || '')){ s.logo = 'asset:estar/eLogoW2'; s.logoLight = 'asset:estar/eLogoC2'; s.logoH = '38'; }
+  if (/^asset:estar\/eLogoW$/.test(s.logo || '')){ s.logo = 'asset:estar/eLogoW3'; s.logoLight = 'asset:estar/eLogoC3'; s.logoH = '38'; }
   s._fix1130 = 1;
+  return o;
+}
+
+// 2026-11-30 (2차) 원장님 추가 요청: 로고 e 위치, 충치치료 개편, 사랑니 무통마취, 메인 임플란트 카드·순서, 인턴·레지던트 수련, 치료사례 추가
+const ES_FIX6 = [["충치 · 인레이", "충치치료"], ["충치 · 레진", "충치치료"], ["앞니 틈 레진 수복", "앞니 사이 공간 레진 수복"]];
+function esFix1130b(c){
+  const q = s => JSON.stringify(s).slice(1, -1);
+  let j = JSON.stringify(c);
+  for (const [a, b] of ES_FIX6) j = j.split(q(a)).join(q(b));
+  const o = JSON.parse(j), site = o.site;
+  const walk = (x, f) => { if (Array.isArray(x)) x.forEach(y => walk(y, f)); else if (x && typeof x === 'object'){ f(x); Object.values(x).forEach(y => walk(y, f)); } };
+  const INT = '부산대학교병원 인턴 · 레지던트 수련';
+  walk(o, x => {
+    for (const k of ['cr', 'c']) if (typeof x[k] === 'string' && x[k].includes('보존 · 보철학 석사\n') && !x[k].includes('인턴')) x[k] = x[k].replace('보존 · 보철학 석사\n', '보존 · 보철학 석사\n' + INT + '\n');
+    if (x.t1 === '한 분 한 분 특별하게,' && x.t2 === '심미 프라이빗 진료실') x.t2 = '심미 프라이빗 진료실을 갖추고 있습니다';
+    if (/cavity$/.test(x.href || '') && x.t1 === '충치 ' && x.hl === '· 레진'){ x.t1 = ''; x.hl = '충치치료'; }
+  });
+  // 메인 진료 카드: 신경치료 아래 임플란트, 이후 충치 · 사랑니 · 턱관절 · 보톡스
+  const home = o.pages[0];
+  (home ? home.blocks : []).forEach(b => { const it = b.data && b.data.items; if (!Array.isArray(it) || !it.some(i => i && /root-canal$/.test(i.href || ''))) return;
+    if (!it.some(i => /implant$/.test(i.href || ''))) it.push({ img:'asset:estar/implantT', tone:'', cap:'3D CT 정밀 진단', t1:'', hl:'임플란트', d:'꼭 필요한 개수만 정확하게', href:'p:pg-implant' });
+    const order = ['laminate','whitening','gum-whitening','esthetic-crown','root-canal','implant','cavity','wisdom','tmj-phl','botox'];
+    const pos = i => { const k = (i.href || '').replace(/^p:pg-/, ''); const n = order.indexOf(k); return n < 0 ? 99 : n; };
+    b.data.items = it.map((v, n) => [v, n]).sort((a, z) => (pos(a[0]) - pos(z[0])) || (a[1] - z[1])).map(v => v[0]); });
+  // 사랑니: 안아픈 마취 & 안아픈 발치
+  const wz = o.pages.find(p => p.slug === 'wisdom');
+  if (wz) wz.blocks.forEach(b => { const it = b.type === 'c_points' && b.data.items; if (!it || it.some(i => /안아픈 마취/.test(i.t || ''))) return;
+    const n = it.findIndex(i => i.t === '안전한 발치'); if (n >= 0) it.splice(n + 1, 0, { icon:'sparkle', t:'안아픈 마취 & 안아픈 발치', d:'마취주사 하는 부위에 도포 마취 후 무통마취기로 마취하여, 안아픈 상태에서 발치합니다.' }); });
+  // 충치치료 페이지 개편 (사례 사진은 기존 것 유지)
+  const ci = o.pages.findIndex(p => p.slug === 'cavity');
+  if (ci >= 0 && typeof esTx === 'function'){
+    const old = o.pages[ci], np = esTx('cavity', '자연치아보존');
+    const oba = old.blocks.find(b => b.type === 'c_ba'), nba = np.blocks.find(b => b.type === 'c_ba');
+    if (oba && nba) nba.data.items = oba.data.items;
+    const h = np.blocks.find(b => b.type === 'c_subhero'); if (h && !/^신촌/.test(h.data.t)) h.data.t = '신촌 ' + h.data.t;
+    old.blocks = np.blocks; old.title = np.title;
+    if (typeof ES_SEO !== 'undefined' && ES_SEO.cavity){ old.seoTitle = ES_SEO.cavity[0]; old.seoDesc = ES_SEO.cavity[1]; }
+  }
+  // 치료 사례: 앞니 사이 공간 레진 수복
+  const cs = o.pages.find(p => p.slug === 'cases');
+  if (cs) cs.blocks.forEach(b => { if (b.type !== 'c_ba' || !Array.isArray(b.data.items)) return;
+    const add = (t, d, bb, a) => { if (!b.data.items.some(i => i.b === 'asset:estar/' + bb)) b.data.items.push({ t, d, s:d, b:'asset:estar/' + bb, a:'asset:estar/' + a }); };
+    add('앞니 사이 공간 레진 수복', '앞니 사이 검은 공간을 레진으로 메움', 'spaceB', 'spaceA');
+    add('앞니 사이 공간 레진 수복', '벌어진 앞니 사이를 레진으로 메움', 'diaB', 'diaA');
+    if (b.data.s === '무삭제 라미네이트 · 치아미백 · 잇몸미백 실제 사례입니다') b.data.s = '무삭제 라미네이트 · 치아미백 · 잇몸미백 · 레진 실제 사례입니다'; });
+  if (/^asset:estar\/eLogoW2?$/.test(site.logo || '')){ site.logo = 'asset:estar/eLogoW3'; site.logoLight = 'asset:estar/eLogoC3'; site.logoH = '38'; }
+  site._fix1130b = 1;
   return o;
 }
 
@@ -4067,6 +4122,9 @@ $('#q').addEventListener('input', drawList);
   // e-스타 2026-11-30 원장님 피드백 반영 (인정의→전공, 심미 프라이빗 진료실, 치료 문구, 사진, 로고)
   if (typeof esFix1130 === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1130)){
     try { p.content = esFix1130(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
+  if (typeof esFix1130b === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1130b)){
+    try { p.content = esFix1130b(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
   await restoreDrafts(all.filter(p => p.id)); await renderList(); show('list');
 })();

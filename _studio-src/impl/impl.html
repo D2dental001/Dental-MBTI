@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}</style>
+<svg id="m" width="900" height="600" viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#fbf6ef"/><stop offset=".6" stop-color="#eee2d2"/><stop offset="1" stop-color="#d9c6ad"/></radialGradient>
+<linearGradient id="ti" x1="0" x2="1"><stop offset="0" stop-color="#7d8790"/><stop offset=".22" stop-color="#e9eef2"/><stop offset=".45" stop-color="#aab4bd"/><stop offset=".7" stop-color="#f4f7f9"/><stop offset="1" stop-color="#6d7780"/></linearGradient>
+<linearGradient id="ab" x1="0" x2="1"><stop offset="0" stop-color="#9aa6b0"/><stop offset=".35" stop-color="#ffffff"/><stop offset=".65" stop-color="#c3ccd3"/><stop offset="1" stop-color="#858f98"/></linearGradient>
+<radialGradient id="cr" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f7f1e6"/><stop offset=".85" stop-color="#e3d6c2"/><stop offset="1" stop-color="#cdbda5"/></radialGradient>
+<radialGradient id="gm" cx="50%" cy="20%" r="80%"><stop offset="0" stop-color="#f3b3b0"/><stop offset="1" stop-color="#d98c8a"/></radialGradient>
+<linearGradient id="bone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e7d3"/><stop offset="1" stop-color="#e2cfb1"/></linearGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#5a4330" flood-opacity=".22"/></filter>
+<clipPath id="cut"><rect x="0" y="330" width="900" height="270"/></clipPath>
+</defs>
+<rect width="900" height="600" fill="url(#bg)"/>
+<circle cx="450" cy="300" r="250" fill="none" stroke="#c9a876" stroke-opacity=".35" stroke-width="1.5"/>
+<circle cx="450" cy="300" r="205" fill="none" stroke="#c9a876" stroke-opacity=".18" stroke-width="1"/>
+<!-- bone & gum cross-section -->
+<path d="M120 600V380c80-30 200-44 330-44s250 14 330 44v220z" fill="url(#bone)"/>
+<path d="M120 384c80-30 200-44 330-44s250 14 330 44v-26c-80-34-200-50-330-50s-250 16-330 50z" fill="url(#gm)"/>
+<g filter="url(#sh)">
+<!-- fixture -->
+<path d="M404 352h92l-6 170q-2 34-40 40q-38-6-40-40z" fill="url(#ti)"/>
+<g stroke="#5f6a74" stroke-opacity=".55" stroke-width="5" fill="none">
+<path d="M405 372l90 -10"/><path d="M406 396l88 -10"/><path d="M407 420l86 -10"/><path d="M408 444l84 -10"/><path d="M409 468l82 -10"/><path d="M411 492l78 -10"/><path d="M415 516l70 -9"/><path d="M424 538l52 -7"/>
+</g>
+<!-- abutment -->
+<path d="M418 300h64l14 54h-92z" fill="url(#ab)"/>
+<!-- crown -->
+<path d="M378 300c-14-60-6-118 18-140 14-14 34-8 54-4 20-4 40-10 54 4 24 22 32 80 18 140-8 22-30 30-72 30s-64-8-72-30z" fill="url(#cr)"/>
+<path d="M404 196c18 10 30 12 46 12s28-2 46-12" stroke="#d9c8ae" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+<ellipse cx="420" cy="214" rx="16" ry="34" fill="#fff" opacity=".55" transform="rotate(-12 420 214)"/>
+</g>
+<path d="M120 384c80-30 200-44 330-44s250 14 330 44" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+</svg>
