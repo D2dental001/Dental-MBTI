@@ -907,5 +907,8 @@ $('#q').addEventListener('input', drawList);
   if (typeof esFix1130c === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1130c)){
     try { p.content = esFix1130c(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
+  if (typeof esFix1130d === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1130d)){
+    try { p.content = esFix1130d(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
   await restoreDrafts(all.filter(p => p.id)); await renderList(); show('list');
 })();

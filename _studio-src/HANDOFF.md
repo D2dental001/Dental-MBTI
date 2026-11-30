@@ -128,3 +128,8 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 기존 홈페이지 star-dental.kr/c06/c06_01~06 (이미지로만 된 페이지, `ref/oldsite/`에 보관) 내용으로 임플란트 페이지 재구성: 정의·종류(최소 절개/발치 즉시/틀니/심미)·구조·장점·추천 대상·FAQ. 가격·이벤트·옛 보험 기준(70세)은 제외, 보험은 '만 65세 이상 조건부' 안내만.
 - 페이지 대표 사진 implantT(그림), 추천 대상 lxCare. 저장본 반영 `esFix1130c`(esRebuildPage, 플래그 `_fix1130c`).
 - 원장님 블로그(m.blog.naver.com/estarclinic/224235443460)는 이 환경에서 네이버 차단 → 충치치료 문구는 원문 받아서 다시 맞출 것.
+
+## 2026-11-30 (4차) 충치치료 페이지 — 원장님 블로그 글 기준
+- 블로그 「신촌역치과 충치치료 방법 총정리 | 레진 vs 인레이 vs 크라운」 스크린샷(`ref/blog/`)으로 재작성: 1~3단계(레진/인레이/크라운), 한눈에 비교(블로그 그림 `cavDiagram2`), 타이밍, 이런 증상이면 내원, 진료 원칙, FAQ. **비용은 전부 제외**.
+- 사례에 '세라믹 인레이'(블로그 사진 crop `inlayCB/CA`) 추가. esTx에 `extraEarly` 옵션(추가 블록을 POINT 앞에). 저장본 반영 `esFix1130d`(`_fix1130d`).
+- 네이버 블로그는 크롬 확장·WebFetch 모두 차단, 컴퓨터 화면 보기는 브라우저 '보기 전용'(스크롤 불가) → 사용자에게 스크린샷 요청이 가장 빠름.
