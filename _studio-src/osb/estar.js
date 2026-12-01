@@ -168,7 +168,7 @@ function esLamiPage(group){
     blk('c_ba', { lab:'BEFORE & AFTER', t:'라미네이트 치료 전후', s:'좌우로 밀어서 치료 전과 후를 비교해 보세요', items:cases.map(([c,t,d])=>({ t, d, b:ES('d2c'+c+'B'), a:ES('d2c'+c+'A') })) }),
     blk('c_points', { lab:'WHY LAMINATE', t:'e-스타 라미네이트는 이렇게 다릅니다', s:'', items:x.points.map(([icon,t,d])=>({icon,t,d})) }),
     blk('c_treat', { img:ES('lamiKo3'), lab:'FOR WHOM', t:'이런 분께 라미네이트를 권합니다', d:'앞니 때문에 웃을 때마다 입을 가리게 된다면, 치아를 깎지 않는 라미네이트로 짧은 기간에 미소를 바꿀 수 있습니다.', pts:x.pts, btn:'상담 예약하기', side:'right' }),
-    blk('c_gallery', { lab:'MASTER CRAFT', t:'25년 넘게 치아를 만들어 온 전문가가 정밀하게 제작합니다', items:[['labDesign','디지털 설계 · 수작업 마무리'],['labGauge','0.1mm 두께까지 정밀 측정'],['labCloseK','자연스럽게 밝은 색감'],['labMirror','앞니 라인 · 교합 확인']].map(([a,c])=>({img:ES(a),c})) }),
+    blk('c_gallery', { lab:'MASTER CRAFT', t:'25년 넘게 치아를 만들어 온 전문가가 정밀하게 제작합니다', items:[['labDesign','디지털 설계 · 수작업 마무리'],['labGauge','0.1mm 두께까지 정밀 측정'],['labClose','자연스럽게 밝은 색감'],['labCloseK','앞니 라인 · 교합 확인']].map(([a,c])=>({img:ES(a),c})) }),
     blk('c_steps', { lab:'PROCESS', t:'라미네이트 치료 과정', items:x.steps.map(([t,d])=>({t,d})) }),
     blk('c_faq', { lab:'FAQ', t:'라미네이트 자주 묻는 질문', items:x.faq.map(([q,a])=>({q,a})) }),
     blk('c_cta', { t:'나에게 맞는 라미네이트, 상담부터 받아보세요', s:'충분한 상담 후 개인별 맞춤 디자인', btn:'전화 상담하기' })
@@ -675,4 +675,13 @@ function esFix1201f(o){
   const walk = x => { if (Array.isArray(x)) x.forEach((y, i) => { if (typeof y === 'string') x[i] = f(y); else walk(y); }); else if (x && typeof x === 'object') Object.keys(x).forEach(k => { if (typeof x[k] === 'string') x[k] = f(x[k]); else walk(x[k]); }); };
   walk(o.pages); walk(o.site);
   o.site.baLock = 0; o.site._fix1201f = 1; return o;
+}
+
+// 2026-12-01 (7차) 사진 교체 위치 바로잡기: 원장님이 지적한 사진은 '앞니 라인 · 교합 확인'(labMirror, 어두운 모형)
+function esFix1201g(o){
+  const walk = x => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object'){
+    if (x.img === 'asset:estar/labCloseK' && x.c === '자연스럽게 밝은 색감') x.img = 'asset:estar/labClose';
+    else if (x.img === 'asset:estar/labMirror' && /앞니 라인/.test(x.c || '')) x.img = 'asset:estar/labCloseK';
+    Object.values(x).forEach(walk); } };
+  walk(o.pages); o.site._fix1201g = 1; return o;
 }
