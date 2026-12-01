@@ -172,3 +172,8 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - site.baLock → body.balock + data-hps(사이트 이름). blocks.js 실행 스크립트: 비회원은 .ba의 시술 후 사진(.ba-a) 흐림(blur 7px)+자물쇠+로그인 버튼(슬라이더 50% 고정), .lrl 영상도 흐림. 로그인/회원가입 모달(.hpm).
 - 회원은 포털(Supabase Auth/accounts)과 완전히 분리: `hp_members.sql`(저장소 루트)을 Supabase SQL Editor에서 한 번 실행해야 동작. 표 hp_members/hp_member_sessions(RLS, 직접 접근 불가), 함수 hp_member_signup/login/check/logout/delete/ready(bcrypt, 90일 토큰). 토큰은 localStorage 'hpm_<사이트이름>'. 공개 화면(view.html)이 window.__HPSB로 URL·키 전달. 내보내기본(자체 도메인)은 아직 __HPSB 없음 → 도메인 연결 시 head에 추가 필요.
 - 문구 수정 ES_FIX9(100%, 안아픈, 반영구, 무료 상담, 자연치아처럼, 걱정 없는, 검증된, 전문 등), 진료 페이지 24곳에 c_caution(부작용 및 주의사항) 블록, 가상의 '온라인 상담' 목록(답변완료/날짜) → 상담 분야 안내. 개인정보 안내에 회원 항목 추가. esFix1201e(_fix1201e).
+
+## 2026-12-01 (6차) 사용자 결정
+- 전후사진 잠금 해제(baLock 0, 드래그 비교 그대로). 잠금 기능·hp_members.sql은 코드에 남겨 둠(site.baLock=1이면 다시 켜짐).
+- 원래대로 되돌린 표현(근거 있음): 통증 걱정 없이/통증도 거의, 1~2회 충분한 효과, 만족도, 검증된 미백제, 엄마와 아기 모두 안전한(+안전한 마취제), 채워서 안전하게, 자연치아처럼, 잇몸 변색 걱정 없는, 안아픈 마취·발치. esFix1201f(_fix1201f).
+- 유지한 수정: 100%, 반영구, 잘 깨지지 않습니다, 신경치료 전문인→주로 다루는, 잇몸 성형 전문 레이저→시술용, 무료 상담→상담, 골드 최고→우수. 부작용 안내 블록·상담 목록 정리 유지.
