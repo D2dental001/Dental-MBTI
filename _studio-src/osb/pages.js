@@ -379,7 +379,7 @@ ${headExtra}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 ${th.fonts || ''}
 <style>${toneCss(site, `:root{--pc:${esc(site.color)};--pc2:${esc(site.color2 || site.color)}}${COMMON_CSS}${th.css}${COMMON_BLOCK_CSS}${NAV_CSS}${TREAT_CSS}${PAGE_BLOCK_CSS}.logo-img{display:block;width:auto;max-width:min(300px,52vw);object-fit:contain}.logo:has(.logo-img){gap:0}.blk{scroll-margin-top:72px}.t-d2 .blk{scroll-margin-top:0}.blk.is-hidden{display:none}`)}</style>
-</head><body class="t-${theme}${sub ? ' sub' : ''}${site.mSnap ? ' msnap' : ''}${site.kWrap ? ' kwrap' : ''}${site.baLock ? ' balock' : ''}"${site.baLock ? ` data-hps="${esc(site.name || '')}"` : ''}>
+</head><body class="t-${theme}${sub ? ' sub' : ''}${site.mSnap ? ' msnap' : ''}${site.kWrap ? ' kwrap' : ''}${site.baLock ? ' balock' : ''}"${site.baLock ? ` data-hps="${esc(site.name || '')}" data-kch="${esc(String(site.kakao || '').replace(/\/chat$/, '') + (site.kakao ? '/friend' : ''))}"` : ''}>
 ${html}
 ${privacyHTML(site)}
 <script>${COMMON_JS2}${th.js || ''}<\/script>

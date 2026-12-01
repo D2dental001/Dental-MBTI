@@ -465,58 +465,48 @@ var hd=document.querySelector('.hd');if(hd){var fn=function(){hd.classList.toggl
 document.querySelectorAll('.totop').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();scrollTo({top:0,behavior:'smooth'})})});
 document.querySelectorAll('.modal .x').forEach(function(x){x.addEventListener('click',function(){x.closest('.modal').classList.remove('on')})});
 if(!E&&document.body.classList.contains('balock')){
- /* 치료 전후 사진 보호(의료법 제56조 치료경험담 관련): 비회원에게는 시술 후 사진을 흐리게 + 자물쇠, 홈페이지 회원 로그인 후 열람 */
- var HS=window.__HPSB,SITE=document.body.getAttribute('data-hps')||'site',TK='hpm_'+SITE,cli=null,
- getCli=function(){if(cli)return cli;if(HS&&window.supabase&&window.supabase.createClient){try{cli=window.supabase.createClient(HS.u,HS.k,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'hpm-noauth'}})}catch(e){}}return cli},
- tok=function(){try{return localStorage.getItem(TK)}catch(e){return null}},
- setTok=function(v){try{v?localStorage.setItem(TK,v):localStorage.removeItem(TK)}catch(e){}},
+ /* 치료 전후 사진 회원 열람: 카카오톡 채널 친구 추가 = 간편 회원가입(이 기기에 기록). 비회원도 드래그는 그대로, 시술 후 쪽만 흐림+음영+자물쇠 */
+ var SITE=document.body.getAttribute('data-hps')||'site',KCH=document.body.getAttribute('data-kch')||'',TK='hpm_ch_'+SITE,
+ isMem=function(){try{var v=JSON.parse(localStorage.getItem(TK)||'null');return !!(v&&v.at&&(Date.now()-v.at)<365*864e5)}catch(e){return false}},
+ setMem=function(on){try{on?localStorage.setItem(TK,JSON.stringify({at:Date.now()})):localStorage.removeItem(TK)}catch(e){}},
  LOCK='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg>',
+ KICO='<svg viewBox="0 0 24 24" width="20" height="20"><path fill="#191600" d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.4 0 .7.1 1.1.1 5 0 9-3.1 9-7s-4-7.3-9-7.3z"/></svg>',
  css=document.createElement('style');
- css.textContent='.ba.lkd .ba-a{filter:blur(7px) saturate(.85)}.ba.lkd input,.ba.lkd .ba-h,.ba.lkd .ba-tip{display:none!important}.ba.lkd{--p:50%!important}'
- +'.lk-ov{position:absolute;top:0;bottom:0;right:0;left:50%;z-index:6;display:grid;place-items:center;background:rgba(24,19,16,.30);color:#fff;text-align:center;padding:8px}'
- +'.lrl .md.lkd video,.lrl .md.lkd img{filter:blur(9px) saturate(.85)}.lrl .md .lk-ov{left:0}'
- +'.lk-ov .lk-in{display:grid;justify-items:center;gap:8px;max-width:220px}.lk-ov p{margin:0;font-size:13px;line-height:1.5;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.45);word-break:keep-all}'
- +'.lk-ov button{border:1px solid rgba(255,255,255,.85);background:rgba(0,0,0,.18);color:#fff;border-radius:30px;padding:7px 18px;font-size:13px;font-weight:600;cursor:pointer}.lk-ov button:hover{background:rgba(255,255,255,.18)}'
- +'@media(max-width:600px){.ba .lk-ov p{font-size:11.5px}.ba .lk-ov svg{width:22px;height:22px}.ba .lk-ov button{padding:5px 13px;font-size:12px}}'
+ css.textContent='.ba.lkd .ba-a{filter:blur(6px) saturate(.85)}.ba.lkd .ba-h{z-index:5}'
+ +'.ba .lk-ov{position:absolute;top:0;bottom:0;right:0;left:var(--p,50%);z-index:4;display:grid;place-items:center;background:rgba(24,19,16,.42);color:#fff;text-align:center;padding:8px;pointer-events:none;container-type:inline-size}'
+ +'.lrl .md.lkd video,.lrl .md.lkd img{filter:blur(9px) saturate(.85)}.lrl .md .lk-ov{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(24,19,16,.42);color:#fff;text-align:center;padding:8px}'
+ +'.lk-in{display:grid;justify-items:center;gap:8px;max-width:230px}.lk-in p{margin:0;font-size:13px;padding:0 4px;line-height:1.5;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.5);word-break:keep-all}'
+ +'.lk-in button{pointer-events:auto;border:0;background:#fee500;color:#191600;border-radius:30px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px}'
+ +'@container (max-width:96px){.lk-in p,.lk-in button{display:none}}@container (max-width:60px){.lk-in svg{display:none}}'
+ +'@media(max-width:600px){.lk-in p{font-size:11.5px}.lk-in svg{width:22px;height:22px}.lk-in button{padding:5px 11px;font-size:11.5px}.lk-in button svg{width:15px;height:15px}}'
+ +'.hd-mem{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(216,193,154,.7);color:#f3ece2;background:transparent;border-radius:30px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;margin-right:10px}.hd-mem.on{background:rgba(216,193,154,.18)}'
+ +'@media(max-width:900px){.hd-mem{padding:6px 11px;font-size:12px;margin-right:6px}}'
  +'.hpm{position:fixed;inset:0;z-index:4000;background:rgba(20,16,14,.55);display:none;align-items:center;justify-content:center;padding:18px}.hpm.on{display:flex}'
- +'.hpm .bx{background:#fffdf9;color:#2b2622;width:min(420px,100%);max-height:92vh;overflow:auto;border-radius:20px;padding:28px 26px;box-shadow:0 30px 80px rgba(0,0,0,.3);font-family:Pretendard,sans-serif}'
- +'.hpm h4{margin:0 0 4px;font-size:20px}.hpm .sub{margin:0 0 18px;font-size:13px;color:#7a7067;line-height:1.6}.hpm .tb{display:flex;gap:6px;margin-bottom:16px}.hpm .tb button{flex:1;border:1px solid #e3d9cd;background:#fff;border-radius:10px;padding:9px;font-size:14px;cursor:pointer;color:#5a5048}.hpm .tb button.on{background:#3a2f29;color:#fff;border-color:#3a2f29}'
- +'.hpm label{display:block;font-size:13px;margin:10px 0 5px;color:#5a5048}.hpm input[type=email],.hpm input[type=password],.hpm input[type=text]{width:100%;box-sizing:border-box;border:1px solid #ddd2c5;border-radius:10px;padding:11px 12px;font-size:15px;background:#fff}'
- +'.hpm .ag{margin-top:14px;font-size:12.5px;line-height:1.65;color:#6b625a;background:#f6f1ea;border-radius:10px;padding:10px 12px}.hpm .ag label{display:flex;gap:8px;align-items:flex-start;margin:6px 0 0;color:#2b2622;font-size:13px}'
- +'.hpm .go{width:100%;margin-top:16px;border:0;border-radius:30px;background:#3a2f29;color:#fff;padding:13px;font-size:15px;font-weight:600;cursor:pointer}.hpm .go[disabled]{opacity:.6}'
- +'.hpm .er{color:#b3261e;font-size:13px;min-height:18px;margin-top:10px}.hpm .x{float:right;border:0;background:none;font-size:22px;cursor:pointer;color:#7a7067;line-height:1}.hpm .su{display:none}.hpm.signup .su{display:block}.hpm.signup .li{display:none}';
+ +'.hpm .bx{background:#fffdf9;color:#2b2622;width:min(400px,100%);border-radius:20px;padding:28px 26px;box-shadow:0 30px 80px rgba(0,0,0,.3);font-family:Pretendard,sans-serif;text-align:center}'
+ +'.hpm h4{margin:4px 0 8px;font-size:20px}.hpm p{margin:0 0 16px;font-size:14px;color:#6b625a;line-height:1.7;word-break:keep-all}.hpm .x{float:right;border:0;background:none;font-size:22px;cursor:pointer;color:#7a7067;line-height:1}'
+ +'.hpm .kk{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;border:0;border-radius:12px;background:#fee500;color:#191600;padding:14px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none}'
+ +'.hpm .ok{display:none;width:100%;margin-top:10px;border:1px solid #3a2f29;background:#fff;color:#3a2f29;border-radius:12px;padding:13px;font-size:15px;font-weight:600;cursor:pointer}.hpm.st2 .ok{display:block}'
+ +'.hpm small{display:block;margin-top:14px;font-size:12px;color:#8a8178;line-height:1.6}';
  document.head.appendChild(css);
  var m=document.createElement('div');m.className='hpm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
- m.innerHTML='<div class="bx"><button type="button" class="x" aria-label="닫기">×</button><h4>치료 전후 사진 보기</h4><p class="sub">의료법에 따라 치료 전후 사진은 홈페이지 회원에게만 보여 드립니다.</p>'
- +'<div class="tb"><button type="button" data-t="li" class="on">로그인</button><button type="button" data-t="su">회원가입</button></div>'
- +'<form novalidate><label>이메일</label><input type="email" name="em" autocomplete="email" required><label>비밀번호</label><input type="password" name="pw" autocomplete="current-password" required>'
- +'<div class="su"><label>비밀번호 확인</label><input type="password" name="pw2" autocomplete="new-password"><label>이름 (선택)</label><input type="text" name="nm" autocomplete="name" maxlength="40">'
- +'<div class="ag">· 수집 항목: 이메일, 비밀번호(암호화 저장), 이름(선택)<br>· 이용 목적: 치료 전후 사진 열람 회원 확인<br>· 보유 기간: 회원 탈퇴 시까지 (탈퇴하면 즉시 삭제)<br>동의하지 않으실 수 있으며, 이 경우 회원가입과 전후 사진 열람이 제한됩니다.'
- +'<label><input type="checkbox" name="ag"> [필수] 개인정보 수집·이용에 동의합니다</label><label><input type="checkbox" name="ag14"> [필수] 만 14세 이상입니다</label></div></div>'
- +'<div class="er" aria-live="polite"></div><button class="go li" type="submit">로그인</button><button class="go su" type="submit">가입하고 사진 보기</button></form></div>';
+ m.innerHTML='<div class="bx"><button type="button" class="x" aria-label="닫기">×</button><h4>간편 회원가입 · 로그인</h4><p>카카오톡 채널을 친구로 추가하시면 회원으로 가입되어<br>모든 치료 전후 사진을 보실 수 있습니다.</p>'
+ +'<a class="kk" href="'+(KCH||'#')+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">'+KICO+'카카오톡 채널 추가하기</a><button type="button" class="ok">채널 추가를 완료했어요</button>'
+ +'<small>이미 친구이신 분도 채널 화면에서 확인 후 [완료]를 눌러 주세요.<br>홈페이지는 별도의 개인정보를 받지 않으며, 회원 확인은 이 기기에만 저장됩니다.</small></div>';
  document.body.appendChild(m);
- var f=m.querySelector('form'),er=m.querySelector('.er'),mode='li',
- setMode=function(t){mode=t;m.classList.toggle('signup',t==='su');[].forEach.call(m.querySelectorAll('.tb button'),function(b){b.classList.toggle('on',b.dataset.t===t)});er.textContent='';f.pw.setAttribute('autocomplete',t==='su'?'new-password':'current-password')},
- open=function(t){setMode(t||'li');m.classList.add('on');setTimeout(function(){f.em.focus()},50)},close=function(){m.classList.remove('on')};
+ var open=function(){m.classList.remove('st2');m.classList.add('on')},close=function(){m.classList.remove('on')};
  m.querySelector('.x').onclick=close;m.addEventListener('click',function(e){if(e.target===m)close()});
- [].forEach.call(m.querySelectorAll('.tb button'),function(b){b.onclick=function(){setMode(b.dataset.t)}});
- var MSG={EXISTS:'이미 가입된 이메일입니다. 로그인해 주세요.',BAD_LOGIN:'이메일 또는 비밀번호가 맞지 않습니다.',SHORT_PW:'비밀번호는 8자 이상으로 입력해 주세요.',BAD_EMAIL:'이메일 주소를 확인해 주세요.',AGREE_REQUIRED:'개인정보 수집·이용에 동의해 주세요.'},
- emsg=function(e){var s=String((e&&e.message)||e||'');for(var k in MSG)if(s.indexOf(k)>=0)return MSG[k];return '회원 기능을 준비 중입니다. 전화로 문의해 주시면 상담 때 보여 드립니다.'};
- f.addEventListener('submit',async function(e){e.preventDefault();er.textContent='';await sbReady;var c=getCli();if(!c){er.textContent=emsg('');return}
-  var em=f.em.value.trim(),pw=f.pw.value;if(!em||!pw){er.textContent='이메일과 비밀번호를 입력해 주세요.';return}
-  if(mode==='su'){if(pw.length<8){er.textContent=MSG.SHORT_PW;return}if(pw!==f.pw2.value){er.textContent='비밀번호 확인이 일치하지 않습니다.';return}if(!f.ag.checked||!f.ag14.checked){er.textContent='필수 항목에 동의해 주세요.';return}}
-  var bt=f.querySelectorAll('.go');[].forEach.call(bt,function(b){b.disabled=true});
-  try{var r=mode==='su'?await c.rpc('hp_member_signup',{p_site:SITE,p_email:em,p_pw:pw,p_name:f.nm.value||'',p_agree:true}):await c.rpc('hp_member_login',{p_site:SITE,p_email:em,p_pw:pw});
-   if(r.error)throw r.error;setTok(r.data);f.reset();close();unlock()}catch(x){er.textContent=emsg(x)}finally{[].forEach.call(bt,function(b){b.disabled=false})}});
- var ov=function(txt){var d=document.createElement('div');d.className='lk-ov';d.innerHTML='<div class="lk-in">'+LOCK+'<p>'+txt+'</p><button type="button">로그인</button></div>';d.querySelector('button').onclick=function(e){e.preventDefault();e.stopPropagation();open('li')};return d},
- lock=function(){[].forEach.call(document.querySelectorAll('.ba'),function(b){if(b.classList.contains('lkd'))return;b.classList.add('lkd');b.style.setProperty('--p','50%');var i=b.querySelector('input');if(i){i.value=50;i.disabled=true}b.appendChild(ov('시술 후 사진은<br>로그인 후 볼 수 있습니다'))});
-  [].forEach.call(document.querySelectorAll('.lrl .md'),function(md){if(md.classList.contains('lkd'))return;md.classList.add('lkd');md.appendChild(ov('치료 전후 영상은<br>로그인 후 볼 수 있습니다'))})},
- unlock=function(){[].forEach.call(document.querySelectorAll('.lkd'),function(b){b.classList.remove('lkd');var o=b.querySelector('.lk-ov');o&&o.remove();var i=b.querySelector('input');if(i)i.disabled=false});outBtn()},
- outBtn=function(){var lk=document.querySelector('.ft .lk');if(!lk||lk.querySelector('.hpm-out'))return;var a=document.createElement('a');a.href='#';a.className='hpm-out';a.textContent='회원 로그아웃';a.style.marginLeft='12px';
-  a.onclick=async function(e){e.preventDefault();var c=getCli(),t=tok();if(c&&t){try{await c.rpc('hp_member_logout',{p_token:t})}catch(x){}}setTok(null);a.remove();lock()};lk.appendChild(document.createTextNode(' '));lk.appendChild(a)};
- lock();
- var sbReady=new Promise(function(res){if(!HS||window.supabase)return res();var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';sc.onload=sc.onerror=function(){res()};document.head.appendChild(sc)});
- (async function(){await sbReady;var t=tok(),c=getCli();if(!t||!c)return;try{var r=await c.rpc('hp_member_check',{p_token:t});if(r.data===true)unlock();else setTok(null)}catch(x){}})();
+ m.querySelector('.kk').addEventListener('click',function(){setTimeout(function(){m.classList.add('st2')},400)});
+ m.querySelector('.ok').onclick=function(){setMem(true);close();unlock()};
+ var ov=function(txt){var d=document.createElement('div');d.className='lk-ov';d.innerHTML='<div class="lk-in">'+LOCK+'<p>'+txt+'</p><button type="button">'+KICO+'채널 추가</button></div>';d.querySelector('button').onclick=function(e){e.preventDefault();e.stopPropagation();open()};return d},
+ hb=null,head=function(){var w=document.querySelector('.hd .wrap');if(!w)return;if(!hb){hb=document.createElement('button');hb.type='button';hb.className='hd-mem';var tg=w.querySelector('.nav-tg');var rt=w.querySelector('.rt');
+   if(tg&&getComputedStyle(tg).display!=='none')w.insertBefore(hb,tg);else if(rt)rt.insertBefore(hb,rt.firstChild);else w.appendChild(hb);
+   hb.onclick=function(){if(isMem()){if(confirm('회원 로그아웃할까요?\\n(다시 보려면 채널 추가 확인을 한 번 더 눌러 주세요)')){setMem(false);lock()}}else open()}}
+  var on=isMem();hb.classList.toggle('on',on);hb.textContent=on?'회원':'로그인'},
+ lock=function(){[].forEach.call(document.querySelectorAll('.ba'),function(b){if(b.classList.contains('lkd'))return;b.classList.add('lkd');b.appendChild(ov('시술 후 사진은<br>회원 전용입니다'))});
+  [].forEach.call(document.querySelectorAll('.lrl .md'),function(md){if(md.classList.contains('lkd'))return;md.classList.add('lkd');md.appendChild(ov('치료 전후 영상은<br>회원 전용입니다'))});head()},
+ unlock=function(){[].forEach.call(document.querySelectorAll('.lkd'),function(b){b.classList.remove('lkd');var o=b.querySelector('.lk-ov');o&&o.remove()});head()};
+ if(isMem())head();else lock();
+ addEventListener('resize',function(){if(hb){hb.remove();hb=null;head()}});
 }
 if(!E&&document.body.classList.contains('kwrap')){
  /* 한글 줄바꿈 다듬기: 한 글자 낱말·'·'은 앞뒤 낱말과 붙이고, 제목은 짧은 낱말을 다음 낱말과 붙이며, 제목이 여러 줄이 되면 쉼표 뒤에서 줄을 바꿈. 넘치면 원래대로. */

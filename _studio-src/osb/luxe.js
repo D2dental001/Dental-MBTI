@@ -348,3 +348,17 @@ T_LUXE.css += '\n@media(min-width:1101px){.bt .grid:has(> :nth-child(10):last-ch
 
 // 모바일 챕터 고정: 손을 떼면 가까운 섹션 시작에 맞춰 멈춤(site.mSnap). 긴 섹션 안에서는 자유롭게 스크롤. 등장 효과는 위치 이동 없이 투명도만.
 T_LUXE.css += '\n@media(max-width:900px){body.msnap{overflow-x:clip!important;overflow-y:visible!important}body.msnap .rv{transform:none!important;transition:opacity .6s!important}}';
+
+// 비대면(전화) 진료 안내 배너 — 닥터나우 등 외부 예약 링크 + QR(PC)
+BLOCKDEFS.luxe.blocks.ltele = { label:'비대면 진료 안내', desc:'전화·화상 진료 예약 안내 배너 (외부 예약 링크와 QR)',
+  fields:[F.text('en','영문 소제목'), F.text('t1','제목 1줄'), F.text('t2','제목 2줄 (강조)'), F.area('d','설명',{rows:2}), F.area('pts','이용 대상·안내 (한 줄에 하나)',{rows:5}), F.text('btn','버튼 글자'), F.text('href','예약 링크 주소'), F.img('qr','QR 이미지'), F.text('qrc','QR 아래 글자'), F.text('note','작은 안내 문구')],
+  defaults: () => ({ en:'Telemedicine', t1:'병원 오기 힘들 땐', t2:'전화로 진료받으세요', d:'', pts:'', btn:'전화 진료 예약하기', href:'#', qr:'', qrc:'QR로 예약하기', note:'' }),
+  render:(R,d)=>{ const pts = String(d.pts || '').split('\n').filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
+    const href = esc(d.href || '#');
+    return `<section class="ltl"><div class="wrap"><div class="card rv"><div class="tx"><span class="en">${R.t('en')}</span><h2>${R.t('t1')}<br><b>${R.t('t2')}</b></h2><p class="d">${R.t('d')}</p>${pts ? `<ul>${pts}</ul>` : ''}<a class="btn" href="${href}" target="_blank" rel="noopener">${R.t('btn')}</a>${d.note ? `<p class="nt">${R.t('note')}</p>` : ''}</div>${d.qr ? `<a class="qr" href="${href}" target="_blank" rel="noopener">${R.i('qr','','비대면 진료 예약 QR')}<span>${R.t('qrc')}</span></a>` : ''}</div></div></section>`; } };
+T_LUXE.css += '\n.ltl{padding:110px 0;background:var(--ivory)}.ltl .card{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center;background:#fff;border:1px solid rgba(201,168,118,.35);border-radius:30px;padding:56px 60px;box-shadow:0 24px 60px rgba(43,34,28,.08)}'
+ + '.ltl .en{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:20px;color:var(--gold)}.ltl h2{font-family:"Noto Serif KR",serif;font-weight:400;font-size:clamp(28px,2.8vw,42px);line-height:1.35;color:var(--navy);margin:8px 0 14px}.ltl h2 b{font-weight:700;color:var(--gold)}'
+ + '.ltl .d{color:var(--muted);font-size:16px;line-height:1.8;margin:0 0 16px}.ltl ul{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:8px}.ltl li{position:relative;padding-left:18px;font-size:15px;line-height:1.7;color:var(--ink)}.ltl li:before{content:"";position:absolute;left:2px;top:.75em;width:6px;height:6px;border-radius:50%;background:var(--gold)}'
+ + '.ltl .btn{display:inline-block;background:var(--navy);color:#fff;border-radius:40px;padding:14px 30px;font-weight:600}.ltl .nt{margin:14px 0 0;font-size:13px;color:var(--muted)}'
+ + '.ltl .qr{display:grid;justify-items:center;gap:10px;background:#faf7f2;border:1px solid rgba(201,168,118,.45);border-radius:22px;padding:20px 20px 14px}.ltl .qr img{width:190px;height:190px;display:block}.ltl .qr span{font-size:14px;font-weight:600;color:var(--navy)}'
+ + '@media(max-width:900px){.ltl{padding:70px 0}.ltl .card{grid-template-columns:1fr;padding:34px 24px;gap:0}.ltl .qr{display:none}.ltl .btn{display:block;text-align:center}}';
