@@ -61,6 +61,7 @@ const COMMON_BLOCK_CSS = `
 .cb-img figure img{width:100%;max-height:640px;object-fit:cover;border-radius:var(--r)}.cb-img figcaption{text-align:center;margin-top:14px;opacity:.7;font-size:14px}
 .cb-cta{background:var(--pc);color:#fff;text-align:center;padding:90px 0}.cb-cta h2{font-size:clamp(26px,3vw,40px);letter-spacing:-.03em;line-height:1.35}.cb-cta p{margin-top:12px;opacity:.85}
 .cb-cta a{display:inline-block;margin-top:28px;background:#fff;color:#111;font-weight:800;padding:15px 40px;border-radius:40px}
+.cb-cau{padding:30px 0 60px!important}.cb-cau .wrap{max-width:880px}.cb-cau .cau{border:1px solid var(--line,#e5ddd2);border-radius:18px;padding:24px 26px;background:rgba(0,0,0,.015)}.cb-cau h3{font-size:16px;margin:0 0 10px;font-weight:700}.cb-cau .ls{font-size:14px;line-height:1.9;opacity:.8;margin:0}.cb-cau .nt{font-size:13px;opacity:.6;margin:12px 0 0;line-height:1.7}
 .cb-faq .wrap{max-width:880px}.cb-faq details{border-bottom:1px solid var(--line);padding:20px 4px}.cb-faq summary{font-weight:700;font-size:17px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px}
 .cb-faq summary:after{content:'+';color:var(--pc);font-size:22px;line-height:1}.cb-faq details[open] summary:after{content:'–'}.cb-faq details p{margin-top:12px;opacity:.75;line-height:1.85}
 @media(max-width:900px){.cb{padding:70px 0}}`;
@@ -68,6 +69,9 @@ const COMMON_BLOCKS = {
   c_ba: { label: '전후사진 비교', desc: '치료 전·후 사진을 좌우로 밀어 비교하는 카드 묶음', fields: [F.menu('전후사진'), F.text('lab','작은 제목'), F.text('t','제목'), F.text('s','설명'), F.list('items','전후사진 케이스','케이스',2,[F.img('b','치료 전 사진'),F.img('a','치료 후 사진'),F.text('t','케이스 제목'),F.text('d','설명')])],
     defaults: () => ({ menu:'전후사진', lab:'BEFORE & AFTER', t:'치료 사례', s:'디투치과에서 달라진 미소를 확인하세요', items:[0,1].map(()=>({b:'asset:baBefore',a:'asset:baAfter',t:'변색치 · 치간 벌어짐 개선',d:'지르코니아 라미네이트 · 상악 10치'}))}),
     render: (R, d) => `<section class="cb cb-ba"><div class="wrap"><div class="cb-tit"><small>${R.t('lab')}</small><h2>${R.t('t')}</h2><p>${R.t('s')}</p></div><div class="grid">${(d.items||[]).map((_,n)=>`<div>${baBlock(R,`items/${n}/b`,`items/${n}/a`,'',R.raw(`items/${n}/t`))}<div class="cap"><b>${R.t(`items/${n}/t`)}</b><span>${R.t(`items/${n}/d`)}</span></div></div>`).join('')}</div></div></section>` },
+  c_caution: { label: '부작용 · 주의사항', desc: '진료별 부작용과 주의사항 안내 (의료법상 중요 정보)', fields: [F.menu(''), F.text('t','제목'), F.area('d','내용 (한 줄에 하나)',{rows:6}), F.area('n','아래 안내 문구',{rows:2})],
+    defaults: () => ({ menu:'', t:'부작용 및 주의사항', d:'치료 후 일시적인 시림이나 불편감이 있을 수 있습니다.', n:'치료 결과와 회복 기간은 개인의 구강 상태에 따라 다를 수 있습니다.' }),
+    render: (R, d) => `<section class="cb cb-cau"><div class="wrap"><div class="cau"><h3>${R.t('t')}</h3><p class="ls">${R.t('d')}</p><p class="nt">${R.t('n')}</p></div></div></section>` },
   c_text: { label: '제목 + 글', desc: '가운데 정렬된 제목과 본문 글', fields: [F.menu(''), F.text('t','제목'), F.area('d','본문')],
     defaults: () => ({ menu:'', t:'새로운 소식을 전해드립니다', d:'이곳에 병원 소개, 공지, 진료 철학 등\n원하는 내용을 자유롭게 입력하세요.' }),
     render: R => `<section class="cb cb-text"><div class="wrap"><h2>${R.t('t')}</h2><p>${R.t('d')}</p></div></section>` },
@@ -460,6 +464,60 @@ var pv=document.querySelector('.pv');pv&&pv.querySelector('button').addEventList
 var hd=document.querySelector('.hd');if(hd){var fn=function(){hd.classList.toggle('scrolled',(window.scrollY||document.documentElement.scrollTop)>40)};addEventListener('scroll',fn,{passive:true});fn()}
 document.querySelectorAll('.totop').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();scrollTo({top:0,behavior:'smooth'})})});
 document.querySelectorAll('.modal .x').forEach(function(x){x.addEventListener('click',function(){x.closest('.modal').classList.remove('on')})});
+if(!E&&document.body.classList.contains('balock')){
+ /* 치료 전후 사진 보호(의료법 제56조 치료경험담 관련): 비회원에게는 시술 후 사진을 흐리게 + 자물쇠, 홈페이지 회원 로그인 후 열람 */
+ var HS=window.__HPSB,SITE=document.body.getAttribute('data-hps')||'site',TK='hpm_'+SITE,cli=null,
+ getCli=function(){if(cli)return cli;if(HS&&window.supabase&&window.supabase.createClient){try{cli=window.supabase.createClient(HS.u,HS.k,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'hpm-noauth'}})}catch(e){}}return cli},
+ tok=function(){try{return localStorage.getItem(TK)}catch(e){return null}},
+ setTok=function(v){try{v?localStorage.setItem(TK,v):localStorage.removeItem(TK)}catch(e){}},
+ LOCK='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg>',
+ css=document.createElement('style');
+ css.textContent='.ba.lkd .ba-a{filter:blur(7px) saturate(.85)}.ba.lkd input,.ba.lkd .ba-h,.ba.lkd .ba-tip{display:none!important}.ba.lkd{--p:50%!important}'
+ +'.lk-ov{position:absolute;top:0;bottom:0;right:0;left:50%;z-index:6;display:grid;place-items:center;background:rgba(24,19,16,.30);color:#fff;text-align:center;padding:8px}'
+ +'.lrl .md.lkd video,.lrl .md.lkd img{filter:blur(9px) saturate(.85)}.lrl .md .lk-ov{left:0}'
+ +'.lk-ov .lk-in{display:grid;justify-items:center;gap:8px;max-width:220px}.lk-ov p{margin:0;font-size:13px;line-height:1.5;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.45);word-break:keep-all}'
+ +'.lk-ov button{border:1px solid rgba(255,255,255,.85);background:rgba(0,0,0,.18);color:#fff;border-radius:30px;padding:7px 18px;font-size:13px;font-weight:600;cursor:pointer}.lk-ov button:hover{background:rgba(255,255,255,.18)}'
+ +'@media(max-width:600px){.ba .lk-ov p{font-size:11.5px}.ba .lk-ov svg{width:22px;height:22px}.ba .lk-ov button{padding:5px 13px;font-size:12px}}'
+ +'.hpm{position:fixed;inset:0;z-index:4000;background:rgba(20,16,14,.55);display:none;align-items:center;justify-content:center;padding:18px}.hpm.on{display:flex}'
+ +'.hpm .bx{background:#fffdf9;color:#2b2622;width:min(420px,100%);max-height:92vh;overflow:auto;border-radius:20px;padding:28px 26px;box-shadow:0 30px 80px rgba(0,0,0,.3);font-family:Pretendard,sans-serif}'
+ +'.hpm h4{margin:0 0 4px;font-size:20px}.hpm .sub{margin:0 0 18px;font-size:13px;color:#7a7067;line-height:1.6}.hpm .tb{display:flex;gap:6px;margin-bottom:16px}.hpm .tb button{flex:1;border:1px solid #e3d9cd;background:#fff;border-radius:10px;padding:9px;font-size:14px;cursor:pointer;color:#5a5048}.hpm .tb button.on{background:#3a2f29;color:#fff;border-color:#3a2f29}'
+ +'.hpm label{display:block;font-size:13px;margin:10px 0 5px;color:#5a5048}.hpm input[type=email],.hpm input[type=password],.hpm input[type=text]{width:100%;box-sizing:border-box;border:1px solid #ddd2c5;border-radius:10px;padding:11px 12px;font-size:15px;background:#fff}'
+ +'.hpm .ag{margin-top:14px;font-size:12.5px;line-height:1.65;color:#6b625a;background:#f6f1ea;border-radius:10px;padding:10px 12px}.hpm .ag label{display:flex;gap:8px;align-items:flex-start;margin:6px 0 0;color:#2b2622;font-size:13px}'
+ +'.hpm .go{width:100%;margin-top:16px;border:0;border-radius:30px;background:#3a2f29;color:#fff;padding:13px;font-size:15px;font-weight:600;cursor:pointer}.hpm .go[disabled]{opacity:.6}'
+ +'.hpm .er{color:#b3261e;font-size:13px;min-height:18px;margin-top:10px}.hpm .x{float:right;border:0;background:none;font-size:22px;cursor:pointer;color:#7a7067;line-height:1}.hpm .su{display:none}.hpm.signup .su{display:block}.hpm.signup .li{display:none}';
+ document.head.appendChild(css);
+ var m=document.createElement('div');m.className='hpm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+ m.innerHTML='<div class="bx"><button type="button" class="x" aria-label="닫기">×</button><h4>치료 전후 사진 보기</h4><p class="sub">의료법에 따라 치료 전후 사진은 홈페이지 회원에게만 보여 드립니다.</p>'
+ +'<div class="tb"><button type="button" data-t="li" class="on">로그인</button><button type="button" data-t="su">회원가입</button></div>'
+ +'<form novalidate><label>이메일</label><input type="email" name="em" autocomplete="email" required><label>비밀번호</label><input type="password" name="pw" autocomplete="current-password" required>'
+ +'<div class="su"><label>비밀번호 확인</label><input type="password" name="pw2" autocomplete="new-password"><label>이름 (선택)</label><input type="text" name="nm" autocomplete="name" maxlength="40">'
+ +'<div class="ag">· 수집 항목: 이메일, 비밀번호(암호화 저장), 이름(선택)<br>· 이용 목적: 치료 전후 사진 열람 회원 확인<br>· 보유 기간: 회원 탈퇴 시까지 (탈퇴하면 즉시 삭제)<br>동의하지 않으실 수 있으며, 이 경우 회원가입과 전후 사진 열람이 제한됩니다.'
+ +'<label><input type="checkbox" name="ag"> [필수] 개인정보 수집·이용에 동의합니다</label><label><input type="checkbox" name="ag14"> [필수] 만 14세 이상입니다</label></div></div>'
+ +'<div class="er" aria-live="polite"></div><button class="go li" type="submit">로그인</button><button class="go su" type="submit">가입하고 사진 보기</button></form></div>';
+ document.body.appendChild(m);
+ var f=m.querySelector('form'),er=m.querySelector('.er'),mode='li',
+ setMode=function(t){mode=t;m.classList.toggle('signup',t==='su');[].forEach.call(m.querySelectorAll('.tb button'),function(b){b.classList.toggle('on',b.dataset.t===t)});er.textContent='';f.pw.setAttribute('autocomplete',t==='su'?'new-password':'current-password')},
+ open=function(t){setMode(t||'li');m.classList.add('on');setTimeout(function(){f.em.focus()},50)},close=function(){m.classList.remove('on')};
+ m.querySelector('.x').onclick=close;m.addEventListener('click',function(e){if(e.target===m)close()});
+ [].forEach.call(m.querySelectorAll('.tb button'),function(b){b.onclick=function(){setMode(b.dataset.t)}});
+ var MSG={EXISTS:'이미 가입된 이메일입니다. 로그인해 주세요.',BAD_LOGIN:'이메일 또는 비밀번호가 맞지 않습니다.',SHORT_PW:'비밀번호는 8자 이상으로 입력해 주세요.',BAD_EMAIL:'이메일 주소를 확인해 주세요.',AGREE_REQUIRED:'개인정보 수집·이용에 동의해 주세요.'},
+ emsg=function(e){var s=String((e&&e.message)||e||'');for(var k in MSG)if(s.indexOf(k)>=0)return MSG[k];return '회원 기능을 준비 중입니다. 전화로 문의해 주시면 상담 때 보여 드립니다.'};
+ f.addEventListener('submit',async function(e){e.preventDefault();er.textContent='';await sbReady;var c=getCli();if(!c){er.textContent=emsg('');return}
+  var em=f.em.value.trim(),pw=f.pw.value;if(!em||!pw){er.textContent='이메일과 비밀번호를 입력해 주세요.';return}
+  if(mode==='su'){if(pw.length<8){er.textContent=MSG.SHORT_PW;return}if(pw!==f.pw2.value){er.textContent='비밀번호 확인이 일치하지 않습니다.';return}if(!f.ag.checked||!f.ag14.checked){er.textContent='필수 항목에 동의해 주세요.';return}}
+  var bt=f.querySelectorAll('.go');[].forEach.call(bt,function(b){b.disabled=true});
+  try{var r=mode==='su'?await c.rpc('hp_member_signup',{p_site:SITE,p_email:em,p_pw:pw,p_name:f.nm.value||'',p_agree:true}):await c.rpc('hp_member_login',{p_site:SITE,p_email:em,p_pw:pw});
+   if(r.error)throw r.error;setTok(r.data);f.reset();close();unlock()}catch(x){er.textContent=emsg(x)}finally{[].forEach.call(bt,function(b){b.disabled=false})}});
+ var ov=function(txt){var d=document.createElement('div');d.className='lk-ov';d.innerHTML='<div class="lk-in">'+LOCK+'<p>'+txt+'</p><button type="button">로그인</button></div>';d.querySelector('button').onclick=function(e){e.preventDefault();e.stopPropagation();open('li')};return d},
+ lock=function(){[].forEach.call(document.querySelectorAll('.ba'),function(b){if(b.classList.contains('lkd'))return;b.classList.add('lkd');b.style.setProperty('--p','50%');var i=b.querySelector('input');if(i){i.value=50;i.disabled=true}b.appendChild(ov('시술 후 사진은<br>로그인 후 볼 수 있습니다'))});
+  [].forEach.call(document.querySelectorAll('.lrl .md'),function(md){if(md.classList.contains('lkd'))return;md.classList.add('lkd');md.appendChild(ov('치료 전후 영상은<br>로그인 후 볼 수 있습니다'))})},
+ unlock=function(){[].forEach.call(document.querySelectorAll('.lkd'),function(b){b.classList.remove('lkd');var o=b.querySelector('.lk-ov');o&&o.remove();var i=b.querySelector('input');if(i)i.disabled=false});outBtn()},
+ outBtn=function(){var lk=document.querySelector('.ft .lk');if(!lk||lk.querySelector('.hpm-out'))return;var a=document.createElement('a');a.href='#';a.className='hpm-out';a.textContent='회원 로그아웃';a.style.marginLeft='12px';
+  a.onclick=async function(e){e.preventDefault();var c=getCli(),t=tok();if(c&&t){try{await c.rpc('hp_member_logout',{p_token:t})}catch(x){}}setTok(null);a.remove();lock()};lk.appendChild(document.createTextNode(' '));lk.appendChild(a)};
+ lock();
+ var sbReady=new Promise(function(res){if(!HS||window.supabase)return res();var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';sc.onload=sc.onerror=function(){res()};document.head.appendChild(sc)});
+ (async function(){await sbReady;var t=tok(),c=getCli();if(!t||!c)return;try{var r=await c.rpc('hp_member_check',{p_token:t});if(r.data===true)unlock();else setTok(null)}catch(x){}})();
+}
 if(!E&&document.body.classList.contains('kwrap')){
  /* 한글 줄바꿈 다듬기: 한 글자 낱말·'·'은 앞뒤 낱말과 붙이고, 제목은 짧은 낱말을 다음 낱말과 붙이며, 제목이 여러 줄이 되면 쉼표 뒤에서 줄을 바꿈. 넘치면 원래대로. */
  var NB=' ',kw=function(el,head){

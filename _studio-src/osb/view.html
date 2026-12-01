@@ -23,7 +23,7 @@
     var content = migrateContent(r.theme, r.content || {});
     var slug = new URLSearchParams(location.search).get('pg') || '';
     var pg = content.pages.find(function(x){ return x.slug === slug; }) || content.pages[0];
-    var html = renderSite(content, r.theme, 'view', {}, { page: pg.id, viewBase: 'hp-view.html?p=' + encodeURIComponent(tok), head: '<meta name="robots" content="noindex,nofollow"><script>window.__EDIT=false<\/script>' });
+    var html = renderSite(content, r.theme, 'view', {}, { page: pg.id, viewBase: 'hp-view.html?p=' + encodeURIComponent(tok), head: '<meta name="robots" content="noindex,nofollow"><script>window.__EDIT=false;window.__HPSB={u:' + JSON.stringify(SUPABASE_URL) + ',k:' + JSON.stringify(SUPABASE_ANON_KEY) + '}<\/script>' });
     if (document.readyState === 'loading') await new Promise(function(r){ document.addEventListener('DOMContentLoaded', r); });
     await new Promise(function(r){ setTimeout(r, 0); });
     document.open(); document.write(html); document.close();

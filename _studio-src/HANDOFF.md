@@ -167,3 +167,8 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 ## 2026-12-01 (4차) 하단 사업자 정보 · 문구
 - site.biz: '상호 이스타치과 · 대표자 김소연 · 사업자등록번호 110-20-37684 / 주소 서울시 서대문구 신촌로 79(창천동, 3층) · 전화 02-333-2028'(사업자등록 정보 그대로). 하단 정보는 ' · ' 단위로 줄 안 끊김(넘치면 풀림, blocks.js ftw).
 - '셰이드 가이드' → 'shade guide', '칼 대신 레이저로' → '레이저로'. 저장본 esFix1201d(_fix1201d).
+
+## 2026-12-01 (5차) 의료법 점검 + 전후사진 회원 열람
+- site.baLock → body.balock + data-hps(사이트 이름). blocks.js 실행 스크립트: 비회원은 .ba의 시술 후 사진(.ba-a) 흐림(blur 7px)+자물쇠+로그인 버튼(슬라이더 50% 고정), .lrl 영상도 흐림. 로그인/회원가입 모달(.hpm).
+- 회원은 포털(Supabase Auth/accounts)과 완전히 분리: `hp_members.sql`(저장소 루트)을 Supabase SQL Editor에서 한 번 실행해야 동작. 표 hp_members/hp_member_sessions(RLS, 직접 접근 불가), 함수 hp_member_signup/login/check/logout/delete/ready(bcrypt, 90일 토큰). 토큰은 localStorage 'hpm_<사이트이름>'. 공개 화면(view.html)이 window.__HPSB로 URL·키 전달. 내보내기본(자체 도메인)은 아직 __HPSB 없음 → 도메인 연결 시 head에 추가 필요.
+- 문구 수정 ES_FIX9(100%, 안아픈, 반영구, 무료 상담, 자연치아처럼, 걱정 없는, 검증된, 전문 등), 진료 페이지 24곳에 c_caution(부작용 및 주의사항) 블록, 가상의 '온라인 상담' 목록(답변완료/날짜) → 상담 분야 안내. 개인정보 안내에 회원 항목 추가. esFix1201e(_fix1201e).
