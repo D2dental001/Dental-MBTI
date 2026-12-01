@@ -436,7 +436,7 @@ const ES_VIDEO = () => ({ video:'assets/hp-studio/estar/estar_hero3.mp4', poster
 function estarLuxe(){
   const old = estarContent();
   const c = defaultContent('luxe');
-  c.site = Object.assign({}, c.site, old.site, { color:'#3a2f29', color2:'#c9a876', _seedVer:5, logo:'asset:estar/eLogoW3', logoLight:'asset:estar/eLogoC3', logoH:'38', mapImg:'asset:estar/mapIllust4', _map1:1, logoTone:'', bal_cta:'상담 예약', bal_book:'https://m.booking.naver.com/booking/13/bizes/417153', kakao:'https://pf.kakao.com/_auFPj/chat', email:'estarclinic@naver.com' });
+  c.site = Object.assign({}, c.site, old.site, { color:'#3a2f29', color2:'#c9a876', _seedVer:5, logo:'asset:estar/eLogoW3', logoLight:'asset:estar/eLogoC3', logoH:'38', mapImg:'asset:estar/mapIllust4', _map1:1, mSnap:1, logoTone:'', bal_cta:'상담 예약', bal_book:'https://m.booking.naver.com/booking/13/bizes/417153', kakao:'https://pf.kakao.com/_auFPj/chat', email:'estarclinic@naver.com' });
   const home = c.pages[0], by = t => home.blocks.find(b => b.type === t);
   by('lhero').data.slides = [
     ['hxSide','','Smile Design','웃는 순간 가장 먼저 보이는','자연스러운 미소 라인','치아의 길이와 색, 입술 라인까지 함께 보고 디자인합니다','심미치료 보기','pg-laminate'],
@@ -636,3 +636,4 @@ function esFix1201(o){
   walk(s, v => q(v));
   s._fix1201 = 1; return o;
 }
+function esFix1201b(o){ o.site.mSnap = 1; o.site._fix1201b = 1; return o; }

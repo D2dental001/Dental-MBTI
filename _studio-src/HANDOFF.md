@@ -151,3 +151,4 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 미백: '분해해 하얗게 만들어줍니다', '수만 명' → '2만 3천여 명'('19년, 2만 3천여 명 시술의 미백 노하우'), 체크리스트 '원할 경우 자가 미백 병행'.
 - 18년 → 19년 전체(통계 포함).
 - 저장본 반영 `esFix1201`(`_fix1201`) — 관리자가 스튜디오를 한 번 열어야 공개 화면 반영.
+- 모바일 챕터 고정(원장님: 캡처하려 하면 화면이 위아래로 움직임): site.mSnap → body.msnap. 900px 이하에서 html scroll-snap y proximity, 각 블록(main>.blk) 시작에 맞춰 멈춤(scroll-margin 64), 긴 섹션 안은 자유 스크롤, .rv 등장 효과는 이동 없이 투명도만. body overflow-x:hidden이 body를 스크롤 컨테이너로 만들어 스냅이 안 걸리던 문제 → msnap일 때 overflow-x:clip. e-스타 저장본은 `esFix1201b`(`_fix1201b`).

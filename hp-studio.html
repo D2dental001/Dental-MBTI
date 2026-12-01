@@ -1836,7 +1836,7 @@ ${headExtra}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 ${th.fonts || ''}
 <style>${toneCss(site, `:root{--pc:${esc(site.color)};--pc2:${esc(site.color2 || site.color)}}${COMMON_CSS}${th.css}${COMMON_BLOCK_CSS}${NAV_CSS}${TREAT_CSS}${PAGE_BLOCK_CSS}.logo-img{display:block;width:auto;max-width:min(300px,52vw);object-fit:contain}.logo:has(.logo-img){gap:0}.blk{scroll-margin-top:72px}.t-d2 .blk{scroll-margin-top:0}.blk.is-hidden{display:none}`)}</style>
-</head><body class="t-${theme}${sub ? ' sub' : ''}">
+</head><body class="t-${theme}${sub ? ' sub' : ''}${site.mSnap ? ' msnap' : ''}">
 ${html}
 ${privacyHTML(site)}
 <script>${COMMON_JS2}${th.js || ''}<\/script>
@@ -2568,6 +2568,9 @@ T_LUXE.css += '\n@media(max-width:900px){body.nav-open .hd{z-index:2000!importan
 T_LUXE.css += '\n@supports(height:100svh){.lh,.lv{height:100svh}@media(max-width:900px){.lv{height:82svh}.lh .stage{height:62svh}}}html{overflow-anchor:auto}';
 T_LUXE.css += '\n@media(min-width:1101px){.bt .grid:has(> :nth-child(10):last-child){grid-template-columns:repeat(5,1fr);gap:20px;width:min(1360px,100% - 160px)}.bt .grid:has(> :nth-child(10):last-child) h3{font-size:19px}}';
 
+// 모바일 챕터 고정: 손을 떼면 가까운 섹션 시작에 맞춰 멈춤(site.mSnap). 긴 섹션 안에서는 자유롭게 스크롤. 등장 효과는 위치 이동 없이 투명도만.
+T_LUXE.css += '\n@media(max-width:900px){html:has(body.msnap){scroll-snap-type:y proximity}body.msnap{overflow-x:clip!important;overflow-y:visible!important}body.msnap main>.blk{scroll-snap-align:start;scroll-margin-top:64px}body.msnap .rv{transform:none!important;transition:opacity .6s!important}}';
+
 /* =====================================================================
    7. 신촌 e-스타치과 — 밸런스형 디자인 + 심미(라미네이트·미백) 강조 샘플
    사진·글: e-스타치과 공식 블로그(blog.naver.com/estarclinic)에서 발췌·재구성
@@ -3006,7 +3009,7 @@ const ES_VIDEO = () => ({ video:'assets/hp-studio/estar/estar_hero3.mp4', poster
 function estarLuxe(){
   const old = estarContent();
   const c = defaultContent('luxe');
-  c.site = Object.assign({}, c.site, old.site, { color:'#3a2f29', color2:'#c9a876', _seedVer:5, logo:'asset:estar/eLogoW3', logoLight:'asset:estar/eLogoC3', logoH:'38', mapImg:'asset:estar/mapIllust4', _map1:1, logoTone:'', bal_cta:'상담 예약', bal_book:'https://m.booking.naver.com/booking/13/bizes/417153', kakao:'https://pf.kakao.com/_auFPj/chat', email:'estarclinic@naver.com' });
+  c.site = Object.assign({}, c.site, old.site, { color:'#3a2f29', color2:'#c9a876', _seedVer:5, logo:'asset:estar/eLogoW3', logoLight:'asset:estar/eLogoC3', logoH:'38', mapImg:'asset:estar/mapIllust4', _map1:1, mSnap:1, logoTone:'', bal_cta:'상담 예약', bal_book:'https://m.booking.naver.com/booking/13/bizes/417153', kakao:'https://pf.kakao.com/_auFPj/chat', email:'estarclinic@naver.com' });
   const home = c.pages[0], by = t => home.blocks.find(b => b.type === t);
   by('lhero').data.slides = [
     ['hxSide','','Smile Design','웃는 순간 가장 먼저 보이는','자연스러운 미소 라인','치아의 길이와 색, 입술 라인까지 함께 보고 디자인합니다','심미치료 보기','pg-laminate'],
@@ -3206,6 +3209,7 @@ function esFix1201(o){
   walk(s, v => q(v));
   s._fix1201 = 1; return o;
 }
+function esFix1201b(o){ o.site.mSnap = 1; o.site._fix1201b = 1; return o; }
 
 /* =====================================================================
    08 모두의마케팅 — 치과 홈페이지 제작·관리 회사 홈페이지 (luxe 디자인 기반)
@@ -4263,6 +4267,9 @@ $('#q').addEventListener('input', drawList);
   }
   if (typeof esFix1201 === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1201)){
     try { p.content = esFix1201(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
+  if (typeof esFix1201b === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1201b)){
+    try { p.content = esFix1201b(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
   await restoreDrafts(all.filter(p => p.id)); await renderList(); show('list');
 })();

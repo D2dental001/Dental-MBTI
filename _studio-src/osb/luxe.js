@@ -345,3 +345,6 @@ T_LUXE.css += '\n@media(max-width:900px){body.nav-open .hd{z-index:2000!importan
 
 T_LUXE.css += '\n@supports(height:100svh){.lh,.lv{height:100svh}@media(max-width:900px){.lv{height:82svh}.lh .stage{height:62svh}}}html{overflow-anchor:auto}';
 T_LUXE.css += '\n@media(min-width:1101px){.bt .grid:has(> :nth-child(10):last-child){grid-template-columns:repeat(5,1fr);gap:20px;width:min(1360px,100% - 160px)}.bt .grid:has(> :nth-child(10):last-child) h3{font-size:19px}}';
+
+// 모바일 챕터 고정: 손을 떼면 가까운 섹션 시작에 맞춰 멈춤(site.mSnap). 긴 섹션 안에서는 자유롭게 스크롤. 등장 효과는 위치 이동 없이 투명도만.
+T_LUXE.css += '\n@media(max-width:900px){html:has(body.msnap){scroll-snap-type:y proximity}body.msnap{overflow-x:clip!important;overflow-y:visible!important}body.msnap main>.blk{scroll-snap-align:start;scroll-margin-top:64px}body.msnap .rv{transform:none!important;transition:opacity .6s!important}}';
