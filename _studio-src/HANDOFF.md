@@ -153,3 +153,8 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 저장본 반영 `esFix1201`(`_fix1201`) — 관리자가 스튜디오를 한 번 열어야 공개 화면 반영.
 - 모바일 챕터 고정(원장님: 캡처하려 하면 화면이 위아래로 움직임): site.mSnap → body.msnap. 900px 이하에서 html scroll-snap y proximity, 각 블록(main>.blk) 시작에 맞춰 멈춤(scroll-margin 64), 긴 섹션 안은 자유 스크롤, .rv 등장 효과는 이동 없이 투명도만. body overflow-x:hidden이 body를 스크롤 컨테이너로 만들어 스냅이 안 걸리던 문제 → msnap일 때 overflow-x:clip. e-스타 저장본은 `esFix1201b`(`_fix1201b`).
 - (보완) 자동 스냅은 느린 스크롤/휠에서 화면이 섹션 시작으로 되끌려가는 문제 → 공개 화면에서 스냅 해제(등장 효과 투명도만 유지). 비교용 임시 페이지 snaptest-{a,b,c}-{home,lami}.html (A 스냅, B 없음, C 손 뗀 방향으로만 22% 이내 맞춤, /home/claude/snapt/magnet.js). 사용자 선택 후 반영하고 임시 페이지 삭제.
+- 사용자 선택: B(스냅 없음). 임시 페이지 삭제.
+
+## 2026-12-01 직전 상태 백업·되돌리기 (사용자 요청: 수정할 때마다 바로 직전으로 초기화 가능하게)
+- 내용(저장소 데이터): 스튜디오가 열릴 때 자동 업데이트(esFix 등)로 바뀐 포트폴리오, 그리고 [저장]할 때마다 바뀌기 전 내용을 Supabase Storage `hp-images/<id>/_bak/prev.json`(+ 시각별 사본)에 보관. 편집 화면 상단 '⟲ 직전 상태로' → 불러온 뒤 [저장]. 되돌릴 때 `_fix*`·`_v*` 등 플래그는 현재 값 유지(자동 업데이트 재실행 방지). 한 번 더 누르면 원래대로(저장 시 다시 백업). 검증 `node tundo.js`.
+- 코드: 수정 라운드마다 직전 커밋에 git 태그 `backup/<날짜>-<순번>-before-<내용>` — 되돌릴 때 `git revert` 또는 해당 태그 파일로 복원.

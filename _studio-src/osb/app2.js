@@ -22,6 +22,24 @@ const DB = {
     try { const { data } = await sb.storage.from(HP_BUCKET).list(id, {limit:1000}); if (data && data.length) await sb.storage.from(HP_BUCKET).remove(data.map(f=>id+'/'+f.name)); } catch(e){ console.warn('사진 정리 실패', e); }
   }
 };
+/* ---------- 직전 상태 백업 (수정·자동 업데이트 때마다 이전 내용을 저장소에 보관, 한 번에 되돌리기) ---------- */
+const BAK = id => `${id}/_bak/prev.json`;
+async function bakPut(id, content, note){
+  try {
+    const body = JSON.stringify({ at:now(), note, content });
+    const blob = new Blob([body], { type:'application/json' });
+    let r = await sb.storage.from(HP_BUCKET).upload(BAK(id), blob, { contentType:'application/json', cacheControl:'0', upsert:true });
+    if (r.error){ await sb.storage.from(HP_BUCKET).remove([BAK(id)]); r = await sb.storage.from(HP_BUCKET).upload(BAK(id), blob, { contentType:'application/json', cacheControl:'0', upsert:false }); }
+    if (r.error) throw r.error;
+    sb.storage.from(HP_BUCKET).upload(`${id}/_bak/${now().replace(/[:.]/g,'-')}.json`, blob, { contentType:'application/json', upsert:false }).catch(()=>{});
+    return true;
+  } catch(e){ console.warn('백업 실패', e); return false; }
+}
+async function bakGet(id){
+  const { data, error } = await sb.storage.from(HP_BUCKET).download(BAK(id) + '?t=' + Date.now());
+  if (error || !data) { const r2 = await sb.storage.from(HP_BUCKET).download(BAK(id)); if (r2.error || !r2.data) return null; return JSON.parse(await r2.data.text()); }
+  return JSON.parse(await data.text());
+}
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)}));
 const now = () => new Date().toISOString();
 const fdate = s => { const d=new Date(s); return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
@@ -598,6 +616,8 @@ async function savePF(quiet){
   keepDraft(clone(cur));
   const why = await checkLogin();
   if (why){ loginLost(why); return false; }
+  const before = (list || []).find(x => x.id === cur.id);
+  if (before && before.content && JSON.stringify(before.content) !== JSON.stringify(cur.content)) await bakPut(cur.id, before.content, '저장 전 내용');
   try { await DB.put(clone(cur)); }
   catch(e){
     const rls = /row-level security|permission denied|42501|JWT/i.test((e.message||'') + (e.code||''));
@@ -735,6 +755,16 @@ $('#barSite').onclick = () => { if (!editOn) setEdit(true); openSiteEditor(); };
 $('#btnBack').onclick = ()=>{ if(dirty && !confirm('저장하지 않은 수정 내용이 있습니다.\n저장하지 않고 목록으로 갈까요?')) return; closeDrawer(true); cur=null; show('list'); renderList(); };
 $('#btnTitle').onclick = ()=>{ const n=prompt('포트폴리오 이름', cur.title); if(!n) return; cur.title=n.trim(); $('#edTitle').textContent=cur.title; $('#barPage').textContent='현재: '+cur.title; markDirty(); };
 $('#btnReset').onclick = ()=>{ if(!confirm('이 포트폴리오를 기본 샘플 내용으로 되돌릴까요?\n(블록·사진·문구 수정 내용이 모두 사라집니다. 저장 전까지는 목록으로 나가면 취소됩니다)')) return; closeDrawer(true); const sd = cur.content.site && cur.content.site._seed, sb = sd && SEED.find(x => x.once === sd && x.build); cur.content = sb ? sb.build() : defaultContent(cur.theme); curPage = 'home'; drawPageSel(); markDirty(); renderPreview(); };
+$('#btnUndo').onclick = async ()=>{
+  if (!cur) return;
+  let b = null; try { b = await bakGet(cur.id); } catch(e){}
+  if (!b || !b.content){ toast('되돌릴 직전 백업이 없습니다'); return; }
+  if (!confirm(`직전 상태로 되돌릴까요?\n\n백업 시각: ${fdate(b.at)}\n내용: ${b.note || ''}\n\n되돌린 뒤 [저장]을 눌러야 실제 홈페이지에 반영됩니다.\n(지금 내용은 저장할 때 다시 백업되므로, 한 번 더 누르면 원래대로 돌아옵니다)`)) return;
+  closeDrawer(true);
+  const flags = {}; Object.keys(cur.content.site || {}).forEach(k => { if (/^_(fix|v|seed|map|con)/.test(k)) flags[k] = cur.content.site[k]; });
+  cur.content = b.content; cur.content.site = Object.assign({}, cur.content.site, flags);
+  curPage = 'home'; drawPageSel(); markDirty(); renderPreview(); toast('직전 상태를 불러왔습니다 — [저장]을 누르면 반영됩니다');
+};
 window.addEventListener('beforeunload', e=>{ if(dirty){ e.preventDefault(); e.returnValue=''; } });
 document.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='s'&&cur){ e.preventDefault(); savePF(); } if(e.key==='Escape'){ if($('#pvModal').classList.contains('on')) closePreview(); $$('.modal.on').forEach(m=>m.classList.remove('on')); } });
 
@@ -779,6 +809,7 @@ $('#q').addEventListener('input', drawList);
     $('#grid').innerHTML = `<div class="err"><b>홈페이지 스튜디오 데이터베이스가 아직 준비되지 않았습니다.</b><br><br>Supabase → SQL Editor 에서 <code>hp_studio.sql</code> 내용을 붙여넣고 [Run]을 한 번 실행해 주세요.<br><small>(오류: ${esc(e.message||String(e))})</small></div>`;
     show('list'); return;
   }
+  const preMig = new Map((all || []).map(p => [p.id, JSON.stringify(p.content)]));
   if (!all.length){ for (const [i,s] of SEED.entries()) await DB.put(newPF(s.theme, s.title, i, s.build && s.build())); }
   else {
     // 새로 추가된 샘플 디자인(예: 06 밸런스 스타일)을 기존 목록에 한 번만 추가
@@ -921,6 +952,9 @@ $('#q').addEventListener('input', drawList);
   }
   if (typeof esFix1201b === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1201b)){
     try { p.content = esFix1201b(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
+  for (const p of all.filter(p => p.id && preMig.has(p.id) && JSON.stringify(p.content) !== preMig.get(p.id))){
+    try { await bakPut(p.id, JSON.parse(preMig.get(p.id)), '자동 업데이트(수정 요청 반영) 전 내용'); } catch(e){}
   }
   await restoreDrafts(all.filter(p => p.id)); await renderList(); show('list');
 })();
