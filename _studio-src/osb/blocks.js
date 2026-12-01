@@ -460,6 +460,26 @@ var pv=document.querySelector('.pv');pv&&pv.querySelector('button').addEventList
 var hd=document.querySelector('.hd');if(hd){var fn=function(){hd.classList.toggle('scrolled',(window.scrollY||document.documentElement.scrollTop)>40)};addEventListener('scroll',fn,{passive:true});fn()}
 document.querySelectorAll('.totop').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();scrollTo({top:0,behavior:'smooth'})})});
 document.querySelectorAll('.modal .x').forEach(function(x){x.addEventListener('click',function(){x.closest('.modal').classList.remove('on')})});
+if(!E&&document.body.classList.contains('kwrap')){
+ /* 한글 줄바꿈 다듬기: 한 글자 낱말·'·'은 앞뒤 낱말과 붙이고, 제목은 짧은 낱말을 다음 낱말과 붙이며, 제목이 여러 줄이 되면 쉼표 뒤에서 줄을 바꿈. 넘치면 원래대로. */
+ var NB=' ',kw=function(el,head){
+  if(el.dataset.kw0==null)el.dataset.kw0=el.innerHTML;else el.innerHTML=el.dataset.kw0;el.style.overflowWrap='normal';var ov=function(){return el.scrollWidth>el.clientWidth+1},undo=function(){el.innerHTML=el.dataset.kw0;el.style.overflowWrap=''};
+  var nodes=[],tw=document.createTreeWalker(el,4),n;while((n=tw.nextNode())){if(!n.parentNode.closest('.nw,a,button'))nodes.push(n)}
+  var core=function(t){return t.replace(/[.,!?·()'"“”‘’…:~-]/g,'')};
+  nodes.forEach(function(n){var p=n.textContent.split(/( +)/);if(p.length<3)return;
+   for(var i=1;i<p.length;i+=2){var L=p[i-1],R=p[i+1]||'';var BN=/^(수|것|건|때|중|후|전|뒤|분|명|개|번|곳|줄|데|뿐|등|및|이상|이하)$/,g=core(L).length===1||BN.test(core(R))||(head&&/·$/.test(L))||/^·/.test(R)||(/\\d[만천백]?$/.test(core(L))&&/^\\d/.test(R))||/^(없이|아니라|있는지|않고)$/.test(core(R));
+    if(g)p[i]=NB}
+   n.textContent=p.join('')});
+  if(ov()){undo();if(head)kw(el,false);return}
+  if(head){var lh=parseFloat(getComputedStyle(el).lineHeight)||parseFloat(getComputedStyle(el).fontSize)*1.3;
+   var H1=el.getBoundingClientRect().height;if(H1>lh*1.5){var done=false;nodes.forEach(function(n){if(done||!n.parentNode)return;var t=n.textContent,i=t.search(/,[  ]+[^  ]/);if(i<0||i<4||t.length-i<5)return;done=true;
+    var a=document.createTextNode(t.slice(0,i+1)),b=document.createTextNode(t.slice(i+1).replace(/^[  ]+/,'')),br=document.createElement('br');n.parentNode.insertBefore(a,n);n.parentNode.insertBefore(br,n);n.parentNode.replaceChild(b,n);
+    var H2=el.getBoundingClientRect().height;if(H2>H1+lh*.5){var r=document.createRange();r.setStartAfter(br);r.setEnd(el,el.childNodes.length);var tops={};[].forEach.call(r.getClientRects(),function(c){if(c.width>1)tops[Math.round(c.top)]=1});if(Object.keys(tops).length>1){br.parentNode.removeChild(br);b.textContent=' '+b.textContent}}});
+    if(ov()){undo();kw(el,false)}}}
+ },run=function(){document.querySelectorAll('main h1,main h2,main h3,main h4').forEach(function(h){kw(h,true)});document.querySelectorAll('main p,main li,main dd,main figcaption').forEach(function(e){if(!e.querySelector('h1,h2,h3,p,li,ul,ol,div'))kw(e,false)})},rt;
+ window.__kw=kw;run();addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(run,200)});
+ document.fonts&&document.fonts.ready.then(run);
+}
 })();`;
 
 /* ---------- 페이지 조립 ---------- */

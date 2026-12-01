@@ -1405,6 +1405,26 @@ var pv=document.querySelector('.pv');pv&&pv.querySelector('button').addEventList
 var hd=document.querySelector('.hd');if(hd){var fn=function(){hd.classList.toggle('scrolled',(window.scrollY||document.documentElement.scrollTop)>40)};addEventListener('scroll',fn,{passive:true});fn()}
 document.querySelectorAll('.totop').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();scrollTo({top:0,behavior:'smooth'})})});
 document.querySelectorAll('.modal .x').forEach(function(x){x.addEventListener('click',function(){x.closest('.modal').classList.remove('on')})});
+if(!E&&document.body.classList.contains('kwrap')){
+ /* 한글 줄바꿈 다듬기: 한 글자 낱말·'·'은 앞뒤 낱말과 붙이고, 제목은 짧은 낱말을 다음 낱말과 붙이며, 제목이 여러 줄이 되면 쉼표 뒤에서 줄을 바꿈. 넘치면 원래대로. */
+ var NB=' ',kw=function(el,head){
+  if(el.dataset.kw0==null)el.dataset.kw0=el.innerHTML;else el.innerHTML=el.dataset.kw0;el.style.overflowWrap='normal';var ov=function(){return el.scrollWidth>el.clientWidth+1},undo=function(){el.innerHTML=el.dataset.kw0;el.style.overflowWrap=''};
+  var nodes=[],tw=document.createTreeWalker(el,4),n;while((n=tw.nextNode())){if(!n.parentNode.closest('.nw,a,button'))nodes.push(n)}
+  var core=function(t){return t.replace(/[.,!?·()'"“”‘’…:~-]/g,'')};
+  nodes.forEach(function(n){var p=n.textContent.split(/( +)/);if(p.length<3)return;
+   for(var i=1;i<p.length;i+=2){var L=p[i-1],R=p[i+1]||'';var BN=/^(수|것|건|때|중|후|전|뒤|분|명|개|번|곳|줄|데|뿐|등|및|이상|이하)$/,g=core(L).length===1||BN.test(core(R))||(head&&/·$/.test(L))||/^·/.test(R)||(/\\d[만천백]?$/.test(core(L))&&/^\\d/.test(R))||/^(없이|아니라|있는지|않고)$/.test(core(R));
+    if(g)p[i]=NB}
+   n.textContent=p.join('')});
+  if(ov()){undo();if(head)kw(el,false);return}
+  if(head){var lh=parseFloat(getComputedStyle(el).lineHeight)||parseFloat(getComputedStyle(el).fontSize)*1.3;
+   var H1=el.getBoundingClientRect().height;if(H1>lh*1.5){var done=false;nodes.forEach(function(n){if(done||!n.parentNode)return;var t=n.textContent,i=t.search(/,[  ]+[^  ]/);if(i<0||i<4||t.length-i<5)return;done=true;
+    var a=document.createTextNode(t.slice(0,i+1)),b=document.createTextNode(t.slice(i+1).replace(/^[  ]+/,'')),br=document.createElement('br');n.parentNode.insertBefore(a,n);n.parentNode.insertBefore(br,n);n.parentNode.replaceChild(b,n);
+    var H2=el.getBoundingClientRect().height;if(H2>H1+lh*.5){var r=document.createRange();r.setStartAfter(br);r.setEnd(el,el.childNodes.length);var tops={};[].forEach.call(r.getClientRects(),function(c){if(c.width>1)tops[Math.round(c.top)]=1});if(Object.keys(tops).length>1){br.parentNode.removeChild(br);b.textContent=' '+b.textContent}}});
+    if(ov()){undo();kw(el,false)}}}
+ },run=function(){document.querySelectorAll('main h1,main h2,main h3,main h4').forEach(function(h){kw(h,true)});document.querySelectorAll('main p,main li,main dd,main figcaption').forEach(function(e){if(!e.querySelector('h1,h2,h3,p,li,ul,ol,div'))kw(e,false)})},rt;
+ window.__kw=kw;run();addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(run,200)});
+ document.fonts&&document.fonts.ready.then(run);
+}
 })();`;
 
 /* ---------- 페이지 조립 ---------- */
@@ -1837,7 +1857,7 @@ ${headExtra}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 ${th.fonts || ''}
 <style>${toneCss(site, `:root{--pc:${esc(site.color)};--pc2:${esc(site.color2 || site.color)}}${COMMON_CSS}${th.css}${COMMON_BLOCK_CSS}${NAV_CSS}${TREAT_CSS}${PAGE_BLOCK_CSS}.logo-img{display:block;width:auto;max-width:min(300px,52vw);object-fit:contain}.logo:has(.logo-img){gap:0}.blk{scroll-margin-top:72px}.t-d2 .blk{scroll-margin-top:0}.blk.is-hidden{display:none}`)}</style>
-</head><body class="t-${theme}${sub ? ' sub' : ''}${site.mSnap ? ' msnap' : ''}">
+</head><body class="t-${theme}${sub ? ' sub' : ''}${site.mSnap ? ' msnap' : ''}${site.kWrap ? ' kwrap' : ''}">
 ${html}
 ${privacyHTML(site)}
 <script>${COMMON_JS2}${th.js || ''}<\/script>
@@ -2756,7 +2776,7 @@ function esTx(slug, group){
     blk('c_treat', { img:ES(x.img), lab:x.en, t:x.lead.replace('\n',' '), d:x.d, pts:x.pts, btn:'상담 예약하기', side:'left' }),
     ...(x.methods ? [blk('c_points', { lab:'TREATMENT', t:x.methodsT, s:x.methodsS || '', items:x.methods.map(([icon,t,d])=>({icon,t,d})) })] : []),
     blk('c_points', { lab:'POINT', t:`e-스타치과 ${x.title}, 이런 점이 다릅니다`, s:'', items:x.points.map(([icon,t,d])=>({icon,t,d})) }),
-    blk('c_steps', { lab:'PROCESS', t:x.stepsT || `${x.title} 치료 과정`, items:x.steps.map(([t,d])=>({t,d})) })
+    blk('c_steps', { lab:'PROCESS', t:x.stepsT || (/치료$/.test(x.title) ? `${x.title} 과정` : `${x.title} 치료 과정`), items:x.steps.map(([t,d])=>({t,d})) })
   ];
   if (x.extra){ const ex = x.extra(); if (x.extraEarly){ const k = blocks.findIndex(b => b.data && b.data.lab === 'POINT'); blocks.splice(k < 0 ? blocks.length : k, 0, ...ex); } else ex.forEach(b => blocks.push(b)); }
   if (x.ba) blocks.push(blk('c_ba', { lab:'BEFORE & AFTER', t:x.baT || `${x.title} 치료 사례`, s:x.baSub || '신촌 e-스타치과에서 실제 치료한 사례입니다', items:esBaItems(x.ba) }));
@@ -3010,7 +3030,7 @@ const ES_VIDEO = () => ({ video:'assets/hp-studio/estar/estar_hero3.mp4', poster
 function estarLuxe(){
   const old = estarContent();
   const c = defaultContent('luxe');
-  c.site = Object.assign({}, c.site, old.site, { color:'#3a2f29', color2:'#c9a876', _seedVer:5, logo:'asset:estar/eLogoW3', logoLight:'asset:estar/eLogoC3', logoH:'38', mapImg:'asset:estar/mapIllust4', _map1:1, mSnap:1, logoTone:'', bal_cta:'상담 예약', bal_book:'https://m.booking.naver.com/booking/13/bizes/417153', kakao:'https://pf.kakao.com/_auFPj/chat', email:'estarclinic@naver.com' });
+  c.site = Object.assign({}, c.site, old.site, { color:'#3a2f29', color2:'#c9a876', _seedVer:5, logo:'asset:estar/eLogoW3', logoLight:'asset:estar/eLogoC3', logoH:'38', mapImg:'asset:estar/mapIllust4', _map1:1, mSnap:1, kWrap:1, logoTone:'', bal_cta:'상담 예약', bal_book:'https://m.booking.naver.com/booking/13/bizes/417153', kakao:'https://pf.kakao.com/_auFPj/chat', email:'estarclinic@naver.com' });
   const home = c.pages[0], by = t => home.blocks.find(b => b.type === t);
   by('lhero').data.slides = [
     ['hxSide','','Smile Design','웃는 순간 가장 먼저 보이는','자연스러운 미소 라인','치아의 길이와 색, 입술 라인까지 함께 보고 디자인합니다','심미치료 보기','pg-laminate'],
@@ -3211,6 +3231,7 @@ function esFix1201(o){
   s._fix1201 = 1; return o;
 }
 function esFix1201b(o){ o.site.mSnap = 1; o.site._fix1201b = 1; return o; }
+function esFix1201c(o){ (o.pages || []).forEach(pg => (pg.blocks || []).forEach(b => { if (b.data && typeof b.data.t === 'string') b.data.t = b.data.t.replace('치료 치료 과정', '치료 과정'); })); o.site.kWrap = 1; o.site._fix1201c = 1; return o; }
 
 /* =====================================================================
    08 모두의마케팅 — 치과 홈페이지 제작·관리 회사 홈페이지 (luxe 디자인 기반)
@@ -4302,6 +4323,9 @@ $('#q').addEventListener('input', drawList);
   }
   if (typeof esFix1201b === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1201b)){
     try { p.content = esFix1201b(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
+  if (typeof esFix1201c === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1201c)){
+    try { p.content = esFix1201c(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
   for (const p of all.filter(p => p.id && preMig.has(p.id) && JSON.stringify(p.content) !== preMig.get(p.id))){
     try { await bakPut(p.id, JSON.parse(preMig.get(p.id)), '자동 업데이트(수정 요청 반영) 전 내용'); } catch(e){}

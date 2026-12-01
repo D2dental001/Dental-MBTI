@@ -182,7 +182,7 @@ function esTx(slug, group){
     blk('c_treat', { img:ES(x.img), lab:x.en, t:x.lead.replace('\n',' '), d:x.d, pts:x.pts, btn:'상담 예약하기', side:'left' }),
     ...(x.methods ? [blk('c_points', { lab:'TREATMENT', t:x.methodsT, s:x.methodsS || '', items:x.methods.map(([icon,t,d])=>({icon,t,d})) })] : []),
     blk('c_points', { lab:'POINT', t:`e-스타치과 ${x.title}, 이런 점이 다릅니다`, s:'', items:x.points.map(([icon,t,d])=>({icon,t,d})) }),
-    blk('c_steps', { lab:'PROCESS', t:x.stepsT || `${x.title} 치료 과정`, items:x.steps.map(([t,d])=>({t,d})) })
+    blk('c_steps', { lab:'PROCESS', t:x.stepsT || (/치료$/.test(x.title) ? `${x.title} 과정` : `${x.title} 치료 과정`), items:x.steps.map(([t,d])=>({t,d})) })
   ];
   if (x.extra){ const ex = x.extra(); if (x.extraEarly){ const k = blocks.findIndex(b => b.data && b.data.lab === 'POINT'); blocks.splice(k < 0 ? blocks.length : k, 0, ...ex); } else ex.forEach(b => blocks.push(b)); }
   if (x.ba) blocks.push(blk('c_ba', { lab:'BEFORE & AFTER', t:x.baT || `${x.title} 치료 사례`, s:x.baSub || '신촌 e-스타치과에서 실제 치료한 사례입니다', items:esBaItems(x.ba) }));
@@ -436,7 +436,7 @@ const ES_VIDEO = () => ({ video:'assets/hp-studio/estar/estar_hero3.mp4', poster
 function estarLuxe(){
   const old = estarContent();
   const c = defaultContent('luxe');
-  c.site = Object.assign({}, c.site, old.site, { color:'#3a2f29', color2:'#c9a876', _seedVer:5, logo:'asset:estar/eLogoW3', logoLight:'asset:estar/eLogoC3', logoH:'38', mapImg:'asset:estar/mapIllust4', _map1:1, mSnap:1, logoTone:'', bal_cta:'상담 예약', bal_book:'https://m.booking.naver.com/booking/13/bizes/417153', kakao:'https://pf.kakao.com/_auFPj/chat', email:'estarclinic@naver.com' });
+  c.site = Object.assign({}, c.site, old.site, { color:'#3a2f29', color2:'#c9a876', _seedVer:5, logo:'asset:estar/eLogoW3', logoLight:'asset:estar/eLogoC3', logoH:'38', mapImg:'asset:estar/mapIllust4', _map1:1, mSnap:1, kWrap:1, logoTone:'', bal_cta:'상담 예약', bal_book:'https://m.booking.naver.com/booking/13/bizes/417153', kakao:'https://pf.kakao.com/_auFPj/chat', email:'estarclinic@naver.com' });
   const home = c.pages[0], by = t => home.blocks.find(b => b.type === t);
   by('lhero').data.slides = [
     ['hxSide','','Smile Design','웃는 순간 가장 먼저 보이는','자연스러운 미소 라인','치아의 길이와 색, 입술 라인까지 함께 보고 디자인합니다','심미치료 보기','pg-laminate'],
@@ -637,3 +637,4 @@ function esFix1201(o){
   s._fix1201 = 1; return o;
 }
 function esFix1201b(o){ o.site.mSnap = 1; o.site._fix1201b = 1; return o; }
+function esFix1201c(o){ (o.pages || []).forEach(pg => (pg.blocks || []).forEach(b => { if (b.data && typeof b.data.t === 'string') b.data.t = b.data.t.replace('치료 치료 과정', '치료 과정'); })); o.site.kWrap = 1; o.site._fix1201c = 1; return o; }
