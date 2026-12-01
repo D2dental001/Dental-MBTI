@@ -185,3 +185,4 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 진짜 친구 여부 확인이 필요하면: 자체 도메인 연결 후 카카오 로그인 + 채널 관계 확인 API(비즈앱) 필요.
 - 메인 비대면 진료 배너 블록 ltele(luxe.js): 닥터나우 https://app.doctornow.co.kr/mng78bp, QR teleQR.webp(segno 생성), 대상 안내 4줄. about 블록 앞. 
 - 문구: PFM 크라운은, 특수 세라믹으로, 세라믹 지르코니아, 시림이나 통증, 강한 힘에, 세균과 잔존 조직이 없어질 때까지 철저히 소독. esFix1201h(_fix1201h).
+- (9차) 퀵배너(PC 오른쪽 .qbar)·모바일 하단바(.mb4 → 5칸 .m5)에 '비대면 진료' 추가: site.qTele(닥터나우 링크), 아이콘 LX_TELE. esFix1201i.

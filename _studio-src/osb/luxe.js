@@ -213,6 +213,7 @@ BLOCKDEFS.luxe = {
 <a class="q" href="tel:${S.v('phone')}" data-tip="${S.v('phone')}">${ic('phone')}전화상담</a>
 ${S.v('qbarHideEmpty') && !S.v('kakao') ? '' : `<a class="q kk" href="${S.v('kakao')||'#'}" target="_blank" rel="noopener">${LX_KAKAO}카카오톡</a>`}
 ${S.v('qbarHideEmpty') && !S.v('bal_book') ? '' : `<a class="q nv" href="${S.v('bal_book')||'#'}" target="_blank" rel="noopener">${LX_NAVER}네이버<br>예약</a>`}
+${S.v('qTele') ? `<a class="q tl" href="${esc(S.v('qTele'))}" target="_blank" rel="noopener" data-tip="원장님 전화 진료 예약">${LX_TELE}비대면<br>진료</a>` : ''}
 <a class="q" href="${ctx.link(S.v('qLoc')||'p:pg-location')}">${ic('pin')}${S.v('qLocLabel')||'오시는길'}</a>
 ${S.v('qbarHideEmpty') && !S.v('bal_blog') ? '' : `<a class="q" href="${S.v('bal_blog')||'#'}" target="_blank" rel="noopener">${ic('chat')}블로그</a>`}
 <a class="q" href="${ctx.go('sms')}">${ic('cal')}빠른상담</a>
@@ -224,7 +225,7 @@ ${S.v('qbarHideEmpty') && !S.v('bal_blog') ? '' : `<a class="q" href="${S.v('bal
 <span class="ttl">빠른 상담 신청<small>Quick Consultation</small></span><input name="이름" placeholder="이름" required><input name="연락처" placeholder="연락처" required>
 <select name="상담분야" class="dd"><option>상담 분야 선택</option>${(S.v('formTopics')||'라미네이트,치아미백,잇몸 · 심미,신경치료 · 자연치아,턱관절 · 보톡스,기타').split(',').map(x=>`<option>${esc(x.trim())}</option>`).join('')}</select>
 <label><input type="checkbox" required> 개인정보 수집 동의 <a href="#privacy" class="pv-open">보기</a></label><button type="submit">상담 신청</button></form></div>
-<nav class="mb4"><a href="tel:${S.v('phone')}">${ic('phone')}전화하기</a>${S.v('qbarHideEmpty') && !S.v('kakao') ? `<a href="${ctx.go('sms')}">${ic('chat')}빠른 상담</a>` : `<a class="kk" href="${S.v('kakao')||'#'}">${LX_KAKAO}카카오톡 상담</a>`}${S.v('qbarHideEmpty') && !S.v('bal_book') ? `<a href="${ctx.link(S.v('mbAlt')||'p:pg-location')}">${ic('cal')}${S.v('mbAltLabel')||'상담 예약'}</a>` : `<a class="nv" href="${S.v('bal_book')||'#'}">${LX_NAVER}네이버 예약</a>`}<a href="${ctx.link(S.v('qLoc')||'p:pg-location')}">${ic('pin')}${S.v('qLoc') ? (S.v('qLocLabel')||'오시는 길') : '오시는 길'}</a></nav>`
+<nav class="mb4${S.v('qTele') ? ' m5' : ''}"><a href="tel:${S.v('phone')}">${ic('phone')}전화하기</a>${S.v('qbarHideEmpty') && !S.v('kakao') ? `<a href="${ctx.go('sms')}">${ic('chat')}빠른 상담</a>` : `<a class="kk" href="${S.v('kakao')||'#'}">${LX_KAKAO}카카오톡 상담</a>`}${S.v('qbarHideEmpty') && !S.v('bal_book') ? `<a href="${ctx.link(S.v('mbAlt')||'p:pg-location')}">${ic('cal')}${S.v('mbAltLabel')||'상담 예약'}</a>` : `<a class="nv" href="${S.v('bal_book')||'#'}">${LX_NAVER}네이버 예약</a>`}${S.v('qTele') ? `<a class="tl" href="${esc(S.v('qTele'))}" target="_blank" rel="noopener">${LX_TELE}비대면 진료</a>` : ''}<a href="${ctx.link(S.v('qLoc')||'p:pg-location')}">${ic('pin')}${S.v('qLoc') ? (S.v('qLocLabel')||'오시는 길') : '오시는 길'}</a></nav>`
 };
 Object.assign(BLOCKDEFS.luxe.blocks, COMMON_BLOCKS);
 
@@ -362,3 +363,6 @@ T_LUXE.css += '\n.ltl{padding:110px 0;background:var(--ivory)}.ltl .card{display
  + '.ltl .btn{display:inline-block;background:var(--navy);color:#fff;border-radius:40px;padding:14px 30px;font-weight:600}.ltl .nt{margin:14px 0 0;font-size:13px;color:var(--muted)}'
  + '.ltl .qr{display:grid;justify-items:center;gap:10px;background:#faf7f2;border:1px solid rgba(201,168,118,.45);border-radius:22px;padding:20px 20px 14px}.ltl .qr img{width:190px;height:190px;display:block}.ltl .qr span{font-size:14px;font-weight:600;color:var(--navy)}'
  + '@media(max-width:900px){.ltl{padding:70px 0}.ltl .card{grid-template-columns:1fr;padding:34px 24px;gap:0}.ltl .qr{display:none}.ltl .btn{display:block;text-align:center}}';
+
+const LX_TELE = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l1.6 4-2 1.3a11 11 0 0 0 5.1 5.1l1.3-2 4 1.6v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M15 3.5a6 6 0 0 1 5.5 5.5M15 7a2.6 2.6 0 0 1 2 2"/></svg>';
+T_LUXE.css += '\n.qbar a.q.tl .ic{color:#ffb27a}.mb4 .tl .ic{color:#ffb27a}@media(max-width:900px){.mb4.m5{grid-template-columns:repeat(5,1fr)}.mb4.m5 a{font-size:11px;letter-spacing:-.02em;white-space:nowrap}}';
