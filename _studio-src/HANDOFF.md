@@ -144,3 +144,10 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 카카오 채널 https://pf.kakao.com/_auFPj/chat , 네이버 예약 https://m.booking.naver.com/booking/13/bizes/417153 , 상담 메일 estarclinic@naver.com (formsubmit 첫 신청 시 확인 메일 Activate 필요). `esFix1130f`(`_fix1130f`).
 - 카카오 채널 비즈니스 인증 미완료 — 병원(대표원장) 명의로 신청 필요.
 - 카카오 채팅방 '이전 페이지: dentalmbti.co.kr' 카드 방지: pages.js renderSite에서 export가 아닐 때 pf.kakao.com 링크에 referrerpolicy=no-referrer. 자체 도메인 배포본은 referrer 유지(도메인 연결 후엔 e-스타 OG 카드가 뜸).
+
+## 2026-12-01 원장님 피드백 (카카오톡)
+- 첫 화면 철학 문구 '과잉진료 없이 / 소중한 자연치아를 오래 지켜갑니다', '심미 프라이빗 진료실' → '프라이빗 진료실'(전체).
+- 라미네이트: 한국인 AI 모델 사진 lamiKo(상단)·lamiKoSq(ILLUMINATE)·lamiKo3(FOR WHOM 3명), 제작 갤러리 '자연스럽게 밝은 색감' → labCloseK(원장님 수정 모형 사진). 사례 H6 → lamiCaseB/A(원장님 제공 전후), H4·H6 제목 '라미네이트'. 포인트 '치아를 깎지 않고 진행합니다', '앞니 때문에', STEP4 '정밀하고 강력하게 접착 후', FAQ '보통 2회', '치아와 치조골 성장'.
+- 미백: '분해해 하얗게 만들어줍니다', '수만 명' → '2만 3천여 명'('19년, 2만 3천여 명 시술의 미백 노하우'), 체크리스트 '원할 경우 자가 미백 병행'.
+- 18년 → 19년 전체(통계 포함).
+- 저장본 반영 `esFix1201`(`_fix1201`) — 관리자가 스튜디오를 한 번 열어야 공개 화면 반영.
