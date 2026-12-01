@@ -157,4 +157,4 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 
 ## 2026-12-01 직전 상태 백업·되돌리기 (사용자 요청: 수정할 때마다 바로 직전으로 초기화 가능하게)
 - 내용(저장소 데이터): 스튜디오가 열릴 때 자동 업데이트(esFix 등)로 바뀐 포트폴리오, 그리고 [저장]할 때마다 바뀌기 전 내용을 Supabase Storage `hp-images/<id>/_bak/prev.json`(+ 시각별 사본)에 보관. 편집 화면 상단 '⟲ 직전 상태로' → 불러온 뒤 [저장]. 되돌릴 때 `_fix*`·`_v*` 등 플래그는 현재 값 유지(자동 업데이트 재실행 방지). 한 번 더 누르면 원래대로(저장 시 다시 백업). 검증 `node tundo.js`.
-- 코드: 수정 라운드마다 직전 커밋에 git 태그 `backup/<날짜>-<순번>-before-<내용>` — 되돌릴 때 `git revert` 또는 해당 태그 파일로 복원.
+- 코드: 수정 라운드마다 직전 커밋을 `_studio-src/BACKUPS.md`에 기록(이 환경에서는 git 태그 push가 막혀 있음).
