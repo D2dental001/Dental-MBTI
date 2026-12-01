@@ -1792,6 +1792,8 @@ renderSite = function(content, theme, mode, files, opt = {}){
   const body = page.blocks.filter(b => showHidden || !b.hidden).map(b => renderBlockHTML(content, theme, b, mode, files, { ...opt, page: page.id })).join('');
   const ctx = siteCtx(content, theme, mode, page.id, opt);
   let html = T.chrome(S, body, ctx);
+  // 스튜디오 주소(dentalmbti.co.kr)에서 볼 때는 카카오 채팅방에 '이전 페이지'로 스튜디오 주소가 찍히지 않게 함 (자체 도메인 배포본은 그대로)
+  if (mode !== 'export') html = html.replace(/<a ([^>]*?href="https?:\/\/pf\.kakao\.com)/g, '<a referrerpolicy="no-referrer" rel="noopener noreferrer" $1');
   if (mode === 'export') html = html.replace(/src="https:\/\/dentalmbti\.co\.kr\/(assets\/[^"]+\.mp4)"/g, (m, p) => { const nm = 'video/' + p.split('/').pop(); files[nm] = { url: 'https://dentalmbti.co.kr/' + p }; return `src="${nm}"`; });
   if (site.logo){
     const h = Math.max(16, Math.min(160, parseInt(site.logoH, 10) || 44));

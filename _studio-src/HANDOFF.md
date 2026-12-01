@@ -143,3 +143,4 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 ## 2026-11-30 (6차) 퀵배너 연결
 - 카카오 채널 https://pf.kakao.com/_auFPj/chat , 네이버 예약 https://m.booking.naver.com/booking/13/bizes/417153 , 상담 메일 estarclinic@naver.com (formsubmit 첫 신청 시 확인 메일 Activate 필요). `esFix1130f`(`_fix1130f`).
 - 카카오 채널 비즈니스 인증 미완료 — 병원(대표원장) 명의로 신청 필요.
+- 카카오 채팅방 '이전 페이지: dentalmbti.co.kr' 카드 방지: pages.js renderSite에서 export가 아닐 때 pf.kakao.com 링크에 referrerpolicy=no-referrer. 자체 도메인 배포본은 referrer 유지(도메인 연결 후엔 e-스타 OG 카드가 뜸).
