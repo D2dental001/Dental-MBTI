@@ -152,3 +152,4 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 18년 → 19년 전체(통계 포함).
 - 저장본 반영 `esFix1201`(`_fix1201`) — 관리자가 스튜디오를 한 번 열어야 공개 화면 반영.
 - 모바일 챕터 고정(원장님: 캡처하려 하면 화면이 위아래로 움직임): site.mSnap → body.msnap. 900px 이하에서 html scroll-snap y proximity, 각 블록(main>.blk) 시작에 맞춰 멈춤(scroll-margin 64), 긴 섹션 안은 자유 스크롤, .rv 등장 효과는 이동 없이 투명도만. body overflow-x:hidden이 body를 스크롤 컨테이너로 만들어 스냅이 안 걸리던 문제 → msnap일 때 overflow-x:clip. e-스타 저장본은 `esFix1201b`(`_fix1201b`).
+- (보완) 자동 스냅은 느린 스크롤/휠에서 화면이 섹션 시작으로 되끌려가는 문제 → 공개 화면에서 스냅 해제(등장 효과 투명도만 유지). 비교용 임시 페이지 snaptest-{a,b,c}-{home,lami}.html (A 스냅, B 없음, C 손 뗀 방향으로만 22% 이내 맞춤, /home/claude/snapt/magnet.js). 사용자 선택 후 반영하고 임시 페이지 삭제.
