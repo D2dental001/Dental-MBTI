@@ -741,3 +741,19 @@ function esFix1202a(o){
   if (P.special && !P.special.blocks.some(b => b.data && b.data.lab === 'NATURAL TOOTH FIRST')){ P.special.blocks.splice(1, 0, { id:id(), type:'c_treat', hidden:false, data:Object.assign({}, ES_NAT, { href:'p:pg-root-canal' }) }); }
   o.site._fix1202a = 1; return o;
 }
+
+// 2026-12-02 (2차): 사진 틀을 사진 비율대로(ar:auto), 오버레이 소개 사진 잠금본/원본, '치료 사례'를 신경·재신경·충치 하단에
+function esFix1202b(o){
+  const P = {}; (o.pages || []).forEach(p => { P[p.slug || p.id] = p; });
+  const tr = (pg, f) => P[pg] && P[pg].blocks.filter(b => b.type === 'c_treat').forEach(f);
+  tr('cavity', b => { if (/cavResin|inlay/.test(b.data.img || '') && b.data.lab === 'CAVITY TREATMENT'){ b.data.img = 'asset:estar/cavResinP'; b.data.ar = 'auto'; } });
+  tr('overlay', b => { if (/ovIntro|ovCase/.test(b.data.img || '')){ b.data.img = 'asset:estar/ovIntroLk'; b.data.imgOpen = 'asset:estar/ovIntro'; b.data.ar = 'auto'; } });
+  const cav = P.cavity && P.cavity.blocks.find(b => b.type === 'c_ba');
+  if (cav){
+    cav.data.t = '치료 사례';
+    const put = pg => { const bl = P[pg].blocks; const ci = bl.findIndex(b => b.type === 'c_caution'); bl.splice(ci >= 0 ? ci : bl.length, 0, pg === 'cavity' ? cav : { id:'b' + Math.random().toString(36).slice(2, 9), type:'c_ba', hidden:false, data:JSON.parse(JSON.stringify(cav.data)) }); };
+    P.cavity.blocks = P.cavity.blocks.filter(b => b !== cav); put('cavity');
+    ['root-canal', 'retreatment'].forEach(pg => { if (P[pg] && !P[pg].blocks.some(b => b.type === 'c_ba')) put(pg); });
+  }
+  o.site._fix1202b = 1; return o;
+}

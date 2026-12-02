@@ -402,12 +402,13 @@ body.nav-open .hd nav .mi.has-sub>.mi-a:after{display:none}}`;
 
 /* 공통 블록: 진료 과목 상세 (소메뉴 연결용) */
 COMMON_BLOCKS.c_treat = { label:'진료 과목 상세', desc:'사진·설명·특징 목록으로 한 가지 진료를 자세히 소개 (진료과목 소메뉴 연결용)',
-  fields:[F.menu(''), F.img('img','사진'), F.text('lab','작은 제목'), F.text('t','진료 이름'), F.area('d','설명',{rows:4}), F.area('pts','특징 (한 줄에 하나씩)',{rows:4}), F.text('btn','버튼 글자'), F.text('side','사진 위치 (left / right)')],
+  fields:[F.menu(''), F.img('img','사진'), F.text('lab','작은 제목'), F.text('t','진료 이름'), F.area('d','설명',{rows:4}), F.area('pts','특징 (한 줄에 하나씩)',{rows:4}), F.text('btn','버튼 글자'), F.text('side','사진 위치 (left / right)'), F.text('ar','사진 틀 비율 (비우면 4:3, auto = 사진 원래 비율)'), F.img('imgOpen','회원 공개용 원본 사진 (전후사진 잠금 시: 위 사진은 잠금 표시본)')],
   defaults: () => ({ menu:'', img:'asset:implant', lab:'TREATMENT', t:'임플란트', d:'정밀한 3D 진단과 네비게이션 가이드로\n안전하고 오래 쓰는 임플란트를 식립합니다.', pts:'3D CT 정밀 진단\n가이드 수술로 최소 절개\n분야별 전문의 협진\n체계적인 사후관리', btn:'상담 예약하기', side:'left' }),
-  render: (R, d, S, ctx) => `<section class="cb cb-treat${d.side === 'right' ? ' rt' : ''}"><div class="wrap"><div class="ph">${R.i('img','',String(R.raw('t')||'').replace(/\s+/g,' '))}</div><div class="tx"><small>${R.t('lab')}</small><h2>${R.t('t')}</h2><p>${R.t('d')}</p><ul>${String(d.pts || '').split('\n').filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join('')}</ul><a href="${d.href && ctx ? ctx.link(d.href) : 'tel:'+S.v('phone')}">${R.t('btn')}</a></div></div></section>` };
+  render: (R, d, S, ctx) => `<section class="cb cb-treat${d.side === 'right' ? ' rt' : ''}"><div class="wrap"><div class="ph${d.ar === 'auto' ? ' ar-auto' : ''}${d.imgOpen ? ' lkimg' : ''}">${R.i('img','',String(R.raw('t')||'').replace(/\s+/g,' '))}${d.imgOpen ? R.i('imgOpen','lk-open',String(R.raw('t')||'').replace(/\s+/g,' ')) : ''}</div><div class="tx"><small>${R.t('lab')}</small><h2>${R.t('t')}</h2><p>${R.t('d')}</p><ul>${String(d.pts || '').split('\n').filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join('')}</ul><a href="${d.href && ctx ? ctx.link(d.href) : 'tel:'+S.v('phone')}">${R.t('btn')}</a></div></div></section>` };
 const TREAT_CSS = `
 .cb-treat .wrap{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.cb-treat.rt .ph{order:2}
 .cb-treat .ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r)}
+.cb-treat .ph.ar-auto img{aspect-ratio:auto;height:auto;max-height:720px;width:auto;max-width:100%;margin:0 auto;display:block}.cb-treat .ph.lkimg img:first-child{display:none}.cb-treat .ph.lkimg .lk-open{display:block}body.balock:not(.mem) .cb-treat .ph.lkimg img:first-child{display:block;cursor:pointer}body.balock:not(.mem) .cb-treat .ph.lkimg .lk-open{display:none}
 .cb-treat small{display:block;color:var(--pc);font-weight:800;letter-spacing:.2em;font-size:13px;margin-bottom:10px}
 .cb-treat h2{font-size:clamp(28px,3vw,42px);letter-spacing:-.03em;margin-bottom:18px}.cb-treat p{line-height:1.9;opacity:.8}
 .cb-treat ul{list-style:none;margin:24px 0 30px;display:grid;gap:10px}.cb-treat li{padding-left:28px;position:relative}
@@ -502,10 +503,11 @@ if(!E&&document.body.classList.contains('balock')){
    if(tg&&getComputedStyle(tg).display!=='none')w.insertBefore(hb,tg);else if(rt)rt.insertBefore(hb,rt.firstChild);else w.appendChild(hb);
    hb.onclick=function(){if(isMem()){if(confirm('회원 로그아웃할까요?\\n(다시 보려면 채널 추가 확인을 한 번 더 눌러 주세요)')){setMem(false);lock()}}else open()}}
   var on=isMem();hb.classList.toggle('on',on);hb.textContent=on?'회원':'로그인'},
- lock=function(){[].forEach.call(document.querySelectorAll('.ba'),function(b){if(b.classList.contains('lkd'))return;b.classList.add('lkd');b.appendChild(ov('시술 후 사진은<br>회원 전용입니다'))});
+ lock=function(){document.body.classList.remove('mem');[].forEach.call(document.querySelectorAll('.ba'),function(b){if(b.classList.contains('lkd'))return;b.classList.add('lkd');b.appendChild(ov('시술 후 사진은<br>회원 전용입니다'))});
   [].forEach.call(document.querySelectorAll('.lrl .md'),function(md){if(md.classList.contains('lkd'))return;md.classList.add('lkd');md.appendChild(ov('치료 전후 영상은<br>회원 전용입니다'))});head()},
- unlock=function(){[].forEach.call(document.querySelectorAll('.lkd'),function(b){b.classList.remove('lkd');var o=b.querySelector('.lk-ov');o&&o.remove()});head()};
- if(isMem())head();else lock();
+ unlock=function(){document.body.classList.add('mem');[].forEach.call(document.querySelectorAll('.lkd'),function(b){b.classList.remove('lkd');var o=b.querySelector('.lk-ov');o&&o.remove()});head()};
+ if(isMem()){document.body.classList.add('mem');head()}else lock();
+ document.addEventListener('click',function(e){var p=e.target.closest&&e.target.closest('.lkimg');if(p&&!document.body.classList.contains('mem')){e.preventDefault();open()}});
  addEventListener('resize',function(){if(hb){hb.remove();hb=null;head()}});
 }
 if(!E&&document.body.classList.contains('kwrap')){

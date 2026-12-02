@@ -202,3 +202,7 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 치경부: 소개 사진 cervCase(원장님 사진 위쪽), 치료 사례 c_ba 추가(cervB/A).
 - 오버레이: d2dental.co.kr/overlay 이미지 — 소개 ovIntro(case-overlay1, 시술 후 없음), 사례 ovB1/A1·ovB2/A2(ov-case2 4분할, 잠금 적용).
 - 토요일 2시 30분(FAQ·진료시간·구조화데이터), '부산대학교병원 치과보존과 인턴 · 레지던트 수련', 오시는 길: '연세대 · 서강대', 창천동 카드 삭제, 지도 앱 → 네이버 지도(site.mapUrl, pages.js), 보톡스 '국산 또는 수입산 정품 보톡스 50유닛 정량 사용', 특별함 맨 위 '자연치아 보존 우선'(c_treat NATURAL TOOTH FIRST).
+- (12/2 2차, esFix1202b) c_treat에 ar('auto'=사진 원래 비율 틀)·imgOpen(회원 공개 원본) 필드. 잠금 사이트(balock)에서 비회원은 img(잠금본), 회원(body.mem)은 imgOpen. 클릭 시 채널 추가 창.
+  - 충치 소개 cavResinP(원본 세로, ar auto). 오버레이 소개 ovIntroLk(case-overlay1의 AFTER 칸 흐림·음영·자물쇠를 그려 넣은 이미지)/ovIntro(원본).
+  - 충치 '치료 사례'(제목 변경)를 신경치료·재신경치료·충치치료 하단(부작용 안내 위)에 동일하게.
+  - PC 메뉴 '턱관절 · 보톡스' 세 줄 줄바꿈 → nowrap + 1560/1320px 이하 간격 축소(1320 이하 전화번호 숨김).
