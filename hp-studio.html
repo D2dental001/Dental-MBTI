@@ -3559,6 +3559,27 @@ function esFix1202j(o){
   o.site._fix1202j = 1; return o;
 }
 
+// 12/2-k: 특별함 하단 진료실 사진(엔틱실·핑크실·블루실), '프라이빗 진료실 둘러보기' → '병원 둘러보기', 핑크 2호실 삭제(같은 방 다른 각도)
+function esFix1202k(o){
+  const P = {}; (o.pages || []).forEach(p => P[p.slug] = p);
+  const NEW = '병원 둘러보기', OLD = '프라이빗 진료실 둘러보기';
+  if (P.special) P.special.blocks.filter(b => b.type === 'c_gallery' && /tour/.test(JSON.stringify(b.data.items || []))).forEach(b => {
+    b.data.t = '프라이빗 진료실';
+    b.data.items = [{ img:'asset:estar/tourAntique', c:'엔틱실' }, { img:'asset:estar/tourPink1', c:'핑크실' }, { img:'asset:estar/tourBlue', c:'블루실' }];
+  });
+  const t = P.tour;
+  if (t){
+    if (t.title === OLD) t.title = NEW;
+    t.blocks.forEach(b => {
+      if (b.type === 'c_subhero'){ if (b.data.t === OLD) b.data.t = NEW; b.data.crumb = (b.data.crumb || '').split(OLD).join(NEW); }
+      if (b.type === 'c_gallery') b.data.items = (b.data.items || []).filter(it => !/tourPink2/.test(it.img || '')).map(it => /핑크 ?1호실/.test(it.c || '') ? Object.assign({}, it, { c:'핑크실' }) : it);
+    });
+    if (t.seoTitle) t.seoTitle = t.seoTitle.split(OLD).join(NEW);
+  }
+  (o.site.nav || []).forEach(n => (n.children || []).forEach(c => { if (c.label === OLD) c.label = NEW; }));
+  o.site._fix1202k = 1; return o;
+}
+
 /* =====================================================================
    08 모두의마케팅 — 치과 홈페이지 제작·관리 회사 홈페이지 (luxe 디자인 기반)
    사진: assets/hp-studio/modoo/ (실제 제작한 e-스타치과·디자인 샘플 화면으로 구성)
@@ -4759,6 +4780,9 @@ $('#q').addEventListener('input', drawList);
   }
   if (typeof esFix1202j === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && !p.content.site._fix1202j)){
     try { p.content = esFix1202j(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
+  if (typeof esFix1202k === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && !p.content.site._fix1202k)){
+    try { p.content = esFix1202k(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
   for (const p of all.filter(p => p.id && preMig.has(p.id) && JSON.stringify(p.content) !== preMig.get(p.id))){
     try { await bakPut(p.id, JSON.parse(preMig.get(p.id)), '자동 업데이트(수정 요청 반영) 전 내용'); } catch(e){}
