@@ -1,0 +1,34 @@
+name: 케이스북 주간 갱신
+
+# 홈페이지(d2dental.co.kr)의 케이스 갤러리를 읽어 casebook/cases.json 을 갱신합니다.
+# - 매주 월요일 새벽 3시(한국시간)에 자동 실행됩니다.
+# - 바로 갱신하고 싶으면 GitHub 저장소 > Actions 탭 > "케이스북 주간 갱신" > Run workflow 를 누르세요.
+on:
+  schedule:
+    - cron: '0 18 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 홈페이지 케이스 읽어오기
+        run: python scripts/sync_cases.py
+      - name: 바뀐 내용이 있으면 저장
+        run: |
+          if [ -n "$(git status --porcelain casebook/cases.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add casebook/cases.json
+            git commit -m "케이스북 자동 갱신 $(date -u +%F)"
+            git push
+          else
+            echo "바뀐 내용이 없습니다."
+          fi
