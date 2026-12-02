@@ -17,29 +17,10 @@ async function sbGetMyProfile() {
   return data;
 }
 
-// 로그인한 사람의 공인 IP를 무료 조회 서비스로 확인해서 login_logs 테이블에 기록합니다.
-async function sbLogLoginIp(accountId) {
-  try {
-    const res = await fetch('https://api.ipify.org?format=json');
-    const { ip } = await res.json();
-    await sb.from('login_logs').insert({ account_id: accountId, ip, user_agent: navigator.userAgent });
-  } catch (e) {
-    console.warn('[sbLogLoginIp] IP 기록 실패', e);
-  }
-}
-
-function sbNewSessionId() {
-  return (crypto.randomUUID ? crypto.randomUUID() : 'sess-' + Date.now() + '-' + Math.random().toString(16).slice(2));
-}
-
-// 로그인 성공 직후 호출합니다: 새 세션ID를 만들어 DB에 기록하고, 이 브라우저 탭에도 저장합니다.
-// 다른 PC/브라우저에서 같은 계정으로 로그인하면 이 값이 새로 덮어써지므로,
-// 기존에 로그인해 있던 곳은 sbStartGuard()가 주기적으로 확인하다가 자동 로그아웃됩니다.
+// 로그인 성공 직후 호출합니다. 동시접속 제한은 없으므로 DB에는 아무것도 기록하지 않고,
+// 이 브라우저 탭에 "로그인함" 표시만 남겨 새로고침 시 자동으로 이어서 쓸 수 있게 합니다.
 async function sbClaimSession(accountId) {
-  const sessionId = sbNewSessionId();
-  await sb.from('accounts').update({ current_session_id: sessionId }).eq('id', accountId);
-  sessionStorage.setItem('sb_session_id', sessionId);
-  return sessionId;
+  sessionStorage.setItem('sb_session_id', 'local-' + Date.now());
 }
 
 // 로그인이 필요한 화면(문진표, 분석 화면 등)에서 페이지가 열릴 때 호출합니다.
@@ -56,22 +37,14 @@ async function sbRequireLogin(loginPageUrl) {
   return profile;
 }
 
-// 보호된 화면에서 계속 실행하며, 활성 상태/중복 로그인 여부를 주기적으로(기본 20초) 검사합니다.
-// 다른 곳에서 로그인되었거나 관리자가 계정을 정지시키면 자동으로 로그아웃되고 로그인 페이지로 이동합니다.
+// 보호된 화면에서 계속 실행하며, 계정이 정지(비활성)되었는지 주기적으로(기본 20초) 검사합니다.
+// 같은 계정으로 여러 기기·여러 명이 동시에 접속해도 서로 로그아웃되지 않습니다.
 function sbStartGuard(loginPageUrl, intervalMs) {
   async function check() {
     const profile = await sbGetMyProfile();
     if (!profile) { location.href = loginPageUrl; return; }
     if (!profile.is_active) {
       alert('관리자에 의해 계정 사용이 정지되었습니다.');
-      await sb.auth.signOut();
-      sessionStorage.removeItem('sb_session_id');
-      location.href = loginPageUrl;
-      return;
-    }
-    const mySession = sessionStorage.getItem('sb_session_id');
-    if (profile.current_session_id && mySession && profile.current_session_id !== mySession) {
-      alert('다른 PC(또는 브라우저)에서 같은 계정으로 로그인되어 자동으로 로그아웃되었습니다.');
       await sb.auth.signOut();
       sessionStorage.removeItem('sb_session_id');
       location.href = loginPageUrl;
