@@ -1033,6 +1033,9 @@ $('#q').addEventListener('input', drawList);
   if (typeof esFix1201j === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1201j)){
     try { p.content = esFix1201j(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
+  if (typeof esFix1202a === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && /^estar/.test(p.content.site._seed || '') && !p.content.site._fix1202a)){
+    try { p.content = esFix1202a(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
   for (const p of all.filter(p => p.id && preMig.has(p.id) && JSON.stringify(p.content) !== preMig.get(p.id))){
     try { await bakPut(p.id, JSON.parse(preMig.get(p.id)), '자동 업데이트(수정 요청 반영) 전 내용'); } catch(e){}
   }

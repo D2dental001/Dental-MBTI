@@ -346,7 +346,7 @@ renderSite = function(content, theme, mode, files, opt = {}){
   }
   if (site.mapImg){
     const mimg = S.i('mapImg', 'map-img', (site.name || '') + ' 오시는 길 약도');
-    const murl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(site.address || site.name || '');
+    const murl = site.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(site.address || site.name || ''));
     html = html.replace(/<div class="mapbox"><iframe[^>]*><\/iframe><\/div>/g, `<div class="mapbox ill">${mimg}<a class="mapgo" href="${murl}" target="_blank" rel="noopener">지도 앱에서 열기</a></div>`);
   }
   const og = firstImage(content);

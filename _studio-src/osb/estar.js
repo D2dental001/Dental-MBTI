@@ -710,3 +710,34 @@ function esFix1201j(o){
   const walk = x => { if (Array.isArray(x)) x.forEach((y, i) => { if (typeof y === 'string') x[i] = f(y); else walk(y); }); else if (x && typeof x === 'object') Object.keys(x).forEach(k => { if (typeof x[k] === 'string') x[k] = f(x[k]); else walk(x[k]); }); };
   walk(o.pages); walk(o.site); o.site._fix1201j = 1; return o;
 }
+
+// 2026-12-02 원장님 요청: 일반진료 우선 배치(메인 진료 순서·시그니처 아래로·메뉴 순서), 충치·치경부·오버레이 사진, 토요일 2시 30분, 치과보존과 수련, 네이버 지도, 위치 카드 정리, 보톡스 문구, 특별함에 자연치아 보존 우선
+const ES_FIX13 = [["충치가 법랑질(겉면)에만 있을 때입니다. ", ""], ["충치가 상아질까지 진행되거나 치아 사이에 생기면 레진으로는 강도가 부족합니다.", "충치가 상아질까지 진행되거나 치아 사이에 생기면 레진으로는 강도가 부족하거나 음식물이 낄 수 있습니다. 이런 경우 인레이 치료가 추천됩니다."], ["부산대학교병원 인턴 · 레지던트 수련", "부산대학교병원 치과보존과 인턴 · 레지던트 수련"], ["오전 9시 30분부터 오후 3시까지", "오전 9시 30분부터 오후 2시 30분까지"], ["AM 09:30 - PM 03:00", "AM 09:30 - PM 02:30"], ["\"closes\":\"15:00\"", "\"closes\":\"14:30\""], ["연세대 · 이화여대에서 가까운 치과", "연세대 · 서강대에서 가까운 치과"], ["연세대 신촌캠퍼스 정문에서 연세로를 따라 내려오면 신촌역 앞입니다. 이화여대에서도 2호선 한 정거장입니다.", "연세대 신촌캠퍼스 정문에서 연세로를 따라 내려오면 신촌역 앞입니다. 서강대에서도 걸어서 오실 수 있습니다."], ["발달한 저작근(사각턱) 개선", "발달한 저작근(사각턱) 개선\n국산 또는 수입산 정품 보톡스 50유닛 정량 사용"]];
+const ES_NAT = {"menu": "", "img": "asset:estar/lxHands", "lab": "NATURAL TOOTH FIRST", "t": "빼기 전에, 살릴 수 있는지 먼저 봅니다", "d": "자연치아는 어떤 인공치아보다 소중합니다. 치과보존과 전공 25년차 대표원장이 신경치료 · 재신경치료 · 충치치료로 내 치아를 지키는 방법을 먼저 찾고, 발치와 임플란트는 꼭 필요할 때만 권합니다.", "pts": "자연치아 보존을 가장 먼저 생각하는 진단\n신경치료 · 재신경치료로 치아 살리기\n크라운 대신 필요한 만큼만 덮는 오버레이\n발치 · 임플란트는 꼭 필요할 때만", "btn": "신경치료 자세히 보기", "side": "right"};
+const ES_OVB = [{"t": "지르코니아 오버레이", "d": "충치로 깨진 어금니를 치아색으로", "s": "충치로 깨진 어금니를 치아색으로", "b": "asset:estar/ovB1", "a": "asset:estar/ovA1"}, {"t": "지르코니아 오버레이", "d": "약해진 교합면만 덮어 회복", "s": "약해진 교합면만 덮어 회복", "b": "asset:estar/ovB2", "a": "asset:estar/ovA2"}];
+const ES_CERV = {"menu": "전후사진", "lab": "BEFORE & AFTER", "t": "치경부마모증 치료 사례", "s": "신촌 e-스타치과에서 실제 치료한 사례입니다", "items": [{"t": "치경부마모증 치료", "d": "패인 치아 목을 치아색 레진으로 메움", "s": "패인 치아 목을 치아색 레진으로 메움", "b": "asset:estar/cervB", "a": "asset:estar/cervA"}]};
+const ES_TILE_ORDER = ["p:pg-root-canal", "p:pg-implant", "p:pg-cavity", "p:pg-whitening", "p:pg-laminate", "p:pg-wisdom"];
+function esFix1202a(o){
+  let j = JSON.stringify(o.pages); ES_FIX13.forEach(([a, b]) => { j = j.split(JSON.stringify(a).slice(1, -1)).join(JSON.stringify(b).slice(1, -1)); }); o.pages = JSON.parse(j);
+  let sj = JSON.stringify(o.site); ES_FIX13.forEach(([a, b]) => { sj = sj.split(a.startsWith('"') ? a : JSON.stringify(a).slice(1, -1)).join(b.startsWith('"') ? b : JSON.stringify(b).slice(1, -1)); }); o.site = JSON.parse(sj);
+  const P = {}; (o.pages || []).forEach(p => { P[p.slug || p.id] = p; });
+  const id = () => 'b' + Math.random().toString(36).slice(2, 9);
+  const home = (o.pages || []).find(p => p.id === 'home');
+  if (home){
+    const t = home.blocks.find(b => b.type === 'tiles');
+    if (t && Array.isArray(t.data.items)){ const its = t.data.items, first = ES_TILE_ORDER.map(h => its.find(x => x.href === h)).filter(Boolean); t.data.items = first.concat(its.filter(x => !first.includes(x))); }
+    const mv = home.blocks.filter(b => b.type === 'sig' || b.type === 'ba');
+    if (mv.length){ home.blocks = home.blocks.filter(b => !mv.includes(b)); const ii = home.blocks.findIndex(b => b.type === 'info'); home.blocks.splice(ii >= 0 ? ii : home.blocks.length, 0, ...mv); }
+  }
+  const nav = o.site.nav; if (Array.isArray(nav)){ const a = nav.findIndex(n => n.label === '심미치료'), b = nav.findIndex(n => n.label === '자연치아보존'); if (a >= 0 && b > a){ const [x] = nav.splice(b, 1); nav.splice(a, 0, x); } }
+  o.site.mapUrl = 'https://map.naver.com/p/search/' + encodeURIComponent('신촌 e스타치과의원');
+  const sw = (pg, type, f) => { if (!P[pg]) return; P[pg].blocks.filter(b => b.type === type).forEach(f); };
+  sw('cavity', 'c_treat', b => { if (b.data.img === 'asset:estar/inlay') b.data.img = 'asset:estar/cavResin'; });
+  sw('cervical', 'c_treat', b => { if (b.data.img === 'asset:estar/smile') b.data.img = 'asset:estar/cervCase'; });
+  sw('overlay', 'c_treat', b => { if (b.data.img === 'asset:estar/ovCase') b.data.img = 'asset:estar/ovIntro'; });
+  sw('overlay', 'c_ba', b => { b.data.items = ES_OVB.map(x => Object.assign({}, x)); });
+  if (P.cervical && !P.cervical.blocks.some(b => b.type === 'c_ba')){ const fi = P.cervical.blocks.findIndex(b => b.type === 'c_faq'); P.cervical.blocks.splice(fi >= 0 ? fi : P.cervical.blocks.length, 0, { id:id(), type:'c_ba', hidden:false, data:JSON.parse(JSON.stringify(ES_CERV)) }); }
+  sw('location', 'c_points', b => { if (Array.isArray(b.data.items)) b.data.items = b.data.items.filter(x => x.t !== '서울 서대문구 창천동'); });
+  if (P.special && !P.special.blocks.some(b => b.data && b.data.lab === 'NATURAL TOOTH FIRST')){ P.special.blocks.splice(1, 0, { id:id(), type:'c_treat', hidden:false, data:Object.assign({}, ES_NAT, { href:'p:pg-root-canal' }) }); }
+  o.site._fix1202a = 1; return o;
+}

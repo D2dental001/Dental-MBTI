@@ -195,3 +195,10 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 남은 위험: hp-studio.html·hp-view.html 파일 자체는 공개 주소라 주소를 알면 엔진을 받을 수 있음(로그인은 화면만 막음). 기존 🔗 공유 링크는 내부 확인용으로 안내 문구 추가.
 - 버그 수정: 하이픈 단어 묶기(.nw)가 <title>까지 바꿔 탭 제목이 'e-스타치과'→'타치과'로 보이던 문제(blocks.js 424, title/head/option 제외).
 - 테스트: tcp.js(스냅샷 크기·유출 검사), tvl.js(로더 끝까지, Supabase 모의).
+
+## 2026-12-02 원장님 요청 (esFix1202a)
+- 메인: 진료 타일 순서 신경치료·임플란트·충치·미백·라미네이트·사랑니 → 나머지. 시그니처(sig)·치료전후(ba) 블록을 info 앞(맨 아래)으로. 메뉴: 자연치아보존을 심미치료 앞으로.
+- 충치: 1단계 '법랑질에만…' 삭제, 2단계 '강도가 부족하거나 음식물이 낄 수… 인레이 치료가 추천', 소개 사진 cavResin(원장님 사진, 흐린 배경 4:3).
+- 치경부: 소개 사진 cervCase(원장님 사진 위쪽), 치료 사례 c_ba 추가(cervB/A).
+- 오버레이: d2dental.co.kr/overlay 이미지 — 소개 ovIntro(case-overlay1, 시술 후 없음), 사례 ovB1/A1·ovB2/A2(ov-case2 4분할, 잠금 적용).
+- 토요일 2시 30분(FAQ·진료시간·구조화데이터), '부산대학교병원 치과보존과 인턴 · 레지던트 수련', 오시는 길: '연세대 · 서강대', 창천동 카드 삭제, 지도 앱 → 네이버 지도(site.mapUrl, pages.js), 보톡스 '국산 또는 수입산 정품 보톡스 50유닛 정량 사용', 특별함 맨 위 '자연치아 보존 우선'(c_treat NATURAL TOOTH FIRST).
