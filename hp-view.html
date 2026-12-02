@@ -1111,7 +1111,7 @@ if(!E&&document.body.classList.contains('balock')){
    hb.onclick=function(){if(isMem()){if(confirm('회원 로그아웃할까요?\\n(다시 보려면 채널 추가 확인을 한 번 더 눌러 주세요)')){setMem(false);lock()}}else open()}}
   var on=isMem();hb.classList.toggle('on',on);hb.textContent=on?'회원':'로그인'},
  lock=function(){document.body.classList.remove('mem');[].forEach.call(document.querySelectorAll('.ba'),function(b){if(b.classList.contains('lkd'))return;b.classList.add('lkd');b.appendChild(ov('시술 후 사진은<br>회원 전용입니다'))});
-  [].forEach.call(document.querySelectorAll('.lrl .md'),function(md){if(md.classList.contains('lkd'))return;md.classList.add('lkd');md.appendChild(ov('치료 전후 영상은<br>회원 전용입니다'))});head()},
+  /* 12/2: 특별함 페이지 시술 전후·미백 전후 영상은 공개 (잠금 없음) */head()},
  unlock=function(){document.body.classList.add('mem');[].forEach.call(document.querySelectorAll('.lkd'),function(b){b.classList.remove('lkd');var o=b.querySelector('.lk-ov');o&&o.remove()});head()};
  if(isMem()){document.body.classList.add('mem');head()}else lock();
  document.addEventListener('click',function(e){var p=e.target.closest&&e.target.closest('.lkimg');if(p&&!document.body.classList.contains('mem')){e.preventDefault();open()}});
