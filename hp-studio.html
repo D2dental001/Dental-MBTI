@@ -3044,6 +3044,9 @@ Object.assign(ES_TX, {
 /* 저장된 사이트에 새 페이지·메뉴 추가용 */
 const ES_NEWPAGES = [['overlay','지르코니아 오버레이','자연치아보존','cavity'],['maryland','메릴랜드 브릿지','임플란트','implant']];
 if (!ES_MAP.some(g => g.label === '턱관절 · 보톡스')) ES_MAP.splice(3, 0, { label:'턱관절 · 보톡스', children:[['tmj-phl','턱관절 물리치료'],['botox','이갈이 · 사각턱 보톡스']] });
+const ES_NAV_ORDER = ['병원소개','자연치아보존','임플란트','심미치료','턱관절 · 보톡스','일반진료','커뮤니티'];
+const esNavRank = l => { const i = ES_NAV_ORDER.indexOf(l); return i < 0 ? 99 : i; };
+ES_MAP.sort((a, b) => esNavRank(a.label) - esNavRank(b.label));
 
 
 /* 2026-11-24 SEO·AEO·GEO: 페이지별 검색 제목·설명, 구조화 데이터용 정보, 지역 안내, FAQ */
@@ -3544,6 +3547,16 @@ function esFix1202i(o){
   const pg = (o.pages || []).find(p => p.slug === 'cervical');
   if (pg) pg.blocks.filter(b => b.type === 'c_treat' && /cervPair/.test(b.data.img || '')).forEach(b => { b.data.img = 'asset:estar/cervBefore'; b.data.ar = 'auto'; delete b.data.imgOpen; });
   o.site._fix1202i = 1; return o;
+}
+
+// 12/2-j: 메인 메뉴 순서 — 병원소개 · 자연치아보존 · 임플란트 · 심미치료 · 나머지
+function esFix1202j(o){
+  if (Array.isArray(o.site.nav)){
+    const n = o.site.nav.map((x, i) => [x, i]);
+    n.sort((a, b) => (esNavRank(a[0].label) - esNavRank(b[0].label)) || (a[1] - b[1]));
+    o.site.nav = n.map(x => x[0]);
+  }
+  o.site._fix1202j = 1; return o;
 }
 
 /* =====================================================================
@@ -4743,6 +4756,9 @@ $('#q').addEventListener('input', drawList);
   }
   if (typeof esFix1202i === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && !p.content.site._fix1202i)){
     try { p.content = esFix1202i(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
+  if (typeof esFix1202j === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && !p.content.site._fix1202j)){
+    try { p.content = esFix1202j(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
   for (const p of all.filter(p => p.id && preMig.has(p.id) && JSON.stringify(p.content) !== preMig.get(p.id))){
     try { await bakPut(p.id, JSON.parse(preMig.get(p.id)), '자동 업데이트(수정 요청 반영) 전 내용'); } catch(e){}
