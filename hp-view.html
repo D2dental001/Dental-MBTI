@@ -3163,6 +3163,22 @@ function esFix1202f(o){
   o.site._fix1202f = 1; return o;
 }
 
+// 12/2-g: 사용자 확인 — 맨 위 소개 사진 자체를 교체 (발치 즉시 = 3·4번 엑스레이, 최소 절개 = 절개 비교 그림)
+function esFix1202g(o){
+  const P = {}; (o.pages || []).forEach(p => P[p.slug] = p);
+  const im = P['implant-immediate'];
+  if (im){
+    im.blocks.filter(b => b.type === 'c_treat' && /impImm/.test(b.data.img || '')).forEach(b => { b.data.img = 'asset:estar/sinusPairLk'; b.data.imgOpen = 'asset:estar/sinusPair'; b.data.ar = 'auto'; });
+    im.blocks.filter(b => b.type === 'c_ba').forEach(b => { b.data.items = (b.data.items || []).filter(it => !/sinus[BA]/.test((it.b || '') + (it.a || ''))); });
+  }
+  const mn = P['implant-minimal'];
+  if (mn){
+    mn.blocks.filter(b => b.type === 'c_treat' && /impMin/.test(b.data.img || '')).forEach(b => { b.data.img = 'asset:estar/impCmp'; b.data.ar = 'auto'; delete b.data.imgOpen; });
+    mn.blocks = mn.blocks.filter(b => !(b.type === 'c_treat' && b.data.lab === 'COMPARE' && /impCmp/.test(b.data.img || '')));
+  }
+  o.site._fix1202g = 1; return o;
+}
+
 /* =====================================================================
    08 모두의마케팅 — 치과 홈페이지 제작·관리 회사 홈페이지 (luxe 디자인 기반)
    사진: assets/hp-studio/modoo/ (실제 제작한 e-스타치과·디자인 샘플 화면으로 구성)
