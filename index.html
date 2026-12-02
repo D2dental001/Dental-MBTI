@@ -362,7 +362,7 @@
   #view-login.view.active{ display:block; animation:none; }
   .lg{
     --night:#0d1214; --night-2:#141b1e; --porcelain:#f3efe8; --mint:#6fe3cb; --teal:#1fb5a8;
-    --champagne:#c2a57a; --mute:#8b9a9a; --split:60.8%;
+    --champagne:#c2a57a; --gold:#d9bd8a; --gold-deep:#b08d57; --mute:#8b9a9a; --split:60.8%;
     --ease:cubic-bezier(.65,0,.2,1); --ease-out:cubic-bezier(.2,.7,.2,1);
     position:fixed; inset:0; z-index:40; overflow:hidden;
     background:var(--night); color:var(--porcelain);
@@ -418,7 +418,10 @@
   }
   .lg.is-in .lg-shade-menu{ opacity:1; }
   .lg-logo{ position:absolute; left:48px; top:40px; z-index:3; width:176px; height:auto; display:block; }
-  .lg-cap{ position:absolute; left:48px; bottom:56px; max-width:520px; z-index:3; }
+  .lg-cap{ position:absolute; left:48px; bottom:56px; max-width:560px; z-index:3; }
+  .lg-cap::before{ content:""; display:block; width:56px; height:1px; margin-bottom:22px; background:linear-gradient(90deg,var(--gold),rgba(217,189,138,0)); }
+  .lg-desc{ margin:0 0 18px; max-width:470px; font-size:15px; line-height:1.75; color:rgba(243,239,232,.82); word-break:keep-all; }
+  .lg-desc em{ font-style:normal; color:var(--gold); font-weight:600; }
   .lg-title{
     margin:0 0 14px; font-family:"Noto Serif KR",serif; font-weight:300;
     font-size:clamp(30px,3.3vw,48px); line-height:1.32; letter-spacing:-.02em; color:var(--porcelain);
@@ -437,32 +440,41 @@
     background:radial-gradient(120% 60% at 100% 0%,rgba(31,181,168,.14),transparent 60%),var(--night);
     transition:opacity .7s ease, transform .9s var(--ease), visibility 0s linear .9s;
   }
+  .lg-panel::before{  /* 사진과 맞닿는 황금색 세로선 */
+    content:""; position:absolute; left:0; top:0; bottom:0; width:1px;
+    background:linear-gradient(180deg,rgba(217,189,138,0) 0%,var(--gold) 28%,var(--gold-deep) 72%,rgba(217,189,138,0) 100%);
+  }
+  .lg-panel::after{  /* 안쪽 황금색 가는 테두리 */
+    content:""; position:absolute; inset:26px 26px 26px 30px; pointer-events:none;
+    border:1px solid rgba(217,189,138,.28); border-radius:2px;
+  }
   .lg.is-in .lg-panel{ opacity:0; transform:translateX(36px); visibility:hidden; pointer-events:none; }
-  .lg-panel h2{ margin:0 0 8px; font-size:24px; font-weight:600; letter-spacing:-.01em; }
-  .lg-sub{ margin:0 0 36px; font-size:14px; line-height:1.65; color:var(--mute); word-break:keep-all; }
+  .lg-panel h2{ margin:0 0 8px; font-family:"Noto Serif KR",serif; font-size:26px; font-weight:400; letter-spacing:-.01em; }
+  .lg-panel h2::after{ content:""; display:block; width:44px; height:1px; margin-top:16px; background:linear-gradient(90deg,var(--gold),var(--gold-deep)); }
+  .lg-sub{ margin:14px 0 36px; font-size:14px; line-height:1.65; color:var(--mute); word-break:keep-all; }
   .lg-field{ margin-bottom:22px; }
   .lg-field label{ display:block; font-size:13px; color:var(--mute); margin-bottom:6px; }
   .lg-field input{
-    width:100%; background:transparent; border:0; border-bottom:1px solid rgba(243,239,232,.28);
+    width:100%; background:transparent; border:0; border-bottom:1px solid rgba(217,189,138,.4);
     color:var(--porcelain); font:inherit; font-size:16px; padding:10px 0; border-radius:0;
     transition:border-color .2s ease;
   }
   .lg-field input::placeholder{ color:rgba(243,239,232,.28); }
-  .lg-field input:focus{ outline:none; border-bottom-color:var(--mint); }
-  .lg-field input:focus-visible{ box-shadow:0 1px 0 0 var(--mint); }
+  .lg-field input:focus{ outline:none; border-bottom-color:var(--gold); }
+  .lg-field input:focus-visible{ box-shadow:0 1px 0 0 var(--gold); }
   .lg-btn{
     width:100%; margin-top:14px; padding:15px; border:0; border-radius:6px; cursor:pointer;
-    background:var(--porcelain); color:var(--night); font:inherit; font-size:15px; font-weight:700;
-    transition:box-shadow .25s ease, background .25s ease;
+    background:linear-gradient(135deg,#ecd3a0 0%,var(--gold) 45%,var(--gold-deep) 100%); color:#14100a; font:inherit; font-size:15px; font-weight:700; letter-spacing:.02em;
+    transition:box-shadow .25s ease, filter .25s ease;
   }
-  .lg-btn:hover{ background:#fff; box-shadow:0 0 36px rgba(111,227,203,.35); }
-  .lg-btn:focus-visible{ outline:2px solid var(--mint); outline-offset:3px; }
+  .lg-btn:hover{ filter:brightness(1.08); box-shadow:0 0 34px rgba(217,189,138,.38); }
+  .lg-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
   .lg-btn[disabled]{ opacity:.6; cursor:wait; }
   #view-login .error-msg{
     background:rgba(224,92,70,.12); border:1px solid rgba(224,92,70,.45); color:#ffb4a6;
     border-radius:6px; font-size:13px; margin-top:16px;
   }
-  .lg-foot{ word-break:keep-all; margin-top:48px; font-size:12px; color:rgba(139,154,154,.75); line-height:1.6; }
+  .lg-foot{ word-break:keep-all; margin-top:48px; padding-top:18px; border-top:1px solid rgba(217,189,138,.22); font-size:12px; color:rgba(139,154,154,.75); line-height:1.6; }
 
   /* ----- 로그인 후 메뉴 (사진 위로 떠오름) ----- */
   .lg-menu{
@@ -522,6 +534,10 @@
     .lg-cap{ left:24px; bottom:28px; right:24px; }
     .lg-title{ font-size:24px; margin-bottom:8px; }
     .lg-panel{ top:46vh; width:100%; padding:28px 24px 48px; justify-content:flex-start; }
+    .lg-panel::before{ left:0; right:0; top:0; bottom:auto; width:auto; height:1px; background:linear-gradient(90deg,rgba(217,189,138,0),var(--gold),rgba(217,189,138,0)); }
+    .lg-panel::after{ inset:12px; }
+    .lg-cap::before{ margin-bottom:12px; }
+    .lg-desc{ font-size:12px; line-height:1.6; margin-bottom:8px; }
     .lg-foot{ margin-top:28px; }
     .lg-menu{ top:46vh; width:100%; padding:20px 20px 32px; overflow:auto; }
     .lg-cards{ flex:none; }
@@ -653,7 +669,8 @@
         <div class="lg-shade-menu"></div>
         <img class="lg-logo" src="assets/login/logo.webp" alt="D2 Dental ILLUMINATE">
         <div class="lg-cap">
-          <h1 class="lg-title">삭제 없이,<br>빛만 더합니다</h1>
+          <h1 class="lg-title">내 치아는 그대로,<br>아름다움만 더합니다</h1>
+          <p class="lg-desc">글로벌 트렌드인 최소침습 치료. 환자의 자연치를 최대한 보존하면서 안전한 <em>지르코니아 무삭제 라미네이트</em>로 완성합니다.</p>
           <div class="lg-labels"><span class="lg-label s1">벌어진 앞니 케이스</span><span class="lg-label s2">파절된 앞니 케이스</span></div>
         </div>
       </section>
