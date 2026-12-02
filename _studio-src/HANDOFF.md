@@ -187,3 +187,11 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 문구: PFM 크라운은, 특수 세라믹으로, 세라믹 지르코니아, 시림이나 통증, 강한 힘에, 세균과 잔존 조직이 없어질 때까지 철저히 소독. esFix1201h(_fix1201h).
 - (9차) 퀵배너(PC 오른쪽 .qbar)·모바일 하단바(.mb4 → 5칸 .m5)에 '비대면 진료' 추가: site.qTele(닥터나우 링크), 아이콘 LX_TELE. esFix1201i.
 - (10차) 발치 즉시 '충분하고 뿌리 끝 염증이 없다면', FOR WHOM '신촌 치과' 삭제, '19년째 진료 중이며 향후 20년 뒤까지 사후관리', 오시는 길 '앞을 지나 연세로를 건너면' 삭제→'옆'. esFix1201j.
+
+## 2026-12-02 고객용 시안 링크 (복제 보호)
+- 스튜디오 편집 화면 [🔒 고객용 시안] → 받는 분·기간(3/7/14/30일)·PIN(선택) → 모든 페이지를 view 모드로 렌더해 '완성 화면'만 스냅샷(cpBuild). 편집 속성(data-img 등)·SEO 메타·JSON-LD 제거, 자산 경로 /assets/hp-studio/ → /a/ (vercel.json rewrite) 로 폴더명 숨김, 페이지별 gzip+base64.
+- 저장: Supabase `hp_previews`(RLS 관리자만) / 고객은 RPC `hp_preview_get(token,page,pin)`으로 한 페이지씩만 받음(만료·끊김·PIN 10회 실패 15분 잠금·열람 기록 hp_preview_views). **`hp_previews.sql` 실행 필요.**
+- 고객 주소: https://dentalmbti.co.kr/v/<토큰> → v.html(엔진 없는 작은 로더). 받는 분 이름 워터마크(전면 반복), '시안 · 날짜까지 열람' 배지, 우클릭·드래그·선택·복사·Ctrl+S/U/P/C·F12 차단, 인쇄 차단, 상담 신청 전송 막음, iframe 삽입 차단(X-Frame-Options), noindex.
+- 남은 위험: hp-studio.html·hp-view.html 파일 자체는 공개 주소라 주소를 알면 엔진을 받을 수 있음(로그인은 화면만 막음). 기존 🔗 공유 링크는 내부 확인용으로 안내 문구 추가.
+- 버그 수정: 하이픈 단어 묶기(.nw)가 <title>까지 바꿔 탭 제목이 'e-스타치과'→'타치과'로 보이던 문제(blocks.js 424, title/head/option 제외).
+- 테스트: tcp.js(스냅샷 크기·유출 검사), tvl.js(로더 끝까지, Supabase 모의).

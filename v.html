@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer">
+<title>홈페이지 시안</title>
+<style>
+html,body{margin:0;height:100%;background:#f6f2ec;font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#2b2622}
+.c{min-height:100%;display:grid;place-items:center;padding:24px;box-sizing:border-box;text-align:center}
+.b{background:#fff;border-radius:20px;padding:34px 30px;box-shadow:0 20px 60px rgba(0,0,0,.08);width:min(380px,100%)}
+.b b{display:block;font-size:18px;margin-bottom:8px}.b small{display:block;color:#7a7067;font-size:14px;line-height:1.7}
+.sp{width:34px;height:34px;border:3px solid #e6ddd1;border-top-color:#3a2f29;border-radius:50%;margin:0 auto 14px;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+input{width:100%;box-sizing:border-box;margin-top:16px;border:1px solid #ddd2c5;border-radius:12px;padding:13px;font-size:20px;letter-spacing:.3em;text-align:center}
+button{width:100%;margin-top:10px;border:0;border-radius:12px;background:#3a2f29;color:#fff;padding:13px;font-size:15px;font-weight:600;cursor:pointer}
+.er{color:#b3261e;font-size:13px;min-height:18px;margin-top:8px}
+</style></head>
+<body><div class="c" id="ld"><div class="b"><div class="sp"></div><small>시안을 불러오는 중입니다…</small></div></div>
+<script>
+(function(){
+  'use strict';
+  if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.body.innerHTML = ''; return; } }
+  var U = 'https://fpkncnlslyojvbscsatl.supabase.co', K = 'sb_publishable_esByF7c4c3dR2VU9cKS8fg_xu1ROIZo';
+  var m = location.pathname.match(/\/v\/([A-Za-z0-9_-]{24,})/), q = new URLSearchParams(location.search);
+  var tok = (m && m[1]) || q.get('k') || '', pg = q.get('pg') || '';
+  var ld = document.getElementById('ld');
+  function box(h){ ld.innerHTML = '<div class="b">' + h + '</div>'; }
+  function fail(t, s){ box('<b>' + t + '</b><small>' + (s || '링크를 보내 드린 담당자에게 문의해 주세요.') + '</small>'); }
+  if (!/^[A-Za-z0-9_-]{24,}$/.test(tok)) return fail('시안 주소가 올바르지 않습니다');
+  var PK = 'pvpin_' + tok.slice(0, 12);
+  function pin(){ try { return sessionStorage.getItem(PK) || ''; } catch (e) { return ''; } }
+  function askPin(msg){
+    box('<b>시안 확인 번호</b><small>전달받은 확인 번호(PIN)를 입력해 주세요.</small><form><input inputmode="numeric" autocomplete="one-time-code" maxlength="8" required><div class="er">' + (msg || '') + '</div><button type="submit">시안 보기</button></form>');
+    var f = ld.querySelector('form'), i = f.querySelector('input'); i.focus();
+    f.onsubmit = function(e){ e.preventDefault(); try { sessionStorage.setItem(PK, i.value.trim()); } catch (x) {} go(); };
+  }
+  async function unzip(b64){
+    var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    var s = new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return await new Response(s).text();
+  }
+  async function go(){
+    box('<div class="sp"></div><small>시안을 불러오는 중입니다…</small>');
+    try {
+      var r = await fetch(U + '/rest/v1/rpc/hp_preview_get', { method:'POST', headers:{ 'apikey':K, 'Authorization':'Bearer ' + K, 'Content-Type':'application/json' }, body: JSON.stringify({ p_token:tok, p_page:pg, p_pin:pin() }) });
+      var d = await r.json();
+      if (!r.ok || !d) return fail('시안을 열 수 없습니다');
+      if (d.error === 'PIN_REQUIRED') return askPin('');
+      if (d.error === 'BAD_PIN') { try { sessionStorage.removeItem(PK); } catch (x) {} return askPin('확인 번호가 맞지 않습니다.'); }
+      if (d.error === 'LOCKED') return fail('잠시 후 다시 시도해 주세요', '확인 번호를 여러 번 잘못 입력해 15분 동안 열람이 제한됩니다.');
+      if (d.error === 'EXPIRED') return fail('열람 기간이 끝난 시안입니다');
+      if (d.error || !d.html) return fail('시안을 열 수 없습니다', '링크가 만료되었거나 담당자가 공유를 중지했습니다.<br>링크를 보내 드린 담당자에게 문의해 주세요.');
+      var html = await unzip(d.html);
+      var exp = new Date(d.expires), ed = (exp.getMonth() + 1) + '/' + exp.getDate();
+      var who = String(d.recipient || '').replace(/[<>&"]/g, '');
+      var wm = encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="380" height="240"><text x="20" y="140" transform="rotate(-24 190 120)" font-family="sans-serif" font-size="15" fill="#000" fill-opacity=".09">DRAFT · ' + (who ? who + ' 전용 · ' : '') + '디투덴탈 제작 시안 · 무단 복제·사용 금지</text></svg>');
+      var guard = '<style>body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select{-webkit-user-select:text;user-select:text}img,video{-webkit-user-drag:none;pointer-events:auto}'
+        + '#pv-wm{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("data:image/svg+xml,' + wm + '") repeat}'
+        + '#pv-bd{position:fixed;left:12px;bottom:12px;z-index:2147483001;pointer-events:none;background:rgba(43,34,28,.82);color:#fff;font:600 11.5px/1.4 Pretendard,sans-serif;padding:7px 12px;border-radius:20px;letter-spacing:.02em}'
+        + '#pv-bd{bottom:70px}@media(max-width:900px){#pv-bd{bottom:84px;left:8px;font-size:10.5px;padding:5px 10px}}'
+        + '@media print{body>*{display:none!important}body:after{content:"시안은 인쇄할 수 없습니다.";display:block;padding:40px;font:16px sans-serif}}</style>';
+      var tail = '<div id="pv-wm" aria-hidden="true"></div><div id="pv-bd">시안 · ' + ed + '까지 열람</div><script>(function(){var n=function(e){e.preventDefault()};'
+        + 'document.addEventListener("contextmenu",n,true);document.addEventListener("dragstart",n,true);'
+        + 'document.addEventListener("selectstart",function(e){var t=e.target;if(!(t&&t.closest&&t.closest("input,textarea,select")))e.preventDefault()},true);'
+        + 'document.addEventListener("copy",n,true);'
+        + 'document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if(e.key==="F12"||((e.ctrlKey||e.metaKey)&&(k==="s"||k==="u"||k==="p"||k==="c"))||((e.ctrlKey||e.metaKey)&&e.shiftKey&&(k==="i"||k==="j"||k==="c")))e.preventDefault()},true);'
+        + 'document.addEventListener("submit",function(e){e.preventDefault();e.stopImmediatePropagation();var b=document.createElement("div");b.textContent="시안에서는 상담 신청이 전송되지 않습니다.";b.style.cssText="position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:2147483002;background:#2b2622;color:#fff;padding:12px 18px;border-radius:12px;font:600 14px sans-serif";document.body.appendChild(b);setTimeout(function(){b.remove()},2600)},true);'
+        + '})()<\/script>';
+      html = html.replace(/<head([^>]*)>/i, '<head$1><meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer">' + guard).replace(/<\/body>/i, tail + '</body>');
+      document.open(); document.write(html); document.close();
+      try { history.scrollRestoration = 'manual'; } catch (e) {}
+      if (!location.hash) { var top = function(){ window.scrollTo(0, 0); }; top(); requestAnimationFrame(top); }
+    } catch (e) { fail('시안을 열 수 없습니다', '잠시 후 다시 시도해 주세요.'); }
+  }
+  go();
+})();
+</script></body></html>

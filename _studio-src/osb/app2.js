@@ -746,6 +746,62 @@ $('#shOpen').onclick = ()=>window.open($('#shUrl').value, '_blank');
 $('#shSave').onclick = async ()=>{ if (await savePF()) drawShare(); };
 $('#btnShare').onclick = ()=>{ if(cur) openShare(cur); };
 
+/* ---------- 고객용 시안 링크 (복제 보호: 완성 화면만 스냅샷, 만료·끊기·PIN·열람 기록) ---------- */
+const cpUrl = tok => location.origin + '/v/' + tok;
+const cpToken = () => { const a = new Uint8Array(24); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+async function cpGzip(str){
+  const s = new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));
+  const u = new Uint8Array(await new Response(s).arrayBuffer()); let b = ''; for (let i = 0; i < u.length; i += 0x8000) b += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(b);
+}
+function cpClean(html){
+  return html.replace(/<!--[\s\S]*?-->/g, '').replace(/<x-t\b[^>]*>/g, '<x-t>').replace(/<meta (property|name)="(og|twitter):[^>]*>/g, '').replace(/<link rel="(canonical|alternate)"[^>]*>/g, '').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '').replace(/\sdata-(k|path|bid|blk|f|img|vid|ed)="[^"]*"/g, '')
+    .replace(/(["'(=])\/?assets\/hp-studio\//g, '$1/a/').replace(/(["'(=])assets\//g, '$1/assets/').replace(/\n[ \t]+/g, '\n').replace(/\n{2,}/g, '\n');
+}
+async function cpBuild(tok){
+  const c = migrateContent(cur.theme, clone(cur.content)); const pages = {}; let home = '';
+  for (const pg of c.pages){
+    const key = pg.id === 'home' ? '__home' : (pg.slug || pg.id); if (pg.id === 'home') home = key;
+    const html = renderSite(c, cur.theme, 'view', {}, { page: pg.id, viewBase: '/v/' + tok + '?', head: '' });
+    pages[key] = await cpGzip(cpClean(html));
+  }
+  return { pages, home: home || Object.keys(pages)[0] };
+}
+async function cpList(){
+  const box = $('#cpList');
+  try {
+    const { data, error } = await sb.from('hp_previews').select('token,recipient,created_at,expires_at,revoked,view_count,last_view_at,pin_hash').eq('portfolio_id', cur.id).order('created_at', { ascending:false });
+    if (error) throw error;
+    if (!data.length){ box.innerHTML = '<div class="shbox">아직 보낸 시안 링크가 없습니다.</div>'; return; }
+    const nowT = Date.now();
+    box.innerHTML = data.map(r => { const exp = new Date(r.expires_at).getTime() < nowT, off = r.revoked || exp;
+      return `<div class="it${off ? ' off' : ''}"><div><b>${esc(r.recipient || '받는 분 미입력')}</b>${r.pin_hash ? ' · PIN' : ''}<div class="m">${fdate(r.created_at)} 생성 · ${r.revoked ? '끊김' : exp ? '기간 만료' : fdate(r.expires_at) + '까지'} · 열람 ${r.view_count}회${r.last_view_at ? ' (마지막 ' + fdate(r.last_view_at) + ')' : ''}</div></div>
+      <div class="a">${off ? '' : `<button class="btn" data-cpc="${r.token}">복사</button><button class="btn" data-cpx="${r.token}">+7일</button><button class="btn del" data-cpr="${r.token}">끊기</button>`}</div></div>`; }).join('');
+  } catch(e){ box.innerHTML = '<div class="shbox">목록을 불러오지 못했습니다. <b>hp_previews.sql</b>을 Supabase에서 실행했는지 확인하세요.</div>'; }
+}
+$('#cpList').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.cpc){ try { await navigator.clipboard.writeText(cpUrl(b.dataset.cpc)); toast('시안 링크를 복사했습니다.'); } catch(x){ prompt('링크를 복사하세요', cpUrl(b.dataset.cpc)); } }
+  if (b.dataset.cpr && confirm('이 시안 링크를 끊을까요? 받은 분은 더 이상 볼 수 없습니다.')){ const { error } = await sb.from('hp_previews').update({ revoked:true }).eq('token', b.dataset.cpr); toast(error ? '끊기 실패: ' + error.message : '링크를 끊었습니다.'); cpList(); }
+  if (b.dataset.cpx){ const { data } = await sb.from('hp_previews').select('expires_at').eq('token', b.dataset.cpx).single(); const base = Math.max(Date.now(), new Date(data.expires_at).getTime()); const { error } = await sb.from('hp_previews').update({ expires_at:new Date(base + 7 * 864e5).toISOString() }).eq('token', b.dataset.cpx); toast(error ? '연장 실패: ' + error.message : '열람 기간을 7일 늘렸습니다.'); cpList(); }
+});
+function openCP(){ if (!cur) return; $('#cpTitle').textContent = cur.title; $('#cpDone').hidden = true; $('#cpMake').disabled = false; $('#cpNote').hidden = !dirty; $('#cpModal').classList.add('on'); cpList(); }
+$('#btnCPrev').onclick = openCP;
+$('#cpMake').onclick = async ()=>{
+  const pin = $('#cpPin').value.trim(); if (pin && !/^\d{4,8}$/.test(pin)){ toast('PIN은 숫자 4~8자리로 입력하세요'); return; }
+  if (typeof CompressionStream === 'undefined'){ toast('이 브라우저는 시안 만들기를 지원하지 않습니다. 최신 크롬·엣지를 사용하세요.'); return; }
+  const btn = $('#cpMake'); btn.disabled = true; btn.textContent = '화면을 만드는 중…';
+  try {
+    const tok = cpToken(); const { pages, home } = await cpBuild(tok);
+    const { error } = await sb.rpc('hp_preview_create', { p_token:tok, p_portfolio:cur.id, p_title:cur.title, p_recipient:$('#cpWho').value.trim(), p_pages:pages, p_home:home, p_days:Number($('#cpDays').value), p_pin:pin });
+    if (error) throw error;
+    $('#cpUrl').value = cpUrl(tok); $('#cpDone').hidden = false; toast('고객용 시안 링크를 만들었습니다.'); cpList();
+  } catch(e){ toast('시안 만들기 실패: ' + (e.message || e) + ' — hp_previews.sql 실행 여부를 확인하세요.'); }
+  btn.disabled = false; btn.textContent = '시안 링크 만들기';
+};
+$('#cpCopy').onclick = async ()=>{ const u = $('#cpUrl').value; try { await navigator.clipboard.writeText(u); toast('링크를 복사했습니다.' + ($('#cpPin').value ? ' PIN은 따로 전달하세요.' : '')); } catch(e){ $('#cpUrl').select(); document.execCommand('copy'); } };
+$('#cpOpen').onclick = ()=>window.open($('#cpUrl').value, '_blank');
+
 /* ---------- 하단 관리자 바 / 상단 ---------- */
 function setDevice(d){ device=d; $('#stage').dataset.dev=d; $$('#devs button').forEach(b=>b.classList.toggle('on',b.dataset.d===d)); }
 $('#devs').addEventListener('click', e=>{ const b=e.target.closest('[data-d]'); if(b) setDevice(b.dataset.d); });
