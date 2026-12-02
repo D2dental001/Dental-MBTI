@@ -852,3 +852,13 @@ function esFix1202g(o){
   }
   o.site._fix1202g = 1; return o;
 }
+
+// 12/2-h: 사용자 사진으로 소개 이미지 교체 — 심미·틀니 임플란트 삽화, 치경부마모증 전후(시술 후 잠금, 글자 제거)
+function esFix1202h(o){
+  const P = {}; (o.pages || []).forEach(p => P[p.slug] = p);
+  const set = (slug, re, img, open) => P[slug] && P[slug].blocks.filter(b => b.type === 'c_treat' && re.test(b.data.img || '')).forEach(b => { b.data.img = 'asset:estar/' + img; b.data.ar = 'auto'; if (open) b.data.imgOpen = 'asset:estar/' + open; else delete b.data.imgOpen; });
+  set('implant-esthetic', /impEst/, 'impEstPhoto');
+  set('implant-denture', /impDen(A|Illu)/, 'impDenPhoto');
+  set('cervical', /cervCase|cerv/, 'cervPairLk', 'cervPair');
+  o.site._fix1202h = 1; return o;
+}
