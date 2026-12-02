@@ -56,7 +56,7 @@ const F = {
 const COMMON_BLOCK_CSS = `
 .cb{padding:110px 0}.cb .wrap{position:relative}.cb-tit{text-align:center;margin-bottom:46px}.cb-tit small{display:block;color:var(--pc);font-weight:800;letter-spacing:.2em;font-size:13px;margin-bottom:10px}
 .cb-tit h2{font-size:clamp(26px,3vw,40px);letter-spacing:-.03em;line-height:1.3}.cb-tit p{margin-top:12px;opacity:.7}
-.cb-ba .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}.cb-ba .cap{padding:14px 2px 0}.cb-ba .cap b{display:block;font-size:17px}.cb-ba .cap x-t+x-t,.cb-ba .cap span{opacity:.65;font-size:14px}
+.cb-ba .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}.cb-ba .grid>div:only-child{width:100%;max-width:720px;margin:0 auto}.cb-ba .cap{padding:14px 2px 0}.cb-ba .cap b{display:block;font-size:17px}.cb-ba .cap x-t+x-t,.cb-ba .cap span{opacity:.65;font-size:14px}
 .cb-text .wrap{max-width:860px;text-align:center}.cb-text h2{font-size:clamp(26px,3vw,40px);letter-spacing:-.03em;line-height:1.35;margin-bottom:22px}.cb-text p{font-size:17px;line-height:1.9;opacity:.8}
 .cb-img figure img{width:100%;max-height:640px;object-fit:cover;border-radius:var(--r)}.cb-img figcaption{text-align:center;margin-top:14px;opacity:.7;font-size:14px}
 .cb-cta{background:var(--pc);color:#fff;text-align:center;padding:90px 0}.cb-cta h2{font-size:clamp(26px,3vw,40px);letter-spacing:-.03em;line-height:1.35}.cb-cta p{margin-top:12px;opacity:.85}
