@@ -209,3 +209,4 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - (12/2 3차, esFix1202c) 오버레이 소개 사진 = d2dental.co.kr/overlay의 ov-case2(2개 케이스 전/후 4칸) 원본 ovCase2 / 오른쪽 AFTER 두 칸 흐림·음영·자물쇠 ovCase2Lk, 틀 ar auto(3:2).
 
 - 12/2-d: 디투덴탈 ov-case2는 좌상단만 BEFORE, 나머지 3칸 AFTER(사용자 확인). e-스타 오버레이 소개=ovFixLk/ovFix, c_ba는 ovB1/ovA1 1쌍만(ovB2/ovA2 사용 금지). 이미지 생성: _studio-src/mk_ovlock.py
+- 12/2-e: esFix1202e. c_ba 항목에 cmp(비교 그림, 잠금 없음) 지원. 금 간 어금니 사진(illu/crackMolar_src)은 위치 미확정으로 미사용.
