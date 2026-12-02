@@ -1,0 +1,551 @@
+{
+ "source": "https://www.d2dental.co.kr/case",
+ "count": 48,
+ "cases": [
+  {
+   "id": "imgmvkskq0gzg94",
+   "title": "30대 여성",
+   "desc": "#15-25 #35-45 20개 시술로 반영구적 심미효과 복원",
+   "reason": "치아 형태로 인한 심미복원 내원상담",
+   "before": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkskq0gzg94.webp",
+   "after": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkskvpp9gg0.webp",
+   "tags": [
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "imgmvksihojqzpm",
+   "title": "40대 남성",
+   "desc": "전치부 심미적 문제로 내원상담",
+   "reason": "",
+   "before": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvksihojqzpm.webp",
+   "after": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvksi1f516ch.webp",
+   "tags": [
+    "벌어진치아",
+    "변색치아"
+   ]
+  },
+  {
+   "id": "imgmvkrr1h0d3vz",
+   "title": "10대 여성",
+   "desc": "#14-24 8개 시술로 스마일 라인 심미 복원",
+   "reason": "파절 치아와 변색 치아 문제로 내원상담",
+   "before": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkrr1h0d3vz.webp",
+   "after": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkrr9qpsl58.webp",
+   "tags": [
+    "파절치아",
+    "변색치아"
+   ]
+  },
+  {
+   "id": "imgmvkrnkmhkig5",
+   "title": "60대 남성",
+   "desc": "#13-23 #33-43 12개 시술로 심미 및 기능 복원",
+   "reason": "치아 형태 문제로 기능적 불편감으로 내원 상담 진행",
+   "before": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkrnkmhkig5.webp",
+   "after": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkrnrnlt4dr.webp",
+   "tags": [
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "imgmvkrkvnzhbuk",
+   "title": "56세 여성",
+   "desc": "#13-23 6개 시술로 심미복원 효과",
+   "reason": "전치부 심미복원을 위해 내원상담",
+   "before": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkrkvnzhbuk.webp",
+   "after": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkrl5zinx7i.webp",
+   "tags": []
+  },
+  {
+   "id": "imgmvkr1mb6sj6c",
+   "title": "60대 여성",
+   "desc": "기존 보철 제거후 크라운 & 라미 혼합 시술 케이스.",
+   "reason": "기존 보철의 문제로 심미치료를 위해 내원 상담",
+   "before": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkr1mb6sj6c.webp",
+   "after": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkr32szi04e.webp",
+   "tags": []
+  },
+  {
+   "id": "imgmvkpqxxilr6q",
+   "title": "30대 남성",
+   "desc": "#15-25 #35-45 20개 시술진행하여 심미 복원 및 기능 복원",
+   "reason": "치아 형태 변색등 다양한 문제로 내원 상담진행",
+   "before": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkpqxxilr6q.webp",
+   "after": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkpr3otmlgy.webp",
+   "tags": [
+    "변색치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "imgmvkpotksyvoo",
+   "title": "30대 여성",
+   "desc": "#13-23 #33-43 12개 시술 진행하여 심미복원",
+   "reason": "치아 형태와 색상 문제로 내원 상담진행",
+   "before": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkpotksyvoo.webp",
+   "after": "https://xzfpnnhimpaybxxngzze.supabase.co/storage/v1/object/public/site/uploads/2026-10/imgmvkpp0hbmktd.webp",
+   "tags": [
+    "변색치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case041",
+   "title": "40대 여성",
+   "desc": "14~24 34~44 16개 시술진행하여 스마일라인 성형",
+   "reason": "치아 형태 변색등 다양한 문제로 내원 상담진행",
+   "before": "https://www.d2dental.co.kr/img/case/case041_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case041_front_after.webp",
+   "tags": [
+    "변색치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case040",
+   "title": "50대 여성",
+   "desc": "4개 진행시 치아가 커지는 부분 설명하여 환자는 충분히 만족한 사례",
+   "reason": "치아 간격 및 형태 문제로 내원 상담진행 6개 이상을 추천하였으나 환자의견으로 4개 진행",
+   "before": "https://www.d2dental.co.kr/img/case/case040_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case040_front_after.webp",
+   "tags": [
+    "벌어진치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case039",
+   "title": "30대 여성 · 라미+크라운",
+   "desc": "12~22 크라운, 13,14,23,24 라미네이트 시술 하였으나 쉐이드 자연스러움",
+   "reason": "기존 12~22 크라운 변색 및 형태 불만으로 내원 상담진행",
+   "before": "https://www.d2dental.co.kr/img/case/case039_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case039_front_after.webp",
+   "tags": [
+    "변색치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case038",
+   "title": "50대 여성 · 라미+크라운",
+   "desc": "#12,13,22,23,33~43 일루미네이트, #11,21 크라운 시술환자",
+   "reason": "보철 파절 등 다양한 문제로 내원하여 상담진행 환자",
+   "before": "https://www.d2dental.co.kr/img/case/case038_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case038_front_after.webp",
+   "tags": [
+    "파절치아"
+   ]
+  },
+  {
+   "id": "case037",
+   "title": "기존라미네이트 제거 후",
+   "desc": "14~24 8개 시술 진행 (환자의 니즈에 따라 형태 제작) 보다 더 안정적으로 사용중",
+   "reason": "기존 타 치과의 라미네이트 탈락 및 파절로 인하여 내원한 환자",
+   "before": "https://www.d2dental.co.kr/img/case/case037_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case037_front_after.webp",
+   "tags": [
+    "파절치아"
+   ]
+  },
+  {
+   "id": "case036",
+   "title": "40대 여성",
+   "desc": "13~23 6개 시술진행하여 치아 성형효과",
+   "reason": "치아 형태 및 색상문제로 내원 상담진행",
+   "before": "https://www.d2dental.co.kr/img/case/case036_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case036_front_after.webp",
+   "tags": [
+    "변색치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case035",
+   "title": "60대 여성",
+   "desc": "13~23 6개 시술 진행하여 스마일 라인 성형",
+   "reason": "치아 형태 및 색상 문제로 내원 상담진행",
+   "before": "https://www.d2dental.co.kr/img/case/case035_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case035_front_after.webp",
+   "tags": [
+    "변색치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case034",
+   "title": "남성 · 풀악 케이스",
+   "desc": "연세가 있으신 환자분으로 다양한 원인으로 풀악 시술 결정후 28개 풀악 시술진행",
+   "reason": "거상후 오버레이 포함 풀악 시술 케이스",
+   "before": "https://www.d2dental.co.kr/img/case/case034_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case034_front_after.webp",
+   "tags": []
+  },
+  {
+   "id": "case033",
+   "title": "치아 성형",
+   "desc": "일루미네이트와 크라운 시술로 보다 더 아름다운 스마일라인 성형",
+   "reason": "치아 형태와 색상문제로 내원 상담진행",
+   "before": "https://www.d2dental.co.kr/img/case/case033_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case033_front_after.webp",
+   "tags": [
+    "변색치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case032",
+   "title": "남성 · 파절 및 형태",
+   "desc": "치아 성형 효과로 대화시 자신감을 되찾으신 사례 14~24 8개 시술",
+   "reason": "치아 형태 문제로 내원 상담진행하신 환자분",
+   "before": "https://www.d2dental.co.kr/img/case/case032_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case032_front_after.webp",
+   "tags": [
+    "파절치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case031",
+   "title": "여성 · 벌어진 치아 성형 시술",
+   "desc": "치아 밸런스와 라인 성형을 위해 13~23, 하악 32~42 총 10개 시술",
+   "reason": "벌어진 치아와 색상 문제로 내원 상담진행",
+   "before": "https://www.d2dental.co.kr/img/case/case031_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case031_front_after.webp",
+   "tags": [
+    "벌어진치아",
+    "변색치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case030",
+   "title": "30대 남성",
+   "desc": "치아 형태와 색상 해결을 위해 스마일라인에 맞추어 13~23번 6개시술",
+   "reason": "치아 형태와 색상 문제로 내원한 환자분",
+   "before": "https://www.d2dental.co.kr/img/case/case030_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case030_front_after.webp",
+   "tags": [
+    "변색치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case029",
+   "title": "국내모델 케이스",
+   "desc": "치아의 형태와 쉐이드 컴플렉스가 있던 환자의 니즈에 맞춤형 제작 시술",
+   "reason": "국내 활동중인 모델분으로 치아 색상과 형태 문제로 내원",
+   "before": "https://www.d2dental.co.kr/img/case/case029_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case029_front_after.webp",
+   "tags": [
+    "변색치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case028",
+   "title": "여성",
+   "desc": "심미에 관심이 많은 여성의 다이아스테마 콤플렉스 해결 시술 사례",
+   "reason": "충치 치료 후 다이아스테마 해결방법으로 일루미네이트 선택",
+   "before": "https://www.d2dental.co.kr/img/case/case028_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case028_front_after.webp",
+   "tags": [
+    "벌어진치아"
+   ]
+  },
+  {
+   "id": "case027",
+   "title": "50대 여성",
+   "desc": "평소 검은 치아 색으로 컴플렉스를 겪던 환자의 시술 진행 결정",
+   "reason": "테트라사이클린 부작용으로 검게 변한 치아",
+   "before": "https://www.d2dental.co.kr/img/case/case027_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case027_front_after.webp",
+   "tags": [
+    "변색치아"
+   ]
+  },
+  {
+   "id": "case026",
+   "title": "30대 여성",
+   "desc": "치아의 형태와 쉐이드 컴플렉스가 있던 환자의 니즈에 맞춤형 제작 시술",
+   "reason": "치아 쉐이드 및 형태 문제로 내원 상담진행",
+   "before": "https://www.d2dental.co.kr/img/case/case026_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case026_front_after.webp",
+   "tags": [
+    "변색치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case025",
+   "title": "벌어진치아 상악 4개 시술케이스",
+   "desc": "무삭제 라미네이트 6개를 권유하였으나 4개로 결정하셔서 시술진행",
+   "reason": "치아 벌어짐 문제로 평소 콤플렉스 있던 환자분 상담진행",
+   "before": "https://www.d2dental.co.kr/img/case/case025_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case025_front_after.webp",
+   "tags": [
+    "벌어진치아"
+   ]
+  },
+  {
+   "id": "case024",
+   "title": "하악4개 먼저 시술하고 상악 진행하기로 결정",
+   "desc": "하악의 형태와 배열로 벌어진 문제를 무삭제라미네이트로 해결",
+   "reason": "하악의 형태문제로 치과 방문 상담진행하여 하악 먼저 진행",
+   "before": "https://www.d2dental.co.kr/img/case/case024_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case024_front_after.webp",
+   "tags": [
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case023",
+   "title": "파절치아 케이스",
+   "desc": "일루미네이트의 완전 무삭제 안내 받고 상악 6개 시술결정",
+   "reason": "기존 타치과 라미네이트 파절로 S치과 방문하여 상담진행",
+   "before": "https://www.d2dental.co.kr/img/case/case023_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case023_front_after.webp",
+   "tags": [
+    "파절치아"
+   ]
+  },
+  {
+   "id": "case022",
+   "title": "배열·형태 케이스",
+   "desc": "전치 형태문제로 인하여 교정 만족도가 떨어질 것으로 예상. 상악 6개 시술",
+   "reason": "교정중인 환자의 상악 스마일 라인 시술.",
+   "before": "https://www.d2dental.co.kr/img/case/case022_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case022_front_after.webp",
+   "tags": [
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case021",
+   "title": "심미 복원 케이스",
+   "desc": "기존 크라운 제거후 크라운1 일루미네이트1 시술",
+   "reason": "크라운+일루미네이트 혼합시술 (11번과 21번 2개 시술.)",
+   "before": "https://www.d2dental.co.kr/img/case/case021_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case021_front_after.webp",
+   "tags": []
+  },
+  {
+   "id": "case020",
+   "title": "배열·형태 케이스",
+   "desc": "치아가 노랗고 돌아가있어서 무삭제로 최소한의 시술로 효과를 원하셨던 환자.",
+   "reason": "형태 문제와 돌아간 치아에 대하여 2번 3번 치아 2개만 최소시술",
+   "before": "https://www.d2dental.co.kr/img/case/case020_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case020_front_after.webp",
+   "tags": [
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case019",
+   "title": "50대 남성",
+   "desc": "치아 형태와 색상등에 큰 콤플렉스가 있었던 환자. 특히 #12번 치아 임플란트의 쉐이드가 안맞음",
+   "reason": "#12번치아 임플란트 위에 색상 형태 시술사례",
+   "before": "https://www.d2dental.co.kr/img/case/case019_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case019_front_after.webp",
+   "tags": [
+    "변색치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case018",
+   "title": "10대 여성 · 왜소치 형태 케이스",
+   "desc": "운동을 하고 있는 10대 여학생으로 왜소치로 인한 콤플렉스 해결위해 치과 방문 상담진행",
+   "reason": "왜소치 형태 및 전체적인 라인 치아성형 케이스",
+   "before": "https://www.d2dental.co.kr/img/case/case018_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case018_front_after.webp",
+   "tags": [
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case017",
+   "title": "50대 여성",
+   "desc": "복합적인 문제점이 있어서 일부 조정이 필요했던 사례. 삭제량이 매우 적은것이 특징",
+   "reason": "치아 파절 및 형태 문제 일부 조정후 상하악 시술",
+   "before": "https://www.d2dental.co.kr/img/case/case017_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case017_front_after.webp",
+   "tags": [
+    "파절치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case016",
+   "title": "30대 여성",
+   "desc": "1번 치아 사이 벌어짐과 2번치아의 밸런스 문제로 방문하여 완전 무삭제 요청",
+   "reason": "다이아스테마 와 치아 형태문제 케이스",
+   "before": "https://www.d2dental.co.kr/img/case/case016_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case016_front_after.webp",
+   "tags": [
+    "벌어진치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case015",
+   "title": "외국인 30대 여성",
+   "desc": "파절치아와 C.A 그리고 치아 색상등 다양한 부분으로 무삭제 의뢰",
+   "reason": "치아 파절 및 형태 문제 100% 무삭제 시술",
+   "before": "https://www.d2dental.co.kr/img/case/case015_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case015_front_after.webp",
+   "tags": [
+    "파절치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case014",
+   "title": "30대 여성",
+   "desc": "치아가 짧고 뚱뚱한 치아에 파절된 치아로 100% Non-prep 으로 시술한 사례",
+   "reason": "치아 파절 및 형태 문제 100% 무삭제 시술",
+   "before": "https://www.d2dental.co.kr/img/case/case014_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case014_front_after.webp",
+   "tags": [
+    "파절치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case013",
+   "title": "30대 여성",
+   "desc": "부정교합으로 인하여 파절된 치아를 삭제없이 복원시술한 사례",
+   "reason": "부정교합 및 파절치아 복원 시술",
+   "before": "https://www.d2dental.co.kr/img/case/case013_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case013_front_after.webp",
+   "tags": [
+    "파절치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case012",
+   "title": "50대 여성",
+   "desc": "심미에 평소 관심이 많았던 환자분께서 스마일 라인과 색상관련 요청",
+   "reason": "치아형태와 색상관련 심미효과 요구환자",
+   "before": "https://www.d2dental.co.kr/img/case/case012_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case012_front_after.webp",
+   "tags": [
+    "변색치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case011",
+   "title": "30대 여성",
+   "desc": "부정교합과 치아 색상에 대해 시술요청한 환자",
+   "reason": "부정교합 치아라인교정",
+   "before": "https://www.d2dental.co.kr/img/case/case011_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case011_front_after.webp",
+   "tags": [
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case010",
+   "title": "외국인 남성",
+   "desc": "복합적인 문제점이 있어서 삭제 시술보다는 무삭제 시술로 진행이 필요했던 사례",
+   "reason": "심각한 치간 간격과 잇몸통증으로 치과 방문한 환자",
+   "before": "https://www.d2dental.co.kr/img/case/case010_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case010_front_after.webp",
+   "tags": [
+    "벌어진치아"
+   ]
+  },
+  {
+   "id": "case009",
+   "title": "50대 여성",
+   "desc": "치아가 돌출형, 누런이, 블랙트라이앵글 복합 환자 케이스. 밝은 색상의 치아를 원하셔서 BL2로 시술진행",
+   "reason": "블랙트라이앵글과 치아색상의 문제로 치과 방문한 환자",
+   "before": "https://www.d2dental.co.kr/img/case/case009_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case009_front_after.webp",
+   "tags": [
+    "변색치아"
+   ]
+  },
+  {
+   "id": "case008",
+   "title": "20대 여성 · (11,12,21,22 4개시술)",
+   "desc": "치간 간격이 부족하면서 11번 21번 치아가 돌출로 교정이 필요했던 케이스이지만, 100% Non-prep 으로 시술한 사례",
+   "reason": "치간사이 좁은 나비치아 사례",
+   "before": "https://www.d2dental.co.kr/img/case/case008_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case008_front_after.webp",
+   "tags": [
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case007",
+   "title": "40대 남성",
+   "desc": "잇몸이 퇴축되어 블랙트라이앵글이 심한 환자 100% Non-prep 시술 성공사례",
+   "reason": "블랙트라이앵글과 치아 색상에 변화를 원한 환자",
+   "before": "https://www.d2dental.co.kr/img/case/case007_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case007_front_after.webp",
+   "tags": [
+    "변색치아"
+   ]
+  },
+  {
+   "id": "case006",
+   "title": "70대 여성",
+   "desc": "70대 여성으로 마모된 치아를 최대한 보존하면서 기존 보철과의 밸런스를 원하셔서 100% 무삭제로 시술한 사례",
+   "reason": "11번 12번 치아의 마모와 21번 22번 보철과의 색상 차이 등으로 시술진행",
+   "before": "https://www.d2dental.co.kr/img/case/case006_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case006_front_after.webp",
+   "tags": [
+    "변색치아"
+   ]
+  },
+  {
+   "id": "case005",
+   "title": "50대 남성",
+   "desc": "치간 사이가 넓어서 오랜 기간 고민이였던 환자. 100% Non-prep 으로 시술한 사례",
+   "reason": "치간 사이가 넓은 치아 문제로 방문한 환자",
+   "before": "https://www.d2dental.co.kr/img/case/case005_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case005_front_after.webp",
+   "tags": [
+    "벌어진치아"
+   ]
+  },
+  {
+   "id": "case004",
+   "title": "40대 여성",
+   "desc": "치아 형태의 문제를 100% Non-prep 으로 문제 해결한 시술사례",
+   "reason": "뚱뚱하고 돌출된 치아 형태 문제로 고민중인 환자",
+   "before": "https://www.d2dental.co.kr/img/case/case004_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case004_front_after.webp",
+   "tags": [
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case003",
+   "title": "30대 여성",
+   "desc": "치아가 짧고 뚱뚱한 치아에 파절된 치아로 100% Non-prep 으로 시술한 사례",
+   "reason": "치아 파절 및 형태 문제로 방문한 환자",
+   "before": "https://www.d2dental.co.kr/img/case/case003_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case003_front_after.webp",
+   "tags": [
+    "파절치아",
+    "배열·형태"
+   ]
+  },
+  {
+   "id": "case001",
+   "title": "30대 여성",
+   "desc": "교정후 스마일 라인 문제로 11,21 번 삭제 후 보철 치료를 권유 받았으나 거절후 무삭제 상담진행한 환자",
+   "reason": "교정후 스마일라인 고민으로 방문한 환자",
+   "before": "https://www.d2dental.co.kr/img/case/case001_front_before.webp",
+   "after": "https://www.d2dental.co.kr/img/case/case001_front_after.webp",
+   "tags": [
+    "배열·형태"
+   ]
+  }
+ ],
+ "updated": "2026-12-02"
+}
