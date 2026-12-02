@@ -206,3 +206,4 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
   - 충치 소개 cavResinP(원본 세로, ar auto). 오버레이 소개 ovIntroLk(case-overlay1의 AFTER 칸 흐림·음영·자물쇠를 그려 넣은 이미지)/ovIntro(원본).
   - 충치 '치료 사례'(제목 변경)를 신경치료·재신경치료·충치치료 하단(부작용 안내 위)에 동일하게.
   - PC 메뉴 '턱관절 · 보톡스' 세 줄 줄바꿈 → nowrap + 1560/1320px 이하 간격 축소(1320 이하 전화번호 숨김).
+- (12/2 3차, esFix1202c) 오버레이 소개 사진 = d2dental.co.kr/overlay의 ov-case2(2개 케이스 전/후 4칸) 원본 ovCase2 / 오른쪽 AFTER 두 칸 흐림·음영·자물쇠 ovCase2Lk, 틀 ar auto(3:2).

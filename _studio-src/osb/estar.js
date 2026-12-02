@@ -757,3 +757,8 @@ function esFix1202b(o){
   }
   o.site._fix1202b = 1; return o;
 }
+function esFix1202c(o){
+  const pg = (o.pages || []).find(p => p.slug === 'overlay');
+  if (pg) pg.blocks.filter(b => b.type === 'c_treat' && /ovIntro|ovCase/.test(b.data.img || '')).forEach(b => { b.data.img = 'asset:estar/ovCase2Lk'; b.data.imgOpen = 'asset:estar/ovCase2'; b.data.ar = 'auto'; });
+  o.site._fix1202c = 1; return o;
+}
