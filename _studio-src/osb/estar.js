@@ -862,3 +862,10 @@ function esFix1202h(o){
   set('cervical', /cervCase|cerv/, 'cervPairLk', 'cervPair');
   o.site._fix1202h = 1; return o;
 }
+
+// 12/2-i: 치경부마모증 소개 사진은 시술 전만 (아래 치료 사례는 유지)
+function esFix1202i(o){
+  const pg = (o.pages || []).find(p => p.slug === 'cervical');
+  if (pg) pg.blocks.filter(b => b.type === 'c_treat' && /cervPair/.test(b.data.img || '')).forEach(b => { b.data.img = 'asset:estar/cervBefore'; b.data.ar = 'auto'; delete b.data.imgOpen; });
+  o.site._fix1202i = 1; return o;
+}
