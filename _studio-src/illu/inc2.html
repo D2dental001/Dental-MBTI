@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}svg{display:block;font-family:'Noto Sans CJK KR',sans-serif}</style></head><body>
+<svg width="1500" height="1000" viewBox="0 0 1500 1000">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a1f22"/><stop offset=".55" stop-color="#8e3a3d"/><stop offset="1" stop-color="#a94a4c"/></linearGradient>
+ <linearGradient id="gum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3b3b0"/><stop offset=".45" stop-color="#e79592"/><stop offset="1" stop-color="#c9686c"/></linearGradient>
+ <radialGradient id="gumHi" cx=".5" cy=".3" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="enamel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset=".6" stop-color="#f1e8d8"/><stop offset="1" stop-color="#d9cbb3"/></linearGradient>
+ <radialGradient id="cap" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#f2f4f6"/><stop offset=".5" stop-color="#a9b0b8"/><stop offset="1" stop-color="#5d646c"/></radialGradient>
+ <radialGradient id="hole" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#3a0d10"/><stop offset=".8" stop-color="#7a2328"/><stop offset="1" stop-color="#c76268" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+ <filter id="soft2"><feGaussianBlur stdDeviation="2.2"/></filter>
+ <filter id="sh"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#3a0f12" flood-opacity=".45"/></filter>
+ <clipPath id="p1"><rect x="50" y="200" width="680" height="480" rx="22"/></clipPath>
+ <clipPath id="p2"><rect x="770" y="200" width="680" height="480" rx="22"/></clipPath>
+ <g id="ridge">
+  <rect x="0" y="0" width="680" height="480" fill="url(#bg)"/>
+  <path d="M-20,250 C80,150 600,150 700,250 L700,500 L-20,500z" fill="url(#gum)"/>
+  <ellipse cx="340" cy="215" rx="300" ry="60" fill="url(#gumHi)"/>
+  <!-- stippling -->
+  <g fill="#fff" opacity=".18" id="dots"></g>
+  <!-- neighbour molars -->
+  <g filter="url(#sh)">
+   <path d="M-40,120 C10,70 120,80 150,140 C175,190 160,260 110,280 C60,300 -20,290 -40,250z" fill="url(#enamel)"/>
+   <path d="M720,120 C670,70 560,80 530,140 C505,190 520,260 570,280 C620,300 700,290 720,250z" fill="url(#enamel)"/>
+  </g>
+  <path d="M40,150 q30,40 10,90 M90,140 q20,50 -5,110" stroke="#cdbb9d" stroke-width="3" fill="none" opacity=".6"/>
+  <path d="M640,150 q-30,40 -10,90 M590,140 q-20,50 5,110" stroke="#cdbb9d" stroke-width="3" fill="none" opacity=".6"/>
+ </g>
+</defs>
+<rect width="1500" height="1000" fill="#faf6f1"/>
+<text x="750" y="95" text-anchor="middle" font-size="54" font-weight="800" fill="#2d2622">일반 절개 vs 최소 절개 임플란트</text>
+<text x="750" y="150" text-anchor="middle" font-size="30" font-weight="500" fill="#6b5f57">잇몸을 얼마나 여느냐에 따라 회복 과정이 달라집니다</text>
+
+<g clip-path="url(#p1)"><g transform="translate(50,200)">
+ <use href="#ridge"/>
+ <!-- incision: inflamed band + cut line -->
+ <path d="M150,228 C260,205 420,205 530,228" stroke="#d2434d" stroke-width="34" fill="none" opacity=".55" filter="url(#soft)"/>
+ <path d="M150,228 C260,206 420,206 530,228" stroke="#7a1820" stroke-width="7" fill="none"/>
+ <path d="M150,231 C260,210 420,210 530,231" stroke="#e86c74" stroke-width="2.5" fill="none" opacity=".8"/>
+ <g id="sut" stroke="#1d1a1a" stroke-width="3.2" fill="none" stroke-linecap="round"></g>
+</g></g>
+<rect x="50" y="200" width="680" height="480" rx="22" fill="none" stroke="#e6dcd0" stroke-width="2"/>
+
+<g clip-path="url(#p2)"><g transform="translate(770,200)">
+ <use href="#ridge"/>
+ <g id="caps"></g>
+</g></g>
+<rect x="770" y="200" width="680" height="480" rx="22" fill="none" stroke="#e6dcd0" stroke-width="2"/>
+
+<text x="390" y="760" text-anchor="middle" font-size="40" font-weight="800" fill="#7a6c62">일반 절개</text>
+<text x="390" y="815" text-anchor="middle" font-size="30" font-weight="500" fill="#3a302a">잇몸을 길게 열고 여러 바늘 봉합</text>
+<text x="1110" y="760" text-anchor="middle" font-size="40" font-weight="800" fill="#a7784a">최소 절개</text>
+<text x="1110" y="815" text-anchor="middle" font-size="30" font-weight="500" fill="#3a302a">임플란트 자리만 작게 열어 식립</text>
+<text x="1450" y="955" text-anchor="end" font-size="22" fill="#9a8d82">이해를 돕기 위한 그림이며, 실제 결과는 개인에 따라 다를 수 있습니다</text>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function E(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+const dots=document.getElementById('dots');let s=7;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280};
+for(let i=0;i<260;i++){E('circle',{cx:20+rnd()*640,cy:190+rnd()*270,r:0.8+rnd()*1.6},dots)}
+const sut=document.getElementById('sut');
+for(let i=0;i<6;i++){const x=185+i*62, yy=223-Math.sin((x-150)/380*Math.PI)*17;
+ E('path',{d:`M${x-8},${yy-26} C${x-2},${yy-8} ${x+2},${yy+8} ${x+8},${yy+26}`},sut);
+ E('path',{d:`M${x+8},${yy-26} q8,-10 14,-4 q-6,4 -2,12`,'stroke-width':2.6},sut);}
+const caps=document.getElementById('caps');
+[[250,222],[430,222]].forEach(([x,y])=>{
+ E('ellipse',{cx:x,cy:y,rx:54,ry:40,fill:'url(#hole)'},caps);
+ E('ellipse',{cx:x,cy:y,rx:36,ry:27,fill:'url(#cap)',stroke:'#4b5158','stroke-width':2},caps);
+ E('ellipse',{cx:x,cy:y,rx:11,ry:8,fill:'#3f454c'},caps);
+ E('ellipse',{cx:x-12,cy:y-10,rx:10,ry:5,fill:'#fff',opacity:.6},caps);
+});
+</script>
+</svg></body></html>

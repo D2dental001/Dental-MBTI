@@ -114,7 +114,7 @@ const ES_TX = {
     steps:[['CT 진단','잇몸뼈의 양과 골밀도, 염증 상태를 확인합니다.'],['발치 · 식립','발치와 동시에 임플란트를 심습니다.'],['회복','뼈와 단단히 붙을 때까지 기다립니다.'],['보철 연결','치아를 연결하고 정기 점검합니다.']],
     extra:() => [ blk('c_points', { lab:'CHECK', t:'발치 즉시 임플란트 전 꼭 확인합니다', s:'성공적인 치료를 위해서는 수술 전 정확한 진단이 필수입니다', items:[['implant','잇몸뼈의 양 · 골밀도','임플란트에 알맞은 양과 밀도가 있어야 가능합니다.'],['shield','잇몸 염증','염증이 심하면 먼저 치료한 뒤 진행합니다.'],['chat','정확한 진단','뼈가 약하면 일반 임플란트나 뼈이식을 함께 계획합니다.']].map(([icon,t,d])=>({icon,t,d})) }) ],
     ba:['IIMM'], faq:[['발치하고 바로 임플란트를 심을 수 있나요?','잇몸뼈의 양과 밀도가 충분하고 염증이 심하지 않으면 가능합니다.'],['앞니도 가능한가요?','앞니는 잇몸과 뼈의 손실을 줄일 수 있어 심미적으로 더 유리한 경우가 많습니다.']] },
-  'implant-denture': { title:'틀니 임플란트', heroT:'신촌 틀니 임플란트', en:'IMPLANT DENTURE', img:'impDenA', heroImg:'heroCare', desc:'임플란트 2~4개로 잘 빠지지 않는 틀니',
+  'implant-denture': { title:'틀니 임플란트', heroT:'신촌 틀니 임플란트', en:'IMPLANT DENTURE', img:'impDenIllu', heroImg:'heroCare', desc:'임플란트 2~4개로 잘 빠지지 않는 틀니',
     lead:'틀니의 불편함을\n임플란트로 줄입니다', d:'틀니 임플란트는 일반 틀니의 불편함을 개선하기 위해 임플란트를 2~4개 정도 심은 뒤 Locator, Ball, Bar, Magnetic 등의 연결 장치를 이용해 작지만 유지력이 좋은 틀니를 만드는 방법입니다. 쓰시던 틀니에 임플란트를 연결해 유지력을 높일 수도 있습니다.',
     pts:'임플란트 2~4개로 고정\n쓰시던 틀니 활용 가능\n전체 틀니보다 좋은 씹는 느낌\n잇몸 상처가 적음',
     points:[['implant','적은 개수','임플란트 2~4개로 틀니를 단단히 고정합니다.'],['tooth','편안한 씹는 느낌','전체 틀니보다 음식을 씹는 느낌이 좋습니다.'],['shield','잇몸 보호','잇몸을 누르는 부담이 줄어 상처가 적습니다.']],
@@ -122,7 +122,7 @@ const ES_TX = {
     extra:() => [ blk('c_img', { img:ES('impDenture'), c:'신촌 e-스타치과 틀니 임플란트 시술 과정' }),
       blk('c_points', { lab:'NOTE', t:'틀니 임플란트, 이런 점을 알아두세요', s:'', items:[['tooth','전체 틀니보다 편안함','음식 씹는 느낌이 좋고 잇몸 상처가 적습니다.'],['shield','뼈 흡수는 진행','시간이 지나며 잇몸뼈 흡수가 진행될 수 있어 정기 점검이 필요합니다.'],['implant','개수 상담','가능하면 일반 임플란트를, 어려운 경우 틀니 임플란트를 권합니다.']].map(([icon,t,d])=>({icon,t,d})) }) ],
     faq:[['쓰던 틀니도 사용할 수 있나요?','상태가 좋으면 쓰시던 틀니에 임플란트를 연결해 유지력을 높일 수 있습니다.'],['임플란트를 몇 개 심어야 하나요?','보통 2~4개를 심으며, 잇몸뼈 상태에 따라 정합니다.'],['틀니도 건강보험이 되나요?','만 65세 이상은 조건에 따라 틀니 · 임플란트 건강보험이 적용될 수 있어 상담 때 안내해 드립니다.']] },
-  'implant-esthetic': { title:'심미 임플란트', heroT:'신촌 심미 임플란트', en:'ESTHETIC IMPLANT', img:'impEstA', heroImg:'heroCare', desc:'앞니도 자연치아처럼',
+  'implant-esthetic': { title:'심미 임플란트', heroT:'신촌 심미 임플란트', en:'ESTHETIC IMPLANT', img:'impEstIllu', heroImg:'heroCare', desc:'앞니도 자연치아처럼',
     lead:'잃은 앞니도\n자연치아처럼', d:'앞니를 잃은 경우 심미 임플란트로 보다 자연스러운 치아 모양과 잇몸 라인을 유지할 수 있습니다. 치아를 대체하는 기능과 함께 잇몸의 상태와 색조, 보철의 색과 모양, 투명감 등 여러 심미 조건을 모두 만족시켜야 하는 정교한 기술이 필요한 치료입니다.',
     pts:'잇몸 라인까지 고려한 설계\n보철의 색 · 모양 · 투명감 맞춤\n금속 없는 지르코니아 보철\n심미보철 경험의 대표원장 직접 진료',
     points:[['sparkle','자연스러운 모양','이웃 치아와 어울리는 색과 형태로 만듭니다.'],['tooth','잇몸 라인','잇몸의 높이와 색까지 고려합니다.'],['shield','기능과 심미','씹는 기능과 아름다움을 함께 회복합니다.']],
@@ -823,4 +823,16 @@ function esFix1202e(o){
     b.data.items = add.slice(0, 1).concat(re, add.slice(1), rest);
   });
   o.site._fix1202e = 1; return o;
+}
+
+// 12/2-f: 사용자 지시 — 거상술 엑스레이(3·4번)는 발치 즉시 임플란트 사례로, 틀니·심미 임플란트 소개에 삽화
+function esFix1202f(o){
+  const P = {}; (o.pages || []).forEach(p => P[p.slug] = p);
+  const sinus = { t:'발치 즉시 임플란트', d:'위 어금니 임플란트 2개 식립 (방사선 사진)', s:'위 어금니 임플란트 2개 식립 (방사선 사진)', b:'asset:estar/sinusB', a:'asset:estar/sinusA' };
+  if (P['bone-graft']) P['bone-graft'].blocks = P['bone-graft'].blocks.filter(b => !(b.type === 'c_ba' && (b.data.items || []).every(it => /sinus[BA]/.test((it.b || '') + (it.a || '')))));
+  if (P['implant-immediate']) P['implant-immediate'].blocks.filter(b => b.type === 'c_ba').forEach(b => { b.data.items = b.data.items || []; if (!b.data.items.some(it => /sinusB/.test(it.b || ''))) b.data.items.push(Object.assign({}, sinus)); });
+  const ill = (slug, re, img) => P[slug] && P[slug].blocks.filter(b => b.type === 'c_treat' && re.test(b.data.img || '')).forEach(b => { b.data.img = 'asset:estar/' + img; b.data.ar = 'auto'; delete b.data.imgOpen; });
+  ill('implant-denture', /impDenA/, 'impDenIllu');
+  ill('implant-esthetic', /impEstA/, 'impEstIllu');
+  o.site._fix1202f = 1; return o;
 }

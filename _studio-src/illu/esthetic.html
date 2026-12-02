@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0}svg{display:block;font-family:'Noto Sans CJK KR',sans-serif}</style></head><body>
+<svg width="1500" height="1000" viewBox="0 0 1500 1000">
+<defs>
+ <linearGradient id="gum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e98b90"/><stop offset="1" stop-color="#f6b8b6"/></linearGradient>
+ <linearGradient id="en" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e9d8"/><stop offset=".5" stop-color="#fffdf9"/><stop offset=".92" stop-color="#f4f6f8"/><stop offset="1" stop-color="#dfe7ee"/></linearGradient>
+ <linearGradient id="enS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".10"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+ <linearGradient id="ti" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8790"/><stop offset=".45" stop-color="#eef1f4"/><stop offset="1" stop-color="#6e767f"/></linearGradient>
+ <linearGradient id="bone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efdcbc"/><stop offset="1" stop-color="#e2c79c"/></linearGradient>
+ <filter id="sh"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#6b3b33" flood-opacity=".22"/></filter>
+ <clipPath id="cc"><circle cx="1240" cy="640" r="170"/></clipPath>
+</defs>
+<rect width="1500" height="1000" fill="#faf6f1"/>
+<text x="750" y="92" text-anchor="middle" font-size="54" font-weight="800" fill="#2d2622">앞니 심미 임플란트</text>
+<text x="750" y="146" text-anchor="middle" font-size="30" font-weight="500" fill="#6b5f57">옆 치아의 색과 모양, 잇몸 라인에 맞춰 자연스럽게 만듭니다</text>
+<g id="m" filter="url(#sh)"></g>
+<g id="lb"></g>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function E(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function T(x,y,s,sz,f,w,a,p){const e=E('text',{x,y,'font-size':sz,fill:f,'font-weight':w,'text-anchor':a||'middle'},p);e.textContent=s;return e}
+const m=document.getElementById('m'), lb=document.getElementById('lb');
+// 위 앞니 8개 (정면, 살짝 아치)
+const spec=[['pre',62,150],['canine',78,190],['lateral',74,175],['central',100,215],['central',100,215],['lateral',74,175],['canine',78,190],['pre',62,150]].map(([k,w,h])=>[k,w*1.42,h*1.3]);
+const cx=580; let tot=spec.reduce((a,s)=>a+s[1],0); let x=cx-tot/2; const tp=330; const TT=[];
+spec.forEach(([k,w,h],i)=>{const c=i-3.5, y0=tp+Math.abs(c)*Math.abs(c)*4.5; TT.push([k,x,x+w,x+w/2,y0,h,i]); x+=w;});
+// 잇몸 배경
+let gd=`M${TT[0][1]-10},${TT[0][4]+30} C${TT[0][1]-30},${tp-60} ${TT[0][1]+80},${tp-150} ${cx},${tp-150} C${TT[7][2]-80},${tp-150} ${TT[7][2]+30},${tp-60} ${TT[7][2]+10},${TT[7][4]+30}`;
+for(let i=7;i>=0;i--){const [k,L,R,xc,y0,h]=TT[i]; gd+=` L${R},${y0+h*0.16} Q${xc},${y0-h*0.06} ${L},${y0+h*0.16}`;}
+gd+=' Z';
+// 치아
+TT.forEach(([k,L,R,xc,y0,h,i])=>{const w=R-L,b=y0+h;
+ const tip=k==='canine'?`Q${xc},${b+18} ${R-w*0.05},${b-h*0.14}`:`Q${L+w*0.1},${b+3} ${xc},${b+1} Q${R-w*0.1},${b+3} ${R-w*0.03},${b-h*0.1}`;
+ const d=`M${L+w*0.06},${y0} C${L-w*0.02},${y0+h*0.35} ${L-w*0.02},${y0+h*0.7} ${L+w*0.03},${b-h*0.1} ${tip} C${R+w*0.02},${y0+h*0.7} ${R+w*0.02},${y0+h*0.35} ${R-w*0.06},${y0} Z`;
+ const g=E('g',{},m); E('path',{d,fill:'url(#en)',stroke:'#d2c5ae','stroke-width':2},g); E('path',{d,fill:'url(#enS)'},g);
+ E('path',{d:`M${L+w*0.28},${y0+h*0.3} q${-w*0.04},${h*0.25} 0,${h*0.45}`,stroke:'#fff','stroke-width':5,fill:'none',opacity:.85},g);
+});
+E('path',{d:gd,fill:'url(#gum)',stroke:'#d77a80','stroke-width':2},m);
+// 임플란트 크라운 = i=4 (오른쪽 중절치) 강조
+const [k4,L4,R4,x4,y4,h4]=TT[4];
+E('path',{d:`M${L4-6},${y4+h4*0.16} Q${x4},${y4-h4*0.06-8} ${R4+6},${y4+h4*0.16}`,stroke:'#a7784a','stroke-width':4,'stroke-dasharray':'8 7',fill:'none'},lb);
+// 임플란트 크라운 윤곽 강조
+{const [k,L,R,xc,y0,h]=TT[4],w=R-L,b=y0+h;E('path',{d:`M${L+w*0.06},${y0+h*0.14} C${L-w*0.02},${y0+h*0.35} ${L-w*0.02},${y0+h*0.7} ${L+w*0.03},${b-h*0.1} Q${L+w*0.1},${b+3} ${xc},${b+1} Q${R-w*0.1},${b+3} ${R-w*0.03},${b-h*0.1} C${R+w*0.02},${y0+h*0.7} ${R+w*0.02},${y0+h*0.35} ${R-w*0.06},${y0+h*0.14}`,stroke:'#c4995f','stroke-width':4,fill:'none'},lb);}
+// 잇몸 라인 점선 전체
+let gl=''; TT.forEach(([k,L,R,xc,y0,h],i)=>{gl+=(i?' L':'M')+`${L+3},${y0+h*0.16-10} Q${xc},${y0-h*0.06-14} ${R-3},${y0+h*0.16-10}`;});
+E('path',{d:gl,stroke:'#fff','stroke-width':3,'stroke-dasharray':'3 9','stroke-linecap':'round',fill:'none',opacity:.9},lb);
+T(cx,280,'자연스러운 잇몸 라인',34,'#fff',800,'middle',lb);
+// 라벨
+const lab=(xx,yy,ttl,sub,col)=>{E('line',{x1:xx,y1:yy-(yy>800?210:130),x2:xx,y2:yy-46,stroke:'#8f8379','stroke-width':2.5},lb);
+ const w=ttl.length*30+50; E('rect',{x:xx-w/2,y:yy-44,width:w,height:56,rx:28,fill:col},lb); T(xx,yy-6,ttl,28,'#fff',800,'middle',lb); if(sub)T(xx,yy+44,sub,24,'#5f544c',600,'middle',lb);};
+lab(TT[2][3],TT[2][4]+TT[2][5]+170,'자연치아','', '#8f8379');
+lab(x4,y4+h4+250,'임플란트 크라운','옆 치아와 같은 색 · 형태','#a7784a');
+lab(TT[6][3],TT[6][4]+TT[6][5]+170,'자연치아','', '#8f8379');
+// 단면 인셋
+const ins=E('g',{},lb);
+E('circle',{cx:1240,cy:640,r:176,fill:'#fff',stroke:'#e2d6c6','stroke-width':3},ins);
+const c=E('g',{'clip-path':'url(#cc)'},ins);
+E('rect',{x:1060,y:470,width:360,height:360,fill:'#fbf7f1'},c);
+E('rect',{x:1060,y:600,width:360,height:240,fill:'url(#bone)'},c);
+E('path',{d:'M1060,560 Q1240,520 1420,560 L1420,620 Q1240,600 1060,620Z',fill:'url(#gum)'},c);
+E('path',{d:'M1196,610 h88 v190 q0,30 -44,46 q-44,-16 -44,-46z',fill:'url(#ti)',stroke:'#59616a','stroke-width':2},c);
+for(let j=0;j<7;j++)E('line',{x1:1194,y1:630+j*26,x2:1286,y2:644+j*26,stroke:'#5f666e','stroke-width':4,opacity:.7},c);
+E('path',{d:'M1180,598 C1168,560 1162,500 1172,452 Q1240,436 1308,452 C1318,500 1312,560 1300,598 Q1240,616 1180,598Z',fill:'url(#en)',stroke:'#d2c5ae','stroke-width':2,transform:'translate(0,0)'},c);
+T(1240,860,'잇몸뼈에 심은 임플란트',26,'#5f544c',700,'middle',lb);
+T(1450,960,'이해를 돕기 위한 그림입니다',22,'#9a8d82',500,'end',lb);
+</script>
+</svg></body></html>
