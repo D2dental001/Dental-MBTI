@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>덴탈 케어 포털 · 프로토타입</title>
+<title>ILLUMINATE 상담 포털 | 디투덴탈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="supabase-init.js"></script>
 <style>
@@ -365,6 +366,113 @@
     background: rgba(23,52,59,0.88); color:#fff; font-size:11.5px; padding:6px 14px;
     border-radius:999px; letter-spacing:0.02em;
   }
+
+  /* =====================================================================
+     로그인 화면 (ILLUMINATE) — 어두운 상담실 조명 컨셉
+     왼쪽: 시술 전 → 후로 빛이 훑고 지나가며 결과가 드러나는 실제 케이스 사진
+     오른쪽: 조용한 로그인 패널
+     ===================================================================== */
+  #view-login.view.active{ display:block; animation:none; }
+  .lg{
+    --night:#0d1214; --night-2:#141b1e; --porcelain:#f3efe8; --mint:#6fe3cb; --teal:#1fb5a8;
+    --champagne:#c2a57a; --mute:#8b9a9a;
+    position:fixed; inset:0; z-index:40; overflow:auto;
+    display:grid; grid-template-columns:minmax(0,1.55fr) minmax(380px,1fr);
+    background:var(--night); color:var(--porcelain);
+    font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;
+  }
+  .lg-stage{ position:relative; overflow:hidden; min-height:100vh; background:#050808; }
+  /* 한 케이스 10초: 어두운 시술 전 → 빛이 번지듯 시술 후로 → 다음 케이스로 부드럽게 교차 (총 20초 반복) */
+  .lg-slide{ position:absolute; inset:0; opacity:0; animation:lgSlide 20s ease-in-out infinite; }
+  .lg-slide.s2{ animation-delay:-10s; }
+  .lg-slide img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;
+    transform-origin:50% 48%; animation:lgZoom 20s linear infinite;
+  }
+  .lg-slide.s2 img{ animation-delay:-10s; }
+  .lg-before{ filter:grayscale(.88) brightness(.45) contrast(1.05); }
+  .lg-after-wrap{
+    position:absolute; inset:0;
+    -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 38%,transparent 62%,transparent 100%);
+            mask-image:linear-gradient(90deg,#000 0%,#000 38%,transparent 62%,transparent 100%);
+    -webkit-mask-size:300% 100%; mask-size:300% 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+    -webkit-mask-position:100% 0; mask-position:100% 0;
+    animation:lgReveal 20s linear infinite;
+  }
+  .lg-slide.s2 .lg-after-wrap{ animation-delay:-10s; }
+  .lg-label{ position:absolute; left:0; top:0; white-space:nowrap; opacity:0; font-size:14px; color:rgba(243,239,232,.78); letter-spacing:.01em; animation:lgLabel 20s ease-in-out infinite; }
+  .lg-label.s2{ animation-delay:-10s; }
+  .lg-cap{ position:absolute; left:48px; bottom:56px; max-width:520px; z-index:3; }
+  .lg-cap .lg-labels{ position:relative; height:22px; }
+  @keyframes lgSlide{ 0%{opacity:0} 6%{opacity:1} 46%{opacity:1} 52%{opacity:0} 100%{opacity:0} }
+  @keyframes lgLabel{ 0%,34%{opacity:0} 42%{opacity:1} 46%{opacity:1} 50%,100%{opacity:0} }
+  @keyframes lgReveal{
+    0%,10%{ -webkit-mask-position:100% 0; mask-position:100% 0; animation-timing-function:cubic-bezier(.45,0,.2,1); }
+    38%,100%{ -webkit-mask-position:0% 0; mask-position:0% 0; }
+  }
+  /* 전·후 사진은 치아 크기·위치를 맞춰 두었으므로, 같은 속도로 함께 확대해 치아가 제자리에서 바뀌어 보인다 */
+  @keyframes lgZoom{ 0%{ transform:scale(1); } 52%{ transform:scale(1.06); } 100%{ transform:scale(1.06); } }
+  .lg-shade{
+    position:absolute; inset:0; z-index:2; pointer-events:none;
+    background:
+      linear-gradient(180deg,rgba(13,18,20,.78) 0%,rgba(13,18,20,0) 28%,rgba(13,18,20,0) 52%,rgba(13,18,20,.92) 100%),
+      linear-gradient(90deg,rgba(13,18,20,0) 70%,var(--night) 100%);
+  }
+  .lg-logo{ position:absolute; left:48px; top:40px; z-index:3; width:176px; height:auto; display:block; }
+  .lg-title{
+    margin:0 0 14px; font-family:"Noto Serif KR",serif; font-weight:300;
+    font-size:clamp(30px,3.3vw,48px); line-height:1.32; letter-spacing:-.02em; color:var(--porcelain);
+    word-break:keep-all;
+  }
+
+  .lg-panel{
+    position:relative; display:flex; flex-direction:column; justify-content:center;
+    padding:48px clamp(32px,5vw,72px);
+    background:
+      radial-gradient(120% 60% at 100% 0%,rgba(31,181,168,.14),transparent 60%),
+      var(--night);
+  }
+  .lg-panel h2{ margin:0 0 8px; font-size:24px; font-weight:600; letter-spacing:-.01em; }
+  .lg-sub{ margin:0 0 36px; font-size:14px; line-height:1.65; color:var(--mute); word-break:keep-all; }
+  .lg-field{ margin-bottom:22px; }
+  .lg-field label{ display:block; font-size:13px; color:var(--mute); margin-bottom:6px; }
+  .lg-field input{
+    width:100%; background:transparent; border:0; border-bottom:1px solid rgba(243,239,232,.28);
+    color:var(--porcelain); font:inherit; font-size:16px; padding:10px 0; border-radius:0;
+    transition:border-color .2s ease;
+  }
+  .lg-field input::placeholder{ color:rgba(243,239,232,.28); }
+  .lg-field input:focus{ outline:none; border-bottom-color:var(--mint); }
+  .lg-field input:focus-visible{ box-shadow:0 1px 0 0 var(--mint); }
+  .lg-btn{
+    width:100%; margin-top:14px; padding:15px; border:0; border-radius:6px; cursor:pointer;
+    background:var(--porcelain); color:var(--night); font:inherit; font-size:15px; font-weight:700;
+    transition:box-shadow .25s ease, background .25s ease;
+  }
+  .lg-btn:hover{ background:#fff; box-shadow:0 0 36px rgba(111,227,203,.35); }
+  .lg-btn:focus-visible{ outline:2px solid var(--mint); outline-offset:3px; }
+  #view-login .error-msg{
+    background:rgba(224,92,70,.12); border:1px solid rgba(224,92,70,.45); color:#ffb4a6;
+    border-radius:6px; font-size:13px; margin-top:16px;
+  }
+  .lg-foot{ word-break:keep-all; margin-top:48px; font-size:12px; color:rgba(139,154,154,.75); line-height:1.6; }
+
+  @media (max-width:860px){
+    .lg{ grid-template-columns:1fr; grid-template-rows:auto auto; }
+    .lg-stage{ min-height:0; height:46vh; }
+    .lg-logo{ left:24px; top:22px; width:128px; }
+    .lg-cap{ left:24px; bottom:28px; right:24px; }
+    .lg-title{ font-size:24px; margin-bottom:8px; }
+    .lg-shade{ background:linear-gradient(180deg,rgba(13,18,20,.7) 0%,rgba(13,18,20,0) 30%,rgba(13,18,20,0) 50%,var(--night) 100%); }
+    .lg-panel{ padding:28px 24px 48px; justify-content:flex-start; }
+    .lg-foot{ margin-top:28px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .lg-slide, .lg-slide img, .lg-after-wrap, .lg-label{ animation:none; }
+    .lg-slide.s1{ opacity:1; }
+    .lg-after-wrap{ -webkit-mask-position:0% 0; mask-position:0% 0; }
+    .lg-label.s1{ opacity:1; }
+  }
 </style>
 </head>
 <body>
@@ -383,34 +491,41 @@
 
   <!-- ============ VIEW 1: LOGIN ============ -->
   <div class="view active" id="view-login">
-    <div class="card" id="login-card">
-      <div class="brand-row">
-        <div class="brand-mark">
-          <img src="logo-icon.png" alt="DENTAL MBTI 로고" />
+    <div class="lg">
+      <section class="lg-stage" aria-label="시술 전후 케이스">
+        <div class="lg-slide s1">
+          <img class="lg-before" src="assets/login/a-before.webp" alt="벌어진 앞니 시술 전">
+          <div class="lg-after-wrap"><img src="assets/login/a-after.webp" alt="무삭제 라미네이트 시술 후"></div>
         </div>
-        <div class="brand-name">PATIENT INSIGHT SYSTEM<b><span class="w-dental">DENTAL</span> <span class="w-mbti">MBTI</span></b></div>
-      </div>
+        <div class="lg-slide s2">
+          <img class="lg-before" src="assets/login/b-before.webp" alt="파절된 앞니 시술 전">
+          <div class="lg-after-wrap"><img src="assets/login/b-after.webp" alt="무삭제 라미네이트 시술 후"></div>
+        </div>
+        <div class="lg-shade"></div>
+        <img class="lg-logo" src="assets/login/logo.webp" alt="D2 Dental ILLUMINATE">
+        <div class="lg-cap">
+          <h1 class="lg-title">삭제 없이,<br>빛만 더합니다</h1>
+          <div class="lg-labels"><span class="lg-label s1">벌어진 앞니 케이스</span><span class="lg-label s2">파절된 앞니 케이스</span></div>
+        </div>
+      </section>
 
-      <h1 class="title display">환자의 마음을 읽어주는<br/>DENTAL MBTI</h1>
-      <p class="subtitle">관리자가 발급한 계정으로만 접속할 수 있습니다.<br/>아이디와 비밀번호를 입력해 주세요.</p>
+      <section class="lg-panel">
+        <h2>ILLUMINATE 상담 포털</h2>
+        <p class="lg-sub">디투덴탈이 발급한 계정으로 접속합니다.</p>
 
-      <div class="field">
-        <label for="login-id">아이디 (이메일)</label>
-        <input id="login-id" type="text" placeholder="clinic@example.com" autocomplete="username" />
-      </div>
-      <div class="field">
-        <label for="login-pw">비밀번호</label>
-        <input id="login-pw" type="password" placeholder="••••••••" autocomplete="current-password" />
-      </div>
+        <div class="lg-field">
+          <label for="login-id">아이디(이메일)</label>
+          <input id="login-id" type="text" placeholder="clinic@example.com" autocomplete="username" />
+        </div>
+        <div class="lg-field">
+          <label for="login-pw">비밀번호</label>
+          <input id="login-pw" type="password" placeholder="비밀번호 입력" autocomplete="current-password" />
+        </div>
+        <button class="lg-btn" onclick="tryLogin()">로그인</button>
+        <div class="error-msg" id="login-error"></div>
 
-      <button class="btn" onclick="tryLogin()">로그인</button>
-      <div class="error-msg" id="login-error"></div>
-
-      <div class="hint-box">
-        관리자가 Supabase에서 발급한 이메일과 비밀번호로만 접속할 수 있습니다.<br/>
-        비활성화된 계정이거나 다른 PC에서 이미 로그인 중인 계정은 자동으로 접속이 차단됩니다.
-      </div>
-      <div class="footnote">© DENTAL MBTI · 환자 상담 코칭 시스템</div>
+        <p class="lg-foot">계정이 없거나 비밀번호를 잊으셨다면 디투덴탈 담당자에게 문의해 주세요.<br>같은 계정으로 다른 기기에서 로그인하면 먼저 접속한 기기는 로그아웃됩니다.</p>
+      </section>
     </div>
   </div>
 
