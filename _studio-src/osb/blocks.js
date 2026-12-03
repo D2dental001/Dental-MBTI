@@ -66,9 +66,9 @@ const COMMON_BLOCK_CSS = `
 .cb-faq summary:after{content:'+';color:var(--pc);font-size:22px;line-height:1}.cb-faq details[open] summary:after{content:'–'}.cb-faq details p{margin-top:12px;opacity:.75;line-height:1.85}
 @media(max-width:900px){.cb{padding:70px 0}}`;
 const COMMON_BLOCKS = {
-  c_ba: { label: '전후사진 비교', desc: '치료 전·후 사진을 좌우로 밀어 비교하는 카드 묶음', fields: [F.menu('전후사진'), F.text('lab','작은 제목'), F.text('t','제목'), F.text('s','설명'), F.list('items','전후사진 케이스','케이스',2,[F.img('b','치료 전 사진'),F.img('a','치료 후 사진'),F.img('cmp','비교 그림 (넣으면 전후 슬라이더 대신 그림만 표시, 잠금 없음)'),F.text('t','케이스 제목'),F.text('d','설명')])],
+  c_ba: { label: '전후사진 비교', desc: '치료 전·후 사진을 좌우로 밀어 비교하는 카드 묶음', fields: [F.menu('전후사진'), F.text('lab','작은 제목'), F.text('t','제목'), F.text('s','설명'), F.list('items','전후사진 케이스','케이스',2,[F.img('b','치료 전 사진'),F.img('a','치료 후 사진'),F.img('cmp','비교 그림 (넣으면 전후 슬라이더 대신 그림만 표시, 잠금 없음)'),F.text('open','잠금 없이 공개 (1 입력 시 · 엑스레이 등)'),F.text('t','케이스 제목'),F.text('d','설명')])],
     defaults: () => ({ menu:'전후사진', lab:'BEFORE & AFTER', t:'치료 사례', s:'디투치과에서 달라진 미소를 확인하세요', items:[0,1].map(()=>({b:'asset:baBefore',a:'asset:baAfter',t:'변색치 · 치간 벌어짐 개선',d:'지르코니아 라미네이트 · 상악 10치'}))}),
-    render: (R, d) => `<section class="cb cb-ba"><div class="wrap"><div class="cb-tit"><small>${R.t('lab')}</small><h2>${R.t('t')}</h2><p>${R.t('s')}</p></div><div class="grid">${(d.items||[]).map((_,n)=>`<div>${(d.items[n]||{}).cmp?`<div class="cmp">${R.i(`items/${n}/cmp`,'',String(R.raw(`items/${n}/t`)||''))}</div>`:baBlock(R,`items/${n}/b`,`items/${n}/a`,'',R.raw(`items/${n}/t`))}<div class="cap"><b>${R.t(`items/${n}/t`)}</b><span>${R.t(`items/${n}/d`)}</span></div></div>`).join('')}</div></div></section>` },
+    render: (R, d) => `<section class="cb cb-ba"><div class="wrap"><div class="cb-tit"><small>${R.t('lab')}</small><h2>${R.t('t')}</h2><p>${R.t('s')}</p></div><div class="grid">${(d.items||[]).map((_,n)=>`<div${(d.items[n]||{}).open?' class="ba-open"':''}>${(d.items[n]||{}).cmp?`<div class="cmp">${R.i(`items/${n}/cmp`,'',String(R.raw(`items/${n}/t`)||''))}</div>`:baBlock(R,`items/${n}/b`,`items/${n}/a`,'',R.raw(`items/${n}/t`))}<div class="cap"><b>${R.t(`items/${n}/t`)}</b><span>${R.t(`items/${n}/d`)}</span></div></div>`).join('')}</div></div></section>` },
   c_caution: { label: '부작용 · 주의사항', desc: '진료별 부작용과 주의사항 안내 (의료법상 중요 정보)', fields: [F.menu(''), F.text('t','제목'), F.area('d','내용 (한 줄에 하나)',{rows:6}), F.area('n','아래 안내 문구',{rows:2})],
     defaults: () => ({ menu:'', t:'부작용 및 주의사항', d:'치료 후 일시적인 시림이나 불편감이 있을 수 있습니다.', n:'치료 결과와 회복 기간은 개인의 구강 상태에 따라 다를 수 있습니다.' }),
     render: (R, d) => `<section class="cb cb-cau"><div class="wrap"><div class="cau"><h3>${R.t('t')}</h3><p class="ls">${R.t('d')}</p><p class="nt">${R.t('n')}</p></div></div></section>` },
@@ -503,7 +503,7 @@ if(!E&&document.body.classList.contains('balock')){
    if(tg&&getComputedStyle(tg).display!=='none')w.insertBefore(hb,tg);else if(rt)rt.insertBefore(hb,rt.firstChild);else w.appendChild(hb);
    hb.onclick=function(){if(isMem()){if(confirm('회원 로그아웃할까요?\\n(다시 보려면 채널 추가 확인을 한 번 더 눌러 주세요)')){setMem(false);lock()}}else open()}}
   var on=isMem();hb.classList.toggle('on',on);hb.textContent=on?'회원':'로그인'},
- lock=function(){document.body.classList.remove('mem');[].forEach.call(document.querySelectorAll('.ba'),function(b){if(b.classList.contains('lkd'))return;b.classList.add('lkd');b.appendChild(ov('시술 후 사진은<br>회원 전용입니다'))});
+ lock=function(){document.body.classList.remove('mem');[].forEach.call(document.querySelectorAll('.ba'),function(b){if(b.classList.contains('lkd')||b.closest('.ba-open'))return;b.classList.add('lkd');b.appendChild(ov('시술 후 사진은<br>회원 전용입니다'))});
   /* 12/2: 특별함 페이지 시술 전후·미백 전후 영상은 공개 (잠금 없음) */head()},
  unlock=function(){document.body.classList.add('mem');[].forEach.call(document.querySelectorAll('.lkd'),function(b){b.classList.remove('lkd');var o=b.querySelector('.lk-ov');o&&o.remove()});head()};
  if(isMem()){document.body.classList.add('mem');head()}else lock();

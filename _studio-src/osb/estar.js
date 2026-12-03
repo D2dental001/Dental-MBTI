@@ -960,3 +960,37 @@ function esFix1203c(o){
   esNumStat(o, x => { if (x.n === '19' && x.u === '년') x.n = '18'; });
   o.site._fix1203c = 1; return o;
 }
+
+// 12/3-d: 원장님 카톡 — 라미네이트에서 앞니 사례 제거, 심미치료 > 앞니 레진 치료 신설, 엑스레이 · 잇몸 설명 사진 잠금 해제
+function esFix1203d(o){
+  const P = {}; (o.pages || []).forEach(p => P[p.slug] = p);
+  const id = () => 'b' + Math.random().toString(36).slice(2, 9);
+  let cases = [];
+  if (P.laminate){
+    P.laminate.blocks.filter(b => b.type === 'c_ba' && b.data.t === '앞니 심미치료 사례').forEach(b => { cases = cases.concat(b.data.items || []); });
+    P.laminate.blocks = P.laminate.blocks.filter(b => !(b.type === 'c_ba' && b.data.t === '앞니 심미치료 사례'));
+  }
+  if (!cases.length) cases = [
+    { t:'앞니 사이 공간 레진 수복', d:'벌어진 앞니 사이를 레진으로 메움', s:'벌어진 앞니 사이를 레진으로 메움', b:'asset:estar/diaB', a:'asset:estar/diaA' },
+    { t:'깨진 앞니 수복', d:'작게 깨진 앞니 레진 수복', s:'작게 깨진 앞니 레진 수복', b:'asset:estar/lxRB', a:'asset:estar/lxRA' } ];
+  cases.sort((x, y) => (/dia/.test(y.b) ? 1 : 0) - (/dia/.test(x.b) ? 1 : 0));
+  if (!P['front-resin']){
+    const T = '앞니 레진 치료';
+    const pg = { id:'pg-front-resin', slug:'front-resin', title:T, seoTitle:'앞니 레진 치료 | 신촌 e-스타치과', seoDesc:'벌어진 앞니, 살짝 깨진 앞니, 앞니 백색 반점을 치아색 레진으로 자연스럽게. 신촌역 e-스타치과 앞니 레진 치료.', blocks:[
+      { id:id(), type:'c_subhero', hidden:false, data:{ img:'asset:estar/heroWhite', en:'FRONT TOOTH RESIN', t:'신촌 앞니 레진 치료', d:'치아를 거의 깎지 않고, 치아색 재료로 자연스럽게', crumb:'HOME  >  심미치료  >  앞니 레진 치료' } },
+      { id:id(), type:'c_treat', hidden:false, data:{ menu:'', img:'asset:estar/resinGap', ar:'auto', lab:'DIASTEMA', t:'앞니 사이 벌어짐', d:'이러한 앞니 벌어짐(정중이개)은 비교적 간단한 레진 치료로 자연스럽게 개선할 수 있습니다.', pts:'', btn:'상담 예약하기', side:'left' } },
+      { id:id(), type:'c_treat', hidden:false, data:{ menu:'', img:'asset:estar/lxRB', ar:'auto', lab:'CHIPPED TOOTH', t:'앞니 깨짐', d:'가장 흔한 경우는 치아 끝이 살짝 깨지는 형태입니다. 이 경우에는 비교적 간단하게 레진 치료로 복원이 가능합니다. 레진은 치아 색과 유사한 재료를 이용해 깨진 부분을 붙여주는 치료입니다.', pts:'치료 기간 : 당일 방문 시 20~30분 내 완료\n장점 : 치아를 거의 깎지 않으며, 비용 부담이 적고 당일 일상 복귀가 가능합니다.\n주의점 : 범위가 너무 넓거나 앞니로 단단한 음식을 자주 씹으면 탈락할 위험이 있습니다.', btn:'상담 예약하기', side:'right' } },
+      { id:id(), type:'c_treat', hidden:false, data:{ menu:'', img:'asset:estar/resinSpot', ar:'auto', lab:'WHITE SPOT', t:'앞니 백색 반점', d:'', pts:'', btn:'상담 예약하기', side:'left' } },
+      { id:id(), type:'c_ba', hidden:false, data:{ menu:'전후사진', lab:'BEFORE & AFTER', t:'앞니 레진 치료 사례', s:'신촌 e-스타치과에서 실제 치료한 사례입니다', items: cases.map(x => Object.assign({}, x)) } },
+      { id:id(), type:'c_cta', hidden:false, data:{ menu:'', t:'앞니 고민, 상담부터 받아보세요', s:'치아 상태를 확인하고 가장 덜 깎는 방법을 안내해 드립니다', btn:'전화 상담하기' } } ] };
+    let at = o.pages.findIndex(p => p.slug === 'cervical'); o.pages.splice(at < 0 ? o.pages.length : at + 1, 0, pg);
+    const g = (o.site.nav || []).find(n => n.label === '심미치료');
+    if (g && Array.isArray(g.children) && !g.children.some(c => c.href === 'p:pg-front-resin')) g.children.push({ label:T, href:'p:pg-front-resin', children:[] });
+  }
+  // 엑스레이 · 이해를 돕는 사진은 잠금 없이
+  (o.pages || []).forEach(p => p.blocks.filter(b => b.type === 'c_ba').forEach(b => (b.data.items || []).forEach(it => { if (/rcMolar|rcAnt|reRc|impImm|sinus/.test(it.b || '')) it.open = '1'; })));
+  const unlock = (slug, re, img) => P[slug] && P[slug].blocks.filter(b => b.type === 'c_treat' && re.test(b.data.img || '')).forEach(b => { b.data.img = 'asset:estar/' + img; delete b.data.imgOpen; });
+  unlock('implant-immediate', /sinusPairLk/, 'sinusPair');
+  unlock('bone-graft', /gumPairLk/, 'gumPair');
+  o.site._fix1203d = 1; return o;
+}
