@@ -211,3 +211,4 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 12/2-d: 디투덴탈 ov-case2는 좌상단만 BEFORE, 나머지 3칸 AFTER(사용자 확인). e-스타 오버레이 소개=ovFixLk/ovFix, c_ba는 ovB1/ovA1 1쌍만(ovB2/ovA2 사용 금지). 이미지 생성: _studio-src/mk_ovlock.py
 - 12/2-e: esFix1202e. c_ba 항목에 cmp(비교 그림, 잠금 없음) 지원. 금 간 어금니 사진(illu/crackMolar_src)은 위치 미확정으로 미사용.
 - 12/2-f: esFix1202f. 삽화 원본 _studio-src/illu/*.html (node shot.js 로 렌더). 금 간 어금니 사진은 사용자 지시로 미사용.
+- 12/3-a: esFix1203a(19년→18년, 사례 사진), esFix0101(2027-01-01 KST 이후 18→19년, 25→26년, "25년 넘게"는 제외).
