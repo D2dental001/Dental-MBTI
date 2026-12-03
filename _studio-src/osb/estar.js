@@ -1061,3 +1061,10 @@ function esFix1203i(o){
   }));
   o.site._fix1203i = 1; return o;
 }
+
+// 12/3-j: '앞니 깨짐' 소개 사진 — 원본 사진(chipB)으로, 글자 높이에 맞춘 크기
+function esFix1203j(o){
+  const pg = (o.pages || []).find(p => p.slug === 'front-resin');
+  if (pg) pg.blocks.filter(b => b.type === 'c_treat' && b.data.t === '앞니 깨짐').forEach(b => { b.data.img = 'asset:estar/chipB'; b.data.ar = 'auto'; b.data.imh = '380'; });
+  o.site._fix1203j = 1; return o;
+}

@@ -1359,13 +1359,13 @@ body.nav-open .hd nav .mi.has-sub>.mi-a:after{display:none}}`;
 
 /* 공통 블록: 진료 과목 상세 (소메뉴 연결용) */
 COMMON_BLOCKS.c_treat = { label:'진료 과목 상세', desc:'사진·설명·특징 목록으로 한 가지 진료를 자세히 소개 (진료과목 소메뉴 연결용)',
-  fields:[F.menu(''), F.img('img','사진'), F.text('lab','작은 제목'), F.text('t','진료 이름'), F.area('d','설명',{rows:4}), F.area('pts','특징 (한 줄에 하나씩)',{rows:4}), F.text('btn','버튼 글자'), F.text('side','사진 위치 (left / right)'), F.text('ar','사진 틀 비율 (비우면 4:3, auto = 사진 원래 비율)'), F.img('imgOpen','회원 공개용 원본 사진 (전후사진 잠금 시: 위 사진은 잠금 표시본)')],
+  fields:[F.menu(''), F.img('img','사진'), F.text('lab','작은 제목'), F.text('t','진료 이름'), F.area('d','설명',{rows:4}), F.area('pts','특징 (한 줄에 하나씩)',{rows:4}), F.text('btn','버튼 글자'), F.text('side','사진 위치 (left / right)'), F.text('ar','사진 틀 비율 (비우면 4:3, auto = 사진 원래 비율)'), F.text('imh','사진 최대 높이 px (auto일 때, 비우면 720)'), F.img('imgOpen','회원 공개용 원본 사진 (전후사진 잠금 시: 위 사진은 잠금 표시본)')],
   defaults: () => ({ menu:'', img:'asset:implant', lab:'TREATMENT', t:'임플란트', d:'정밀한 3D 진단과 네비게이션 가이드로\n안전하고 오래 쓰는 임플란트를 식립합니다.', pts:'3D CT 정밀 진단\n가이드 수술로 최소 절개\n분야별 전문의 협진\n체계적인 사후관리', btn:'상담 예약하기', side:'left' }),
-  render: (R, d, S, ctx) => `<section class="cb cb-treat${d.side === 'right' ? ' rt' : ''}"><div class="wrap"><div class="ph${d.ar === 'auto' ? ' ar-auto' : ''}${d.imgOpen ? ' lkimg' : ''}">${R.i('img','',String(R.raw('t')||'').replace(/\s+/g,' '))}${d.imgOpen ? R.i('imgOpen','lk-open',String(R.raw('t')||'').replace(/\s+/g,' ')) : ''}</div><div class="tx"><small>${R.t('lab')}</small><h2>${R.t('t')}</h2><p>${R.t('d')}</p><ul>${String(d.pts || '').split('\n').filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join('')}</ul><a href="${d.href && ctx ? ctx.link(d.href) : 'tel:'+S.v('phone')}">${R.t('btn')}</a></div></div></section>` };
+  render: (R, d, S, ctx) => `<section class="cb cb-treat${d.side === 'right' ? ' rt' : ''}"><div class="wrap"><div class="ph${d.ar === 'auto' ? ' ar-auto' : ''}${d.imgOpen ? ' lkimg' : ''}${d.imh ? ' imh' : ''}"${d.imh ? ` style="--imh:${String(d.imh).replace(/[^0-9]/g,'')}px"` : ''}>${R.i('img','',String(R.raw('t')||'').replace(/\s+/g,' '))}${d.imgOpen ? R.i('imgOpen','lk-open',String(R.raw('t')||'').replace(/\s+/g,' ')) : ''}</div><div class="tx"><small>${R.t('lab')}</small><h2>${R.t('t')}</h2><p>${R.t('d')}</p><ul>${String(d.pts || '').split('\n').filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join('')}</ul><a href="${d.href && ctx ? ctx.link(d.href) : 'tel:'+S.v('phone')}">${R.t('btn')}</a></div></div></section>` };
 const TREAT_CSS = `
 .cb-treat .wrap{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.cb-treat.rt .ph{order:2}
 .cb-treat .ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r)}
-.cb-treat .ph.ar-auto img{aspect-ratio:auto;height:auto;max-height:720px;width:auto;max-width:100%;margin:0 auto;display:block}.cb-treat .ph.lkimg img:first-child{display:none}.cb-treat .ph.lkimg .lk-open{display:block}body.balock:not(.mem) .cb-treat .ph.lkimg img:first-child{display:block;cursor:pointer}body.balock:not(.mem) .cb-treat .ph.lkimg .lk-open{display:none}
+.cb-treat .ph.ar-auto img{aspect-ratio:auto;height:auto;max-height:720px;width:auto;max-width:100%;margin:0 auto;display:block}.cb-treat .ph.ar-auto.imh img{max-height:var(--imh)}@media(min-width:901px){.cb-treat .ph.ar-auto.imh img{margin:0 auto 0 0}.cb-treat:not(.rt) .ph.ar-auto.imh img{margin:0 0 0 auto}}.cb-treat .ph.lkimg img:first-child{display:none}.cb-treat .ph.lkimg .lk-open{display:block}body.balock:not(.mem) .cb-treat .ph.lkimg img:first-child{display:block;cursor:pointer}body.balock:not(.mem) .cb-treat .ph.lkimg .lk-open{display:none}
 .cb-treat small{display:block;color:var(--pc);font-weight:800;letter-spacing:.2em;font-size:13px;margin-bottom:10px}
 .cb-treat h2{font-size:clamp(28px,3vw,42px);letter-spacing:-.03em;margin-bottom:18px}.cb-treat p{line-height:1.9;opacity:.8}
 .cb-treat ul{list-style:none;margin:24px 0 30px;display:grid;gap:10px}.cb-treat li{padding-left:28px;position:relative}
@@ -3738,6 +3738,13 @@ function esFix1203i(o){
   o.site._fix1203i = 1; return o;
 }
 
+// 12/3-j: '앞니 깨짐' 소개 사진 — 원본 사진(chipB)으로, 글자 높이에 맞춘 크기
+function esFix1203j(o){
+  const pg = (o.pages || []).find(p => p.slug === 'front-resin');
+  if (pg) pg.blocks.filter(b => b.type === 'c_treat' && b.data.t === '앞니 깨짐').forEach(b => { b.data.img = 'asset:estar/chipB'; b.data.ar = 'auto'; b.data.imh = '380'; });
+  o.site._fix1203j = 1; return o;
+}
+
 /* =====================================================================
    08 모두의마케팅 — 치과 홈페이지 제작·관리 회사 홈페이지 (luxe 디자인 기반)
    사진: assets/hp-studio/modoo/ (실제 제작한 e-스타치과·디자인 샘플 화면으로 구성)
@@ -5333,6 +5340,9 @@ $('#q').addEventListener('input', drawList);
   }
   if (typeof esFix1203i === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && !p.content.site._fix1203i)){
     try { p.content = esFix1203i(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
+  if (typeof esFix1203j === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && !p.content.site._fix1203j)){
+    try { p.content = esFix1203j(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
   // 12/3: 샘플 01~06 — e-스타 제작 경험을 반영한 메뉴 · 하위 페이지 · 새 사진 (메인 디자인 틀 유지)
   if (typeof smpBuild === 'function') for (const p of all.filter(p => p.id && /^0[1-6] /.test(p.title || '') && !/이전 버전/.test(p.title || '') && !(p.content && p.content.site && p.content.site._smp >= 1))){
