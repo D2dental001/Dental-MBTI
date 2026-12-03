@@ -931,3 +931,21 @@ function esFix0101(o){
   esWalkStr(o, s => s.replace(/(^|[^0-9])18년/g, '$119년').replace(/(^|[^0-9])25년(?! 넘게)/g, '$126년'));
   o.site._fix0101 = 1; return o;
 }
+
+// 12/3-b: 깨진 앞니 수복 · 앞니 사이 공간 레진 수복 → 충치치료에서 빼고 무삭제 라미네이트의 '앞니 심미치료 사례'로
+function esFix1203b(o){
+  const P = {}; (o.pages || []).forEach(p => P[p.slug] = p);
+  const isFront = x => /lxRB|diaB/.test(x.b || '');
+  let moved = [];
+  if (P.cavity) P.cavity.blocks.filter(b => b.type === 'c_ba').forEach(b => { const its = b.data.items || []; moved = moved.concat(its.filter(isFront)); b.data.items = its.filter(x => !isFront(x)); });
+  if (!moved.length) moved = [
+    { t:'깨진 앞니 수복', d:'작게 깨진 앞니 레진 수복', s:'작게 깨진 앞니 레진 수복', b:'asset:estar/lxRB', a:'asset:estar/lxRA' },
+    { t:'앞니 사이 공간 레진 수복', d:'벌어진 앞니 사이를 레진으로 메움', s:'벌어진 앞니 사이를 레진으로 메움', b:'asset:estar/diaB', a:'asset:estar/diaA' } ];
+  const lm = P.laminate;
+  if (lm && !lm.blocks.some(b => b.type === 'c_ba' && b.data.t === '앞니 심미치료 사례')){
+    const i = lm.blocks.findIndex(b => b.type === 'c_ba');
+    const nb = { id: 'b' + Math.random().toString(36).slice(2, 9), type: 'c_ba', data: { menu:'', lab:'BEFORE & AFTER', t:'앞니 심미치료 사례', s:'신촌 e-스타치과에서 실제 치료한 사례입니다', items: moved.map(x => Object.assign({}, x)) } };
+    lm.blocks.splice(i >= 0 ? i + 1 : lm.blocks.length - 2, 0, nb);
+  }
+  o.site._fix1203b = 1; return o;
+}
