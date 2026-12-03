@@ -994,3 +994,15 @@ function esFix1203d(o){
   unlock('bone-graft', /gumPairLk/, 'gumPair');
   o.site._fix1203d = 1; return o;
 }
+
+// 12/3-e: 앞니 레진 치료 메뉴를 심미치료 3번째(전문가 치아미백 다음)로
+function esFix1203e(o){
+  const g = (o.site.nav || []).find(n => n.label === '심미치료');
+  if (g && Array.isArray(g.children)){
+    const i = g.children.findIndex(c => c.href === 'p:pg-front-resin');
+    if (i >= 0){ const [c] = g.children.splice(i, 1); const w = g.children.findIndex(x => /치아미백/.test(x.label)); g.children.splice(w >= 0 ? w + 1 : 2, 0, c); }
+  }
+  const pi = o.pages.findIndex(p => p.slug === 'front-resin');
+  if (pi >= 0){ const [pg] = o.pages.splice(pi, 1); const w = o.pages.findIndex(p => p.slug === 'whitening'); o.pages.splice(w >= 0 ? w + 1 : o.pages.length, 0, pg); }
+  o.site._fix1203e = 1; return o;
+}
