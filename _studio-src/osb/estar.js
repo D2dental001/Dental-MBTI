@@ -1052,3 +1052,12 @@ function esFix1203h(o){
   }
   o.site._fix1203h = 1; return o;
 }
+
+// 12/3-i: 깨진 앞니 사례 — 원장님 원본 사진(좌우 분할) 그대로, 사진 비율에 맞춘 틀
+function esFix1203i(o){
+  const pg = (o.pages || []).find(p => p.slug === 'front-resin');
+  if (pg) pg.blocks.filter(b => b.type === 'c_ba').forEach(b => (b.data.items || []).forEach(x => {
+    if (/lxRB|chipB/.test(x.b || '')){ x.b = 'asset:estar/chipB'; x.a = 'asset:estar/chipA'; x.ar = '414/574'; x.mw = '420px'; x.open = '1'; }
+  }));
+  o.site._fix1203i = 1; return o;
+}
