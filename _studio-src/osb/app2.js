@@ -810,7 +810,7 @@ $('#editSw').onchange = e => setEdit(e.target.checked);
 $('#barSite').onclick = () => { if (!editOn) setEdit(true); openSiteEditor(); };
 $('#btnBack').onclick = ()=>{ if(dirty && !confirm('저장하지 않은 수정 내용이 있습니다.\n저장하지 않고 목록으로 갈까요?')) return; closeDrawer(true); cur=null; show('list'); renderList(); };
 $('#btnTitle').onclick = ()=>{ const n=prompt('포트폴리오 이름', cur.title); if(!n) return; cur.title=n.trim(); $('#edTitle').textContent=cur.title; $('#barPage').textContent='현재: '+cur.title; markDirty(); };
-$('#btnReset').onclick = ()=>{ if(!confirm('이 포트폴리오를 기본 샘플 내용으로 되돌릴까요?\n(블록·사진·문구 수정 내용이 모두 사라집니다. 저장 전까지는 목록으로 나가면 취소됩니다)')) return; closeDrawer(true); const sd = cur.content.site && cur.content.site._seed, sb = sd && SEED.find(x => x.once === sd && x.build); cur.content = sb ? sb.build() : defaultContent(cur.theme); curPage = 'home'; drawPageSel(); markDirty(); renderPreview(); };
+$('#btnReset').onclick = ()=>{ if(!confirm('이 포트폴리오를 기본 샘플 내용으로 되돌릴까요?\n(블록·사진·문구 수정 내용이 모두 사라집니다. 저장 전까지는 목록으로 나가면 취소됩니다)')) return; closeDrawer(true); const sd = cur.content.site && cur.content.site._seed, sb = sd && SEED.find(x => x.once === sd && x.build); cur.content = sb ? sb.build() : (cur.content.site && cur.content.site._smp && typeof smpBuild === 'function') ? smpBuild(cur.theme, {}) : defaultContent(cur.theme); curPage = 'home'; drawPageSel(); markDirty(); renderPreview(); };
 $('#btnUndo').onclick = async ()=>{
   if (!cur) return;
   let b = null; try { b = await bakGet(cur.id); } catch(e){}
@@ -1083,6 +1083,10 @@ $('#q').addEventListener('input', drawList);
   }
   if (typeof esFix1203f === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && !p.content.site._fix1203f)){
     try { p.content = esFix1203f(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
+  // 12/3: 샘플 01~06 — e-스타 제작 경험을 반영한 메뉴 · 하위 페이지 · 새 사진 (메인 디자인 틀 유지)
+  if (typeof smpBuild === 'function') for (const p of all.filter(p => p.id && /^0[1-6] /.test(p.title || '') && !/이전 버전/.test(p.title || '') && !(p.content && p.content.site && p.content.site._smp >= 1))){
+    try { p.content = smpBuild(p.theme, p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
   if (typeof esFix0101 === 'function' && Date.now() >= Date.UTC(2026, 11, 31, 15, 0, 0)) for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && p.content.site._fix1203a && !p.content.site._fix0101)){
     try { p.content = esFix0101(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }

@@ -212,3 +212,4 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 12/2-e: esFix1202e. c_ba 항목에 cmp(비교 그림, 잠금 없음) 지원. 금 간 어금니 사진(illu/crackMolar_src)은 위치 미확정으로 미사용.
 - 12/2-f: esFix1202f. 삽화 원본 _studio-src/illu/*.html (node shot.js 로 렌더). 금 간 어금니 사진은 사용자 지시로 미사용.
 - 12/3-a: esFix1203a(19년→18년, 사례 사진), esFix0101(2027-01-01 KST 이후 18→19년, 25→26년, "25년 넘게"는 제외).
+- 12/3: samples.js (smpBuild, SMP_MAPS 디자인별 메뉴, SX 진료 원고, smpHomeSafe 의료광고 정리). 플래그 site._smp. 사진 assets/hp-studio/smp/ 19장(ChatGPT 생성, 글자 없음).
