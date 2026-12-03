@@ -1088,6 +1088,9 @@ $('#q').addEventListener('input', drawList);
   if (typeof smpBuild === 'function') for (const p of all.filter(p => p.id && /^0[1-6] /.test(p.title || '') && !/이전 버전/.test(p.title || '') && !(p.content && p.content.site && p.content.site._smp >= 1))){
     try { p.content = smpBuild(p.theme, p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
+  if (typeof smpFix2 === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._smp === 1)){
+    try { p.content = smpFix2(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
   if (typeof esFix0101 === 'function' && Date.now() >= Date.UTC(2026, 11, 31, 15, 0, 0)) for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && p.content.site._fix1203a && !p.content.site._fix0101)){
     try { p.content = esFix0101(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }

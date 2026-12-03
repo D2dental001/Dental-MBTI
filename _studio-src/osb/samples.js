@@ -322,6 +322,7 @@ function smpBuild(theme, base){
   }
   c.pages = pages; c.site.nav = nav;
   c.site.name = SMP_NAME; c.site.kWrap = '1'; c.site._smp = 1;
+  smpFix2(c);
   // 홈: 없는 페이지로 가는 링크는 비우고 다시 자동 연결
   const have = new Set(pages.map(p => p.id));
   const fixLinks = o => { if (Array.isArray(o)) o.forEach(fixLinks); else if (o && typeof o === 'object') Object.keys(o).forEach(k => { const v = o[k]; if (k === 'href' && typeof v === 'string' && v.startsWith('p:') && !have.has(v.slice(2).split('#')[0])) o[k] = ''; else fixLinks(v); }); };
@@ -353,4 +354,11 @@ function smpHomeSafe(home){
       if (sl.s) sl.s = sl.s.replace('풍부한 임상 경험으로 만족스러운 변화를 만들어 드립니다.', '충분한 상담으로 나에게 맞는 교정 방법을 안내해 드립니다.');
     });
   });
+}
+
+/* 2차: 하위 페이지까지 '무료 상담' 표현 정리 */
+function smpFix2(c){
+  const fix = x => { if (Array.isArray(x)) return x.map(fix); if (x && typeof x === 'object'){ for (const k in x) x[k] = fix(x[k]); return x; } return typeof x === 'string' ? x.replace(/무료 ?상담/g, '상담') : x; };
+  (c.pages || []).forEach(p => fix(p.blocks)); fix(c.site);
+  c.site._smp = 2; return c;
 }
