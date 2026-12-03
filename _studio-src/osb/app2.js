@@ -1081,6 +1081,9 @@ $('#q').addEventListener('input', drawList);
   if (typeof esFix1203e === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && !p.content.site._fix1203e)){
     try { p.content = esFix1203e(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
+  if (typeof esFix1203f === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && !p.content.site._fix1203f)){
+    try { p.content = esFix1203f(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
   if (typeof esFix0101 === 'function' && Date.now() >= Date.UTC(2026, 11, 31, 15, 0, 0)) for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && p.content.site._fix1203a && !p.content.site._fix0101)){
     try { p.content = esFix0101(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }

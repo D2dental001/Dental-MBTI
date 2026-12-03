@@ -1006,3 +1006,13 @@ function esFix1203e(o){
   if (pi >= 0){ const [pg] = o.pages.splice(pi, 1); const w = o.pages.findIndex(p => p.slug === 'whitening'); o.pages.splice(w >= 0 ? w + 1 : o.pages.length, 0, pg); }
   o.site._fix1203e = 1; return o;
 }
+
+// 12/3-f: 앞니 백색 반점 원고 (다른 항목과 같은 형식)
+function esFix1203f(o){
+  const pg = (o.pages || []).find(p => p.slug === 'front-resin');
+  if (pg) pg.blocks.filter(b => b.type === 'c_treat' && b.data.t === '앞니 백색 반점').forEach(b => {
+    if (!b.data.d) b.data.d = '앞니에 생긴 하얀 반점은 초기 충치(탈회), 치아가 만들어질 때 덜 단단해진 법랑질, 교정 장치 주변의 탈회 등으로 생길 수 있습니다. 반점이 얕으면 치아를 깎지 않고 묽은 레진을 반점 속에 스며들게 하는 레진 침투 치료로 주변 치아색과 비슷하게 개선할 수 있고, 반점이 깊으면 해당 부위만 최소한으로 다듬은 뒤 치아색 레진으로 덮어 줍니다.';
+    if (!b.data.pts) b.data.pts = '치료 기간 : 반점 깊이에 따라 대부분 1회 방문으로 진행\n장점 : 치아를 거의 또는 전혀 깎지 않으며, 당일 일상 복귀가 가능합니다.\n주의점 : 반점이 깊거나 넓으면 완전히 가려지지 않을 수 있어, 진단 후 치료 방법을 정합니다.';
+  });
+  o.site._fix1203f = 1; return o;
+}
