@@ -3255,6 +3255,7 @@ function esFix1203a(o){
 function esFix0101(o){
   if (Date.now() < Date.UTC(2026, 11, 31, 15, 0, 0)) return o;   // 2027-01-01 00:00 KST
   esWalkStr(o, s => s.replace(/(^|[^0-9])18년/g, '$119년').replace(/(^|[^0-9])25년(?! 넘게)/g, '$126년'));
+  esNumStat(o, x => { if (x.n === '18' && x.u === '년') x.n = '19'; if (x.n === '25' && /^년/.test(x.u)) x.n = '26'; });
   o.site._fix0101 = 1; return o;
 }
 
@@ -3274,6 +3275,16 @@ function esFix1203b(o){
     lm.blocks.splice(i >= 0 ? i + 1 : lm.blocks.length - 2, 0, nb);
   }
   o.site._fix1203b = 1; return o;
+}
+
+// 숫자와 단위가 따로 저장된 통계(n · u) 항목 처리
+function esNumStat(o, f){
+  (o.pages || []).forEach(p => (p.blocks || []).forEach(b => Object.keys(b.data || {}).forEach(k => { const v = b.data[k]; if (Array.isArray(v)) v.forEach(x => { if (x && typeof x === 'object' && 'n' in x && 'u' in x) f(x); }); })));
+}
+// 12/3-c: 메인 통계 '19년' → '18년'
+function esFix1203c(o){
+  esNumStat(o, x => { if (x.n === '19' && x.u === '년') x.n = '18'; });
+  o.site._fix1203c = 1; return o;
 }
 
 /* =====================================================================
