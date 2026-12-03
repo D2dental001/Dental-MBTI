@@ -1084,6 +1084,9 @@ $('#q').addEventListener('input', drawList);
   if (typeof esFix1203f === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && !p.content.site._fix1203f)){
     try { p.content = esFix1203f(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
+  if (typeof esFix1203g === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && !p.content.site._fix1203g)){
+    try { p.content = esFix1203g(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
   // 12/3: 샘플 01~06 — e-스타 제작 경험을 반영한 메뉴 · 하위 페이지 · 새 사진 (메인 디자인 틀 유지)
   if (typeof smpBuild === 'function') for (const p of all.filter(p => p.id && /^0[1-6] /.test(p.title || '') && !/이전 버전/.test(p.title || '') && !(p.content && p.content.site && p.content.site._smp >= 1))){
     try { p.content = smpBuild(p.theme, p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }

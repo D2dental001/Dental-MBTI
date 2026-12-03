@@ -3693,6 +3693,25 @@ function esFix1203f(o){
   o.site._fix1203f = 1; return o;
 }
 
+// 12/3-g: 앞니 레진 치료 — 벌어짐 사진 교체, '이러한' 삭제, 벌어짐 설명 바로 아래 전후 사례(잠금 없이)
+function esFix1203g(o){
+  const pg = (o.pages || []).find(p => p.slug === 'front-resin');
+  if (pg){
+    const bl = pg.blocks, i = bl.findIndex(b => b.type === 'c_treat' && b.data.t === '앞니 사이 벌어짐');
+    if (i >= 0){
+      const t = bl[i].data; t.img = 'asset:estar/resinGap2'; t.d = (t.d || '').replace(/^이러한\s*/, '');
+      let dia = null;
+      bl.filter(b => b.type === 'c_ba').forEach(b => { const its = b.data.items || []; const k = its.findIndex(x => /diaB/.test(x.b || '')); if (k >= 0){ dia = its[k]; b.data.items = its.filter((_, j) => j !== k); } });
+      if (!dia) dia = { t:'앞니 사이 공간 레진 수복', d:'벌어진 앞니 사이를 레진으로 메움', s:'벌어진 앞니 사이를 레진으로 메움', b:'asset:estar/diaB', a:'asset:estar/diaA' };
+      dia = Object.assign({}, dia, { open:'1' });
+      if (!bl.some(b => b.type === 'c_ba' && b.data.t === '앞니 사이 벌어짐 치료 사례'))
+        bl.splice(i + 1, 0, { id:'b' + Math.random().toString(36).slice(2, 9), type:'c_ba', hidden:false, data:{ menu:'', lab:'BEFORE & AFTER', t:'앞니 사이 벌어짐 치료 사례', s:'신촌 e-스타치과에서 실제 치료한 사례입니다', items:[dia] } });
+      pg.blocks = bl.filter(b => !(b.type === 'c_ba' && (b.data.items || []).length === 0));
+    }
+  }
+  o.site._fix1203g = 1; return o;
+}
+
 /* =====================================================================
    08 모두의마케팅 — 치과 홈페이지 제작·관리 회사 홈페이지 (luxe 디자인 기반)
    사진: assets/hp-studio/modoo/ (실제 제작한 e-스타치과·디자인 샘플 화면으로 구성)
@@ -5279,6 +5298,9 @@ $('#q').addEventListener('input', drawList);
   }
   if (typeof esFix1203f === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && !p.content.site._fix1203f)){
     try { p.content = esFix1203f(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
+  }
+  if (typeof esFix1203g === 'function') for (const p of all.filter(p => p.id && p.content && p.content.site && p.content.site._seed === 'estar' && !p.content.site._fix1203g)){
+    try { p.content = esFix1203g(p.content); p.updated = now(); await DB.put(clone(p)); } catch(e){ console.warn(e); }
   }
   // 12/3: 샘플 01~06 — e-스타 제작 경험을 반영한 메뉴 · 하위 페이지 · 새 사진 (메인 디자인 틀 유지)
   if (typeof smpBuild === 'function') for (const p of all.filter(p => p.id && /^0[1-6] /.test(p.title || '') && !/이전 버전/.test(p.title || '') && !(p.content && p.content.site && p.content.site._smp >= 1))){
