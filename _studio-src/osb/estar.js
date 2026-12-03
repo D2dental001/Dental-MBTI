@@ -1035,3 +1035,20 @@ function esFix1203g(o){
   }
   o.site._fix1203g = 1; return o;
 }
+
+// 12/3-h: 깨진 앞니 사례 → '앞니 깨짐' 설명 바로 아래, 잠금 해제
+function esFix1203h(o){
+  const pg = (o.pages || []).find(p => p.slug === 'front-resin');
+  if (pg){
+    const bl = pg.blocks;
+    const k = bl.findIndex(b => b.type === 'c_ba' && (b.data.items || []).some(x => /lxRB/.test(x.b || '')));
+    if (k >= 0){
+      const [ba] = bl.splice(k, 1);
+      ba.data.t = '앞니 깨짐 치료 사례';
+      (ba.data.items || []).forEach(x => { x.open = '1'; });
+      const i = bl.findIndex(b => b.type === 'c_treat' && b.data.t === '앞니 깨짐');
+      bl.splice(i >= 0 ? i + 1 : bl.length - 1, 0, ba);
+    }
+  }
+  o.site._fix1203h = 1; return o;
+}
