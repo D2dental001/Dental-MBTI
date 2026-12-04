@@ -221,3 +221,10 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 게시본은 병원별 스냅샷: 공용 코드가 바뀌어도 다시 게시하기 전까지 그대로.
 - **병원별 수정은 공용 코드(esFix… 마이그레이션) 금지.** 스튜디오에서 직접 편집하거나 `await HP.patch('<제목 또는 id>', c => {...}, '메모')`(백업 자동)로 그 병원 저장본만 수정 → [게시]. 기존 esFix 코드는 적용 완료 상태로 동결(새로 추가하지 않음).
 - 사진은 사이트별 게시 폴더에 복사되므로 고객 간 분리. 공용 코드 변경 시 `node tpub.js <제목>`으로 각 병원 게시본 생성 점검.
+
+## star-dental.kr 연결 완료 (2026-12-04)
+- 도메인 등록: 카페24(estardental), 만료 2027-04-15 (자동연장 카드 미등록 → 원장님께 안내 필요)
+- 네임서버: jasmine/jobs.ns.cloudflare.com (카페24에서 변경, 11:21 반영 확인)
+- Cloudflare zone star-dental.kr: 옛 A레코드(14.63.171.244) 삭제, hp-sites Worker 맞춤도메인 star-dental.kr + www 연결, 항상 HTTPS 사용 ON
+- 검증: http→https 301, www→apex 301, 사이트맵 35페이지 전부 200, 봇 UA 정적 HTML, robots/llms.txt 정상
+- 옛 코리아호스팅 서버는 더 이상 연결 안 됨 → 자료 백업 후 해지 가능
