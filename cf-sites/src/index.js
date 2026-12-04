@@ -49,8 +49,10 @@ async function serve(env, key, path, req, preview, ctx){
   return res;
 }
 
+const DEF = { SUPA_URL:'https://fpkncnlslyojvbscsatl.supabase.co', SUPA_KEY:'sb_publishable_esByF7c4c3dR2VU9cKS8fg_xu1ROIZo', BUCKET:'hp-sites' };
 export default {
-  async fetch(req, env, ctx){
+  async fetch(req, env0, ctx){
+    const env = Object.assign({}, DEF, env0 || {});
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
     const u = new URL(req.url);
     const host = u.hostname.toLowerCase();

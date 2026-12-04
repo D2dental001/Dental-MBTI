@@ -5437,7 +5437,7 @@ async function pubOpen(){
     toast(`게시 완료 ✔ 페이지 ${r.pages}개 · 파일 ${r.files}개${r.removed ? ` · 옛 파일 ${r.removed}개 정리` : ''}`);
   } catch(e){ toast('게시 실패: ' + (e.message || e) + ' (hp_sites.sql 실행 여부 확인)'); }
 }
-const HP_SITES_ORIGIN = 'https://hp-sites.d2dental.workers.dev';
+const HP_SITES_ORIGIN = 'https://hp-sites.soju0104.workers.dev';
 if ($('#btnPub')) $('#btnPub').onclick = pubOpen;
 
 /* =====================================================================
