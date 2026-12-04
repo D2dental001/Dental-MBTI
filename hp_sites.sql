@@ -12,16 +12,16 @@ on conflict (id) do update set public = true;
 
 drop policy if exists "hp-sites admin insert" on storage.objects;
 create policy "hp-sites admin insert" on storage.objects for insert to authenticated
-  with check (bucket_id = 'hp-sites' and exists (select 1 from public.accounts a where a.id = auth.uid() and a.role = 'admin'));
+  with check (bucket_id = 'hp-sites' and exists (select 1 from public.accounts a where a.id = (select auth.uid()) and a.role = 'admin'));
 drop policy if exists "hp-sites admin update" on storage.objects;
 create policy "hp-sites admin update" on storage.objects for update to authenticated
-  using (bucket_id = 'hp-sites' and exists (select 1 from public.accounts a where a.id = auth.uid() and a.role = 'admin'));
+  using (bucket_id = 'hp-sites' and exists (select 1 from public.accounts a where a.id = (select auth.uid()) and a.role = 'admin'));
 drop policy if exists "hp-sites admin delete" on storage.objects;
 create policy "hp-sites admin delete" on storage.objects for delete to authenticated
-  using (bucket_id = 'hp-sites' and exists (select 1 from public.accounts a where a.id = auth.uid() and a.role = 'admin'));
+  using (bucket_id = 'hp-sites' and exists (select 1 from public.accounts a where a.id = (select auth.uid()) and a.role = 'admin'));
 drop policy if exists "hp-sites admin select" on storage.objects;
 create policy "hp-sites admin select" on storage.objects for select to authenticated
-  using (bucket_id = 'hp-sites' and exists (select 1 from public.accounts a where a.id = auth.uid() and a.role = 'admin'));
+  using (bucket_id = 'hp-sites' and exists (select 1 from public.accounts a where a.id = (select auth.uid()) and a.role = 'admin'));
 
 create table if not exists public.hp_sites (
   site_key text primary key,
@@ -39,7 +39,7 @@ drop policy if exists "hp_sites public read" on public.hp_sites;
 create policy "hp_sites public read" on public.hp_sites for select using (active);
 drop policy if exists "hp_sites admin all" on public.hp_sites;
 create policy "hp_sites admin all" on public.hp_sites for all to authenticated
-  using (exists (select 1 from public.accounts a where a.id = auth.uid() and a.role = 'admin'))
-  with check (exists (select 1 from public.accounts a where a.id = auth.uid() and a.role = 'admin'));
+  using (exists (select 1 from public.accounts a where a.id = (select auth.uid()) and a.role = 'admin'))
+  with check (exists (select 1 from public.accounts a where a.id = (select auth.uid()) and a.role = 'admin'));
 
 select 'hp_sites ready' as result;

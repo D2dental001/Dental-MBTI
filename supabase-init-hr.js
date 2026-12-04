@@ -96,9 +96,9 @@ async function hrDeleteEmployee(id){
 /* ---------------------- 면접 설문 (지원자 공개 페이지용) ---------------------- */
 // 토큰으로 회사 이름 조회 (지원자 화면에서 "OO회사 입사지원 설문"으로 표시하기 위함)
 async function hrGetCompanyByToken(token){
-  const { data, error } = await hrsb.from('hr_company_public').select('*').eq('share_token', token).maybeSingle();
+  const { data, error } = await hrsb.rpc('hr_company_by_token', { p_token: String(token || '') });
   if(error){ console.error('[hrGetCompanyByToken]', error); return null; }
-  return data;
+  return (data && data[0]) || null;
 }
 // 지원자가 설문 제출
 async function hrSubmitInterview(payload){
