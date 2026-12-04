@@ -228,3 +228,10 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - Cloudflare zone star-dental.kr: 옛 A레코드(14.63.171.244) 삭제, hp-sites Worker 맞춤도메인 star-dental.kr + www 연결, 항상 HTTPS 사용 ON
 - 검증: http→https 301, www→apex 301, 사이트맵 35페이지 전부 200, 봇 UA 정적 HTML, robots/llms.txt 정상
 - 옛 코리아호스팅 서버는 더 이상 연결 안 됨 → 자료 백업 후 해지 가능
+
+## star-dental.kr 검색 등록·옛 주소 정리 (2026-12-04)
+- 옛 주소 연결표: site.redirects (e-스타 데이터에만) → 게시 시 _redirects.json → worker가 404일 때 조회해 301/410 응답 (worker 버전 5b2b7a34)
+- 구글 서치콘솔: 도메인 속성 sc-domain:star-dental.kr (soju0104@gmail.com, Cloudflare DNS TXT 확인), sitemap 제출, 메인 색인 요청, /board/ /sub01/ /sitemap.php 삭제 요청(타 기관 페이지)
+- 네이버: site.naverVerify 태그 반영 완료 → 사용자가 서치어드바이저에서 소유확인
+- sameAs: 블로그·페이스북·인스타 / 주소 (창천동) 추가
+- 제목·메인 FAQ 키워드 개선안: 미리보기 /_s/estar-preview/ (승인 대기, 적용 함수는 스튜디오의 __SEOFIX 내용 참고)
