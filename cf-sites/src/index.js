@@ -20,6 +20,21 @@ const SEC = { 'x-content-type-options':'nosniff', 'referrer-policy':'strict-orig
 
 function notFound(msg){ return new Response(`<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>페이지를 찾을 수 없습니다</title><body style="font-family:sans-serif;text-align:center;padding:80px 20px;color:#333"><h1 style="font-size:22px">페이지를 찾을 수 없습니다</h1><p>${msg || '주소를 다시 확인해 주세요.'}</p><p><a href="/">첫 화면으로</a></p></body>`, { status: 404, headers: { 'content-type': CT.html, ...SEC } }); }
 
+function gone(){ return new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>삭제된 페이지</title><body style="font-family:sans-serif;text-align:center;padding:80px 20px">삭제된 페이지입니다. <a href="/">첫 화면으로</a></body>', { status: 410, headers: { 'content-type': CT.html, 'x-robots-tag': 'noindex', ...SEC } }); }
+/* 옛 홈페이지 주소 연결표: 병원 폴더의 _redirects.json ([[옛 경로, 새 경로 | 410], …], '*' 로 끝나면 앞부분 일치) */
+const RD = {};
+async function oldRedirect(env, key, path){
+  let e = RD[key];
+  if (!e || Date.now() - e.at > 60000){
+    let list = [];
+    try { const r = await fetch(`${env.SUPA_URL}/storage/v1/object/public/${env.BUCKET}/${key}/_redirects.json`, { cf: { cacheTtl: 60 } }); if (r.ok) list = await r.json(); } catch(_){}
+    e = RD[key] = { at: Date.now(), list: Array.isArray(list) ? list : [] };
+  }
+  const p = path.toLowerCase();
+  for (const [from, to] of e.list){ const f = String(from).toLowerCase(); if (f.endsWith('*') ? p.startsWith(f.slice(0, -1)) : p === f) return to; }
+  return null;
+}
+
 async function serve(env, key, path, req, preview, ctx){
   path = decodeURIComponent(path || '/').replace(/\/{2,}/g, '/');
   if (path.includes('..')) return notFound();
@@ -33,7 +48,10 @@ async function serve(env, key, path, req, preview, ctx){
   let res = await cache.match(ck);
   if (!res){
     const r = await fetch(url, { cf: { cacheTtl: ext === 'html' || ext === 'xml' || ext === 'txt' ? 60 : 86400 } });
-    if (r.status === 404 || r.status === 400) return ext === 'html' ? notFound() : new Response('Not found', { status: 404 });
+    if (r.status === 404 || r.status === 400){
+      if (!preview){ const to = await oldRedirect(env, key, path); if (to === 410) return gone(); if (to) return Response.redirect(`https://${new URL(req.url).hostname}${to}`, 301); }
+      return ext === 'html' ? notFound() : new Response('Not found', { status: 404 });
+    }
     if (!r.ok) return new Response('Upstream error', { status: 502 });
     const h = new Headers({ 'content-type': CT[ext] || r.headers.get('content-type') || 'application/octet-stream', ...SEC });
     h.set('cache-control', /^images\/|^video\//.test(file) ? 'public, max-age=31536000, immutable' : 'public, max-age=60');
