@@ -213,3 +213,11 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 12/2-f: esFix1202f. 삽화 원본 _studio-src/illu/*.html (node shot.js 로 렌더). 금 간 어금니 사진은 사용자 지시로 미사용.
 - 12/3-a: esFix1203a(19년→18년, 사례 사진), esFix0101(2027-01-01 KST 이후 18→19년, 25→26년, "25년 넘게"는 제외).
 - 12/3: samples.js (smpBuild, SMP_MAPS 디자인별 메뉴, SX 진료 원고, smpHomeSafe 의료광고 정리). 플래그 site._smp. 사진 assets/hp-studio/smp/ 19장(ChatGPT 생성, 글자 없음).
+
+## 게시(공개) · 병원별 데이터 원칙 (2026-12-04)
+- 공개 홈페이지 = 스튜디오 [🌐 게시] → 완성된 정적 HTML(페이지별 + sitemap/robots/llms) + 사진(내용 해시 이름)을 Supabase Storage `hp-sites/<사이트키>/`에 업로드, 표 `hp_sites`(site_key, domains[])에 도메인 연결. 사이트키 = site.siteKey 또는 포트폴리오 id. 도메인 = 기본 정보의 siteUrl(+ site.domains).
+- 서버 = Cloudflare Worker `cf-sites/` (도메인 → 연결표 → 저장소 파일). 미리보기 `/_s/<키>/`(noindex). www → 루트 301.
+- 설정: `hp_sites.sql` 1회 실행. Worker 배포는 Cloudflare 대시보드에서 이 저장소 `cf-sites` 폴더 연결.
+- 게시본은 병원별 스냅샷: 공용 코드가 바뀌어도 다시 게시하기 전까지 그대로.
+- **병원별 수정은 공용 코드(esFix… 마이그레이션) 금지.** 스튜디오에서 직접 편집하거나 `await HP.patch('<제목 또는 id>', c => {...}, '메모')`(백업 자동)로 그 병원 저장본만 수정 → [게시]. 기존 esFix 코드는 적용 완료 상태로 동결(새로 추가하지 않음).
+- 사진은 사이트별 게시 폴더에 복사되므로 고객 간 분리. 공용 코드 변경 시 `node tpub.js <제목>`으로 각 병원 게시본 생성 점검.

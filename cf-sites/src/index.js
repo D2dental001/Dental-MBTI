@@ -1,0 +1,68 @@
+/* 병원 홈페이지 서버 (Cloudflare Worker)
+   도메인 → hp_sites 연결표 → Supabase Storage 'hp-sites/<사이트키>/' 의 완성된 HTML·사진을 그대로 응답
+   · 검색봇·AI 검색이 받는 화면 = 완성된 HTML (스크립트 실행 불필요)
+   · /_s/<사이트키>/… : 도메인 연결 전 미리보기 (검색 제외)
+   · www.도메인 → 도메인 (301), http → https 는 Cloudflare 설정
+*/
+const MAP_TTL = 60;
+let MAP = null, MAP_AT = 0;
+
+async function siteMap(env){
+  if (MAP && Date.now() - MAP_AT < MAP_TTL * 1000) return MAP;
+  const r = await fetch(`${env.SUPA_URL}/rest/v1/hp_sites?select=site_key,domains&active=eq.true`, { headers: { apikey: env.SUPA_KEY, authorization: `Bearer ${env.SUPA_KEY}` }, cf: { cacheTtl: MAP_TTL } });
+  if (!r.ok) { if (MAP) return MAP; throw new Error('map ' + r.status); }
+  const m = {}; for (const row of await r.json()) (row.domains || []).forEach(d => { m[String(d).toLowerCase()] = row.site_key; });
+  MAP = m; MAP_AT = Date.now(); return m;
+}
+
+const CT = { html:'text/html; charset=utf-8', xml:'application/xml; charset=utf-8', txt:'text/plain; charset=utf-8', webp:'image/webp', png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', svg:'image/svg+xml', gif:'image/gif', ico:'image/x-icon', mp4:'video/mp4', webm:'video/webm', json:'application/json' };
+const SEC = { 'x-content-type-options':'nosniff', 'referrer-policy':'strict-origin-when-cross-origin', 'permissions-policy':'camera=(), microphone=(), geolocation=()' };
+
+function notFound(msg){ return new Response(`<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>페이지를 찾을 수 없습니다</title><body style="font-family:sans-serif;text-align:center;padding:80px 20px;color:#333"><h1 style="font-size:22px">페이지를 찾을 수 없습니다</h1><p>${msg || '주소를 다시 확인해 주세요.'}</p><p><a href="/">첫 화면으로</a></p></body>`, { status: 404, headers: { 'content-type': CT.html, ...SEC } }); }
+
+async function serve(env, key, path, req, preview, ctx){
+  path = decodeURIComponent(path || '/').replace(/\/{2,}/g, '/');
+  if (path.includes('..')) return notFound();
+  let file = path.replace(/^\//, '');
+  if (file === '' ) file = 'index.html';
+  else if (file.endsWith('/')) file += 'index.html';
+  else if (!/\.[a-z0-9]+$/i.test(file)) file += '.html';
+  const ext = (file.split('.').pop() || '').toLowerCase();
+  const url = `${env.SUPA_URL}/storage/v1/object/public/${env.BUCKET}/${key}/${file}`;
+  const cache = caches.default; const ck = new Request(url, { method: 'GET' });
+  let res = await cache.match(ck);
+  if (!res){
+    const r = await fetch(url, { cf: { cacheTtl: ext === 'html' || ext === 'xml' || ext === 'txt' ? 60 : 86400 } });
+    if (r.status === 404 || r.status === 400) return ext === 'html' ? notFound() : new Response('Not found', { status: 404 });
+    if (!r.ok) return new Response('Upstream error', { status: 502 });
+    const h = new Headers({ 'content-type': CT[ext] || r.headers.get('content-type') || 'application/octet-stream', ...SEC });
+    h.set('cache-control', /^images\/|^video\//.test(file) ? 'public, max-age=31536000, immutable' : 'public, max-age=60');
+    res = new Response(r.body, { status: 200, headers: h });
+    ctx.waitUntil(cache.put(ck, res.clone()));
+  }
+  if (preview){
+    const h = new Headers(res.headers); h.set('x-robots-tag', 'noindex, nofollow');
+    if (ext === 'html'){ let t = await res.text(); t = t.replace('<head>', '<head><meta name="robots" content="noindex,nofollow">'); return new Response(t, { status: 200, headers: h }); }
+    return new Response(res.body, { status: 200, headers: h });
+  }
+  if (req.method === 'HEAD') return new Response(null, { status: res.status, headers: res.headers });
+  return res;
+}
+
+export default {
+  async fetch(req, env, ctx){
+    if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+    const u = new URL(req.url);
+    const host = u.hostname.toLowerCase();
+    // 미리보기: /_s/<키>/...
+    const pm = u.pathname.match(/^\/_s\/([a-z0-9-]+)(\/.*)?$/);
+    if (pm){ if (!pm[2]) return Response.redirect(`${u.origin}/_s/${pm[1]}/`, 301); return serve(env, pm[1], pm[2], req, true, ctx); }
+    if (host.endsWith('.workers.dev')) return notFound('도메인이 연결되지 않은 주소입니다.');
+    if (host.startsWith('www.')) return Response.redirect(`https://${host.slice(4)}${u.pathname}${u.search}`, 301);
+    let map; try { map = await siteMap(env); } catch(e){ return new Response('일시적인 오류입니다. 잠시 후 다시 시도해 주세요.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '30' } }); }
+    const key = map[host];
+    if (!key) return notFound('연결된 홈페이지가 없습니다.');
+    if (u.pathname === '/index.html') return Response.redirect(`https://${host}/`, 301);
+    return serve(env, key, u.pathname, req, false, ctx);
+  }
+};

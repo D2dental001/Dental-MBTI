@@ -179,7 +179,7 @@ details{border-top:1px solid #eee;padding:14px 0}details summary{cursor:pointer;
 <span class="ehelp">섹션에 마우스를 올리면 <b>편집 · ↑ · ↓ · 숨기기 · 복제 · 삭제</b>, 상단 메뉴에 올리면 <b>메뉴 편집 · 메뉴 추가</b> 도구가 나옵니다. 글자·사진은 화면에서 바로 클릭해도 수정됩니다.</span>
 <button class="btn pvbtn" id="btnPreview">👁 미리보기</button>
 <button class="btn" id="btnShare">🔗 공유 링크</button>
-<button class="btn" id="btnCPrev" title="복제 보호된 고객용 시안 링크">🔒 고객용 시안</button>
+<button class="btn" id="btnCPrev" title="복제 보호된 고객용 시안 링크">🔒 고객용 시안</button><button class="btn" id="btnPub" title="검색봇·AI 검색이 읽는 완성된 홈페이지로 공개 (병원별 저장)">🌐 게시</button>
 <button class="btn" id="btnUndo" title="직전 수정 전 상태로 되돌리기">⟲ 직전 상태로</button>
 <button class="btn" id="btnReset" title="기본 샘플로 되돌리기">↺ 샘플로 되돌리기</button>
 </div>
@@ -5359,5 +5359,104 @@ $('#q').addEventListener('input', drawList);
   }
   await restoreDrafts(all.filter(p => p.id)); await renderList(); show('list');
 })();
+
+/* =====================================================================
+   게시(공개) — 병원별 정적 홈페이지 (검색봇 · AI 검색이 그대로 읽는 완성된 HTML)
+   · 페이지마다 완성된 HTML + sitemap.xml · robots.txt · llms.txt 생성
+   · 사진은 내용 기준 이름(해시)으로 그 병원 폴더에만 저장 → 다른 병원과 완전히 분리
+   · 저장 위치: Supabase Storage 'hp-sites/<사이트키>/', 도메인 연결표: 표 hp_sites
+   · 공용 코드가 바뀌어도 이미 게시한 홈페이지는 다시 게시하기 전까지 그대로 (병원별 스냅샷)
+===================================================================== */
+const PUB_BUCKET = 'hp-sites';
+const pubKey = pf => String((pf.content && pf.content.site && pf.content.site.siteKey) || pf.id).toLowerCase().replace(/[^a-z0-9-]/g, '-');
+const pubHosts = site => {
+  const out = new Set();
+  const add = u => { try { const h = new URL(/^https?:/.test(u) ? u : 'https://' + u).hostname.toLowerCase().replace(/^www\./, ''); if (h && h.includes('.') && !/dentalmbti\.co\.kr$/.test(h)) out.add(h); } catch(e){} };
+  if (site.siteUrl) add(site.siteUrl);
+  String(site.domains || '').split(/[\s,]+/).filter(Boolean).forEach(add);
+  return [...out];
+};
+async function pubSha(bytes){ if (!(window.crypto && crypto.subtle)){ let h1 = 0x811c9dc5, h2 = 0x01000193; for (let i = 0; i < bytes.length; i++){ h1 = Math.imul(h1 ^ bytes[i], 16777619) >>> 0; h2 = Math.imul(h2 + bytes[i], 2654435761) >>> 0; } return (h1.toString(16).padStart(8,'0') + h2.toString(16).padStart(8,'0')).slice(0, 10); } const h = await crypto.subtle.digest('SHA-1', bytes); return [...new Uint8Array(h)].slice(0, 5).map(b => b.toString(16).padStart(2, '0')).join(''); }
+const PUB_CT = { html:'text/html; charset=utf-8', xml:'application/xml; charset=utf-8', txt:'text/plain; charset=utf-8', webp:'image/webp', png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', svg:'image/svg+xml', gif:'image/gif', ico:'image/x-icon', mp4:'video/mp4', webm:'video/webm', json:'application/json' };
+const pubCT = n => PUB_CT[(n.split('.').pop() || '').toLowerCase()] || 'application/octet-stream';
+
+async function pubBuild(pf){
+  const c = migrateContent(pf.theme, clone(pf.content)); const files = {}; const pages = {};
+  c.pages.forEach(pg => { pages[(pg.id === 'home' ? 'index' : pg.slug) + '.html'] = renderSite(c, pf.theme, 'export', files, { page: pg.id }); });
+  const seo = typeof seoFiles === 'function' ? seoFiles(c) : {};
+  const out = []; const ren = [];
+  for (const [name, data] of Object.entries(files)){
+    let bytes;
+    if (typeof data === 'string') bytes = dataToBytes(data);
+    else { const r = await fetch(data.url); if (!r.ok) throw new Error(name + ' 사진을 불러오지 못했습니다'); bytes = new Uint8Array(await r.arrayBuffer()); }
+    const h = await pubSha(bytes); const nn = name.replace(/(\.[A-Za-z0-9]+)$/, '.' + h + '$1');
+    ren.push([name, nn]); out.push({ name: nn, body: bytes });
+  }
+  ren.sort((a, b) => b[0].length - a[0].length);
+  const fix = html => ren.reduce((s, [a, b]) => s.split(a).join(b), html);
+  Object.entries(pages).forEach(([n, html]) => out.push({ name: n, body: fix(html) }));
+  Object.entries(seo).forEach(([n, t]) => out.push({ name: n, body: fix(t) }));
+  return { files: out, pageCount: Object.keys(pages).length, site: c.site };
+}
+
+async function pubPublish(pf, onStep){
+  if (typeof sb === 'undefined' || !sb) throw new Error('로그인 정보가 없습니다');
+  const key = pubKey(pf); const step = onStep || (() => {});
+  step('홈페이지 파일을 만드는 중…');
+  const b = await pubBuild(pf);
+  const hosts = pubHosts(b.site);
+  let n = 0;
+  for (const f of b.files){
+    const body = typeof f.body === 'string' ? new Blob([f.body], { type: pubCT(f.name) }) : new Blob([f.body], { type: pubCT(f.name) });
+    const isImg = /^images\//.test(f.name);
+    const { error } = await sb.storage.from(PUB_BUCKET).upload(key + '/' + f.name, body, { upsert: true, contentType: pubCT(f.name), cacheControl: isImg ? '31536000' : '60' });
+    if (error) throw new Error(f.name + ' 올리기 실패: ' + error.message);
+    if (++n % 10 === 0) step(`올리는 중… ${n}/${b.files.length}`);
+  }
+  // 이번 게시에 없는 옛 파일 정리 (이 병원 폴더 안에서만)
+  const keep = new Set(b.files.map(f => key + '/' + f.name)); const stale = [];
+  const dirs = new Set([key]); b.files.forEach(f => { const i = f.name.lastIndexOf('/'); if (i > 0) dirs.add(key + '/' + f.name.slice(0, i)); }); ['images','video'].forEach(d => dirs.add(key + '/' + d));
+  for (const dir of dirs){
+    const { data } = await sb.storage.from(PUB_BUCKET).list(dir, { limit: 1000 });
+    (data || []).filter(x => x.id).forEach(x => { const p = dir + '/' + x.name; if (!keep.has(p)) stale.push(p); });
+  }
+  if (stale.length) await sb.storage.from(PUB_BUCKET).remove(stale);
+  const { error } = await sb.from('hp_sites').upsert({ site_key: key, portfolio_id: pf.id, title: pf.title, domains: hosts, page_count: b.pageCount, published_at: new Date().toISOString() });
+  if (error) throw new Error('도메인 연결표 저장 실패: ' + error.message);
+  return { key, hosts, files: b.files.length, pages: b.pageCount, removed: stale.length };
+}
+
+async function pubOpen(){
+  if (!cur) return;
+  if (dirty && !(await savePF(true))) return;
+  const site = cur.content.site, hosts = pubHosts(site), key = pubKey(cur);
+  const msg = `[${cur.title}] 홈페이지를 게시할까요?\n\n· 연결 도메인: ${hosts.length ? hosts.join(', ') : '(아직 없음 — 기본 정보의 홈페이지 주소에 입력)'}\n· 미리보기 주소: ${HP_SITES_ORIGIN}/_s/${key}/\n\n지금 저장된 내용 그대로 공개 홈페이지가 바뀝니다.`;
+  if (!confirm(msg)) return;
+  try {
+    const r = await pubPublish(cur, t => toast(t));
+    toast(`게시 완료 ✔ 페이지 ${r.pages}개 · 파일 ${r.files}개${r.removed ? ` · 옛 파일 ${r.removed}개 정리` : ''}`);
+  } catch(e){ toast('게시 실패: ' + (e.message || e) + ' (hp_sites.sql 실행 여부 확인)'); }
+}
+const HP_SITES_ORIGIN = 'https://hp-sites.d2dental.workers.dev';
+if ($('#btnPub')) $('#btnPub').onclick = pubOpen;
+
+/* =====================================================================
+   병원별 데이터 수정 (공용 코드 수정 없이 그 병원 저장본만)
+   사용: await HP.patch('07 신촌 e-스타치과', c => { ... c.pages ... }, '수정 메모')
+   · 수정 전 상태를 그 병원 백업(직전 상태로)에 먼저 저장
+===================================================================== */
+window.HP = {
+  async find(q){ const all = await DB.all(); return all.find(p => p.id === q) || all.find(p => (p.title || '') === q) || all.find(p => (p.title || '').startsWith(q) && !/이전 버전/.test(p.title)); },
+  async patch(q, fn, note){
+    const p = await HP.find(q); if (!p) throw new Error('포트폴리오를 찾지 못했습니다: ' + q);
+    if (!(await bakPut(p.id, p.content, note || '데이터 수정 전'))) throw new Error('백업 실패 — 수정하지 않았습니다');
+    const c = clone(p.content); const r = fn(c, p); p.content = (r && r.pages) ? r : c;
+    p.updated = now(); await DB.put(clone(p));
+    if (cur && cur.id === p.id && !dirty) openEditor(p.id);
+    return { id: p.id, title: p.title, updated: p.updated };
+  },
+  page: (c, slug) => (c.pages || []).find(p => p.slug === slug || p.id === slug),
+  publish: async q => pubPublish(await HP.find(q))
+};
 </script>
 </body></html>

@@ -1,0 +1,10 @@
+name = "hp-sites"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+SUPA_URL = "https://fpkncnlslyojvbscsatl.supabase.co"
+# 공개용(publishable) 키 — 브라우저에도 노출되는 읽기 전용 키입니다
+SUPA_KEY = "sb_publishable_esByF7c4c3dR2VU9cKS8fg_xu1ROIZo"
+BUCKET = "hp-sites"
