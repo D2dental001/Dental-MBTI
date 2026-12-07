@@ -511,7 +511,11 @@ async function naverExposure(input, result, env) {
   const id = env.NAVER_CLIENT_ID, secret = env.NAVER_CLIENT_SECRET;
   if (!id || !secret) return { enabled: false };
   const { region, keywords, name } = input;
-  const qs = (keywords.length ? keywords : ['']).slice(0, 3).map(k => [region, k].filter(Boolean).join(' ')).filter(Boolean);
+  const indWord = ({ dental: '치과', derma: '피부과', plastic: '성형외과', oriental: '한의원', ortho: '정형외과', eye: '안과', clinic: '내과', lab: '치과기공소' })[input.industry];
+  // "지역 + 업종"(예: 판교 치과)을 먼저, 그다음 "지역 + 키워드"
+  const qs = [region && indWord ? region + ' ' + indWord : '', ...keywords.slice(0, 3).map(k => [region, k].filter(Boolean).join(' '))]
+    .filter(Boolean).filter((q, i, a) => a.indexOf(q) === i).slice(0, 4);
+  if (!qs.length) return { enabled: true, rows: [], note: '지역명이나 키워드를 입력해야 검색 순위를 확인할 수 있습니다.' };
   const target = result.mode === 'blog' ? { blog: result.finalUrl.split('/').pop().toLowerCase() } : { host: hostKey(new URL(result.finalUrl).hostname) };
   const api = async (kind, q, display) => {
     const r = await fetch(`https://openapi.naver.com/v1/search/${kind}.json?query=${encodeURIComponent(q)}&display=${display}`, { headers: { 'X-Naver-Client-Id': id, 'X-Naver-Client-Secret': secret } });
@@ -526,7 +530,11 @@ async function naverExposure(input, result, env) {
       const b = await api('blog', q, 100);
       const bi = target.blog ? b.findIndex(x => /blog\.naver\.com\/([^/?]+)/i.test(x.bloggerlink || x.link) && (x.bloggerlink || x.link).toLowerCase().includes('/' + target.blog)) : -1;
       row.blog = target.blog ? (bi >= 0 ? bi + 1 : null) : undefined;
-      if (name) { const l = await api('local', q, 5); const li = l.findIndex(x => has(clean(x.title), name)); row.place = li >= 0 ? li + 1 : null; row.placeTop = l.map(x => clean(x.title)); }
+      const l = await api('local', q, 5);
+      const nm = strip(name).replace(/(의원|병원|치과의원|치과병원)$/, '');
+      const li = name ? l.findIndex(x => has(String(x.title || '').replace(/<[^>]*>/g, ''), nm) || (target.host && x.link && (() => { try { return hostKey(new URL(x.link).hostname) === target.host; } catch (e) { return false; } })())) : -1;
+      row.place = name ? (li >= 0 ? li + 1 : null) : undefined;
+      row.placeTop = l.map(x => ({ name: decode(String(x.title || '').replace(/<[^>]*>/g, '')).trim(), cat: x.category || '', addr: x.roadAddress || x.address || '' }));
     } catch (e) { row.error = e.message; }
     out.push(row);
   }

@@ -97,6 +97,9 @@
   .spin{width:18px;height:18px;border:3px solid #cfe7ec;border-top-color:var(--teal);border-radius:50%;animation:sp 1s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
   .printhead,.printfoot{display:none}
+  .exh{margin:14px 0 6px;font-size:14px} .exh small{font-weight:400;color:var(--soft);font-size:12px}
+  .pls{display:flex;flex-wrap:wrap;gap:4px 12px}
+  .pl{font-size:12.5px;color:var(--soft)} .pl.me{color:var(--ink);font-weight:800;background:#fff4d6;border-radius:6px;padding:0 5px}
   @media (max-width:960px){
     .wrap{grid-template-columns:1fr;padding:18px 14px 60px} .side{order:3} .top{padding:12px 16px} .top .sub{display:none}
     .rhead{grid-template-columns:1fr} .ind-grid{grid-template-columns:1fr} .grid{grid-template-columns:1fr}
@@ -125,24 +128,25 @@
     .rhead svg[role=img]{max-width:230px!important}
     /* 지표 카드: 2단으로 위에서부터 빈틈없이 채움 (카드 사이에서 페이지가 나뉘어도 문장 중간은 안 끊김) */
     .ind-grid{display:block;column-count:2;column-gap:12px;margin-top:10px}
-    .ind{display:inline-block;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:10px;break-inside:auto}
+    .ind{display:inline-block;width:100%;margin:0 0 8px;padding:8px 11px;border-radius:10px;break-inside:auto}
     .ind .h{break-after:avoid}
     .ind .h h3{font-size:13.5px}
     .ind .h .sc{font-size:19px}
     .ind .h .badge{height:20px;min-width:24px;font-size:11px;padding:0 7px}
-    .ind .d{font-size:10.5px;margin:3px 0 6px;line-height:1.45}
+    .ind .d{font-size:10px;margin:2px 0 5px;line-height:1.4}
     .bar{height:5px}
     .why{margin-top:7px}
     .why h4{font-size:11px;margin-bottom:4px}
     .why ul{gap:3px}
-    .why li{font-size:10.8px;line-height:1.5;padding-left:16px;break-inside:avoid}
+    .why li{font-size:10.4px;line-height:1.42;padding-left:15px;break-inside:avoid}
+    .why h4{margin-top:6px!important}
     .why li .tip{font-size:10.3px;margin-top:1px}
     .why .more{display:none}
     .sec{margin-top:10px}
     .sec h3{font-size:13px;margin-bottom:6px;break-after:avoid}
     .note{font-size:10.5px;padding:8px 10px}
-    table{font-size:10.3px}
-    th,td{padding:4px 6px}
+    table{font-size:10px}
+    th,td{padding:3px 6px}
     tr{break-inside:avoid}
     td.u{max-width:230px}
     .printfoot{display:block;margin-top:10px;font-size:9.5px;color:var(--soft);border-top:1px solid var(--line);padding-top:6px;break-before:avoid}
@@ -269,14 +273,26 @@ function show(r){
   const d = new Date(r.analyzedAt);
   const dstr = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
   const ex = r.exposure || {};
-  let exHtml;
-  if (ex.enabled && ex.rows) {
-    const rk = v => v == null ? '<span style="color:var(--D)">순위 밖</span>' : v === undefined ? '-' : `<b>${v}위</b>`;
-    exHtml = `<table><thead><tr><th>검색어</th>${r.mode === 'site' ? '<th>네이버 웹문서</th>' : '<th>네이버 블로그</th>'}${r.input.name ? '<th>네이버 플레이스(상위 5곳)</th>' : ''}</tr></thead><tbody>${ex.rows.map(x => `<tr><td>${esc(x.query)}</td><td>${x.error ? esc(x.error) : r.mode === 'site' ? (x.web == null ? '<span style="color:var(--D)">30위 밖</span>' : `<b>${x.web}위</b>`) : (x.blog == null ? '<span style="color:var(--D)">100위 밖</span>' : `<b>${x.blog}위</b>`)}</td>${r.input.name ? `<td>${x.place ? `<b>${x.place}위</b>` : '<span style="color:var(--D)">5위 밖</span>'}${x.placeTop && x.placeTop.length ? `<div style="color:var(--soft);font-size:12px;margin-top:3px">${esc(x.placeTop.join(' · '))}</div>` : ''}</td>` : ''}</tr>`).join('')}</tbody></table><p class="note" style="margin-top:10px">네이버 검색 API 기준 순위입니다. 실제 검색 화면의 광고·지도 영역 배치와는 조금 다를 수 있습니다.</p>`;
+  let exHtml, exPrint = true;
+  if (ex.enabled && ex.rows && ex.rows.length) {
+    const nm = r.input.name;
+    const isSite = r.mode === 'site', lim = isSite ? 30 : 100;
+    const rows = ex.rows.map(x => {
+      if (x.error) return `<tr><td>${esc(x.query)}</td><td colspan="3" style="color:var(--D)">${esc(x.error)}</td></tr>`;
+      const rk = !nm ? '<span style="color:var(--soft)">상호명 미입력</span>' : x.place ? `<span class="badge" style="background:${x.place <= 3 ? 'var(--A)' : 'var(--B)'}">${x.place}위</span>` : '<span class="badge" style="background:var(--D)">5위 밖</span>';
+      const top = (x.placeTop || []).map((p, i) => `<span class="pl${x.place === i + 1 ? ' me' : ''}">${i + 1}. ${esc(p.name)}</span>`).join('');
+      const v = isSite ? x.web : x.blog;
+      const wr = v == null ? `<span class="badge" style="background:var(--D)">${lim}위 밖</span>` : `<span class="badge" style="background:${v <= 5 ? 'var(--A)' : v <= 10 ? 'var(--B)' : 'var(--C)'}">${v}위</span>`;
+      return `<tr><td style="white-space:nowrap;font-weight:600">${esc(x.query)}</td><td style="white-space:nowrap">${rk}</td><td><div class="pls">${top || '<span style="color:var(--soft)">검색 결과 없음</span>'}</div></td><td style="white-space:nowrap">${wr}</td></tr>`;
+    }).join('');
+    exHtml = `<table><thead><tr><th>검색어</th><th>플레이스 순위</th><th>플레이스 상위 5곳</th><th>${isSite ? '웹문서' : '블로그'} 순위</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="note" style="margin-top:8px">${dstr} 네이버 검색 기준입니다. 플레이스는 상위 5곳, ${isSite ? '웹문서' : '블로그'}는 상위 ${lim}위까지 확인했으며, 검색하는 위치·시간에 따라 순위가 달라질 수 있습니다.</p>`;
+  } else if (ex.enabled && ex.note) {
+    exHtml = `<p class="note">${esc(ex.note)}</p>`; exPrint = false;
   } else if (ex.error) {
-    exHtml = `<p class="note">실제 노출 순위를 확인하지 못했습니다: ${esc(ex.error)}</p>`;
+    exHtml = `<p class="note">검색 순위를 확인하지 못했습니다: ${esc(ex.error)}</p>`; exPrint = false;
   } else {
-    exHtml = `<p class="note">네이버 검색 API를 연결하면 "${esc([r.input.region, r.input.keywords[0]].filter(Boolean).join(' ') || '지역+키워드')}" 검색에서 실제 몇 위에 나오는지(웹문서·블로그·플레이스)도 함께 표시됩니다. 연결 방법은 관리자에게 문의해 주세요.</p>`;
+    exHtml = `<p class="note">네이버 검색 API가 아직 연결되지 않아 플레이스·검색 순위는 확인하지 않았습니다. (이 안내는 인쇄 보고서에는 나오지 않습니다.)</p>`; exPrint = false;
   }
   const pagesHtml = r.mode === 'site'
     ? `<table><thead><tr><th>페이지 주소</th><th>검색 제목</th><th class="n">글자 수</th><th class="n">H1</th><th class="n">이미지 설명</th></tr></thead><tbody>${r.pages.map(p => `<tr><td class="u">${esc(decodeURI(p.url).replace(/^https?:\/\/[^/]+/,'') || '/')}</td><td>${esc(p.title || '(없음)')}</td><td class="n">${p.textLen.toLocaleString()}</td><td class="n" style="color:${p.h1 === 1 ? 'var(--A)' : 'var(--D)'}">${p.h1}</td><td class="n">${p.imgs ? p.imgAlt + '/' + p.imgs : '-'}</td></tr>`).join('')}</tbody></table>`
@@ -297,7 +313,7 @@ function show(r){
     <div class="ind-grid">
       ${inds.map((i,n) => `<div class="ind"><div class="h"><span class="no">0${n+1}</span><h3>${esc(i.name)}</h3><span class="badge" style="background:${GC(i.grade)}">${i.grade}</span><span class="sc" style="color:${GC(i.grade)}">${i.score}</span></div><p class="d">${esc(i.desc)}</p><div class="bar"><i style="width:${i.score}%;background:${GC(i.grade)}"></i></div>${whyBlock(i)}</div>`).join('')}
     </div>
-    <div class="sec"><h3>실제 검색 노출 확인</h3>${exHtml}</div>
+    <div class="sec${exPrint ? '' : ' noprint'}"><h3>네이버 검색 노출 순위</h3>${exHtml}</div>
     <div class="sec"><h3>${r.mode === 'site' ? `확인한 페이지 (${r.pages.length}개)` : `최근 글 (${r.pages.length}개)`}</h3>${pagesHtml}</div>
     <div class="sec noprint"><p class="note">점수 기준: A 85점 이상 · B 70점 이상 · C 50점 이상 · D 50점 미만. 종합 점수는 7개 지표의 가중 평균입니다(키워드·지역 최적화 1.2배, AI 검색 1.1배). 검색봇이 받는 원본 HTML을 기준으로 분석하므로 실제 순위를 보장하는 값은 아닙니다.</p></div>
     <div class="printfoot">이 보고서는 검색봇·AI가 받아 보는 원본 페이지를 기준으로 진단한 결과이며, 검색 순위를 보장하지 않습니다. · 모두의마케팅 홈페이지 노출 진단</div>`;
