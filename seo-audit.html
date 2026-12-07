@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>홈페이지 노출 분석 | 관리자</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="supabase-init.js"></script>
+<style>
+  :root{
+    --bg:#f4f8f9; --card:#fff; --ink:#17343b; --soft:#5c747c; --line:#dbe8ec; --teal:#2f97aa; --teal-pale:#e9f8fb;
+    --A:#1f9d6b; --B:#2f97aa; --C:#e08a1e; --D:#d94848; --shadow:0 10px 30px rgba(23,76,90,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased}
+  p,li{text-wrap:pretty} h1,h2,h3{text-wrap:balance}
+  a{color:inherit}
+  .top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:14px 28px}
+  .top a.back{font-size:14px;color:var(--soft);text-decoration:none;white-space:nowrap}
+  .top h1{white-space:nowrap}
+  .top a.back:hover{color:var(--teal)}
+  .top h1{font-size:18px;margin:0;font-weight:700}
+  .top .sub{margin-left:auto;font-size:13px;color:var(--soft)}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 24px 80px;display:grid;grid-template-columns:1fr 260px;gap:22px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:24px}
+  .form h2{margin:0 0 4px;font-size:20px}
+  .form .lead{margin:0 0 18px;color:var(--soft);font-size:14px;line-height:1.6}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid .full{grid-column:1/-1}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  label small{font-weight:400;color:var(--soft)}
+  input,select{width:100%;font:inherit;font-size:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fbfdfd;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid #bfe6ee;border-color:var(--teal)}
+  .actions{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .btn{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:11px;padding:12px 22px;cursor:pointer;background:var(--teal);color:#fff}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600}
+  .msg{font-size:14px;color:var(--soft)}
+  .msg.err{color:var(--D)}
+  .side h3{margin:0 0 10px;font-size:15px}
+  .hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .hist li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:13px;line-height:1.45;display:flex;gap:10px;align-items:center}
+  .hist li:hover{border-color:var(--teal)}
+  .hist .g{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+  .hist .t{min-width:0}
+  .hist .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hist .t span{color:var(--soft);font-size:12px}
+  .hist-empty{font-size:13px;color:var(--soft)}
+  .guide{margin-top:16px;font-size:12.5px;color:var(--soft);line-height:1.6}
+  #result{grid-column:1/-1;display:none}
+  .rhead{display:grid;grid-template-columns:220px 1fr 300px;gap:24px;align-items:center}
+  .ring{position:relative;width:200px;height:200px;margin:auto}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .ring .num b{font-size:54px;line-height:1;display:block;font-weight:800}
+  .ring .num span{font-size:13px;color:var(--soft)}
+  .ring .num .badge{color:#fff}
+  .badge{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 9px;border-radius:999px;color:#fff;font-weight:800;font-size:13px}
+  .rmeta h2{margin:0 0 6px;font-size:22px}
+  .rmeta .u{font-size:13px;color:var(--soft);word-break:break-all}
+  .rmeta .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+  .rmeta .tags span{font-size:12px;background:var(--teal-pale);color:#1f6f7e;border-radius:999px;padding:4px 10px}
+  .sum{font-size:15px;line-height:1.7;margin:0}
+  .sum strong{color:var(--A)} .sum em{font-style:normal;font-weight:700;color:var(--D)}
+  .ind-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  .ind{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:#fff}
+  .ind .h{display:flex;align-items:center;gap:10px}
+  .ind .h .no{font-size:12px;color:var(--soft);font-weight:700}
+  .ind .h h3{margin:0;font-size:17px}
+  .ind .h .sc{margin-left:auto;font-size:26px;font-weight:800}
+  .ind .d{margin:6px 0 10px;font-size:13px;color:var(--soft);line-height:1.55}
+  .bar{height:8px;border-radius:99px;background:#edf3f5;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px}
+  .why{margin-top:14px}
+  .why h4{margin:0 0 6px;font-size:13.5px}
+  .why ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .why li{font-size:13.5px;line-height:1.6;padding-left:22px;position:relative}
+  .why li::before{position:absolute;left:0;top:1px;font-weight:800}
+  .why li.ok::before{content:"✓";color:var(--A)}
+  .why li.no::before{content:"✕";color:var(--D)}
+  .why li.pa::before{content:"△";color:var(--C)}
+  .why li .tip{display:block;color:#1f6f7e;font-size:12.5px;margin-top:2px}
+  .why .more{margin-top:10px}
+  .why .more summary{font-size:12.5px;color:var(--soft);cursor:pointer}
+  .why .more ul{margin-top:8px}
+  .sec{margin-top:22px}
+  .sec h3{margin:0 0 10px;font-size:17px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;color:var(--soft);font-weight:600;background:#f8fbfc}
+  td.u{word-break:break-all;max-width:260px}
+  td.n{white-space:nowrap;text-align:right}
+  .note{font-size:13px;color:var(--soft);line-height:1.65;background:#f8fbfc;border:1px dashed var(--line);border-radius:12px;padding:12px 14px}
+  .loading{display:none;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+  .spin{width:18px;height:18px;border:3px solid #cfe7ec;border-top-color:var(--teal);border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .printhead,.printfoot{display:none}
+  @media (max-width:960px){
+    .wrap{grid-template-columns:1fr;padding:18px 14px 60px} .side{order:3} .top{padding:12px 16px} .top .sub{display:none}
+    .rhead{grid-template-columns:1fr} .ind-grid{grid-template-columns:1fr} .grid{grid-template-columns:1fr}
+  }
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    .top,.form,.side,.noprint{display:none!important}
+    .wrap{display:block;padding:0;max-width:none}
+    #result{display:block!important}
+    .card{box-shadow:none;border:0;padding:0}
+    .rhead{grid-template-columns:190px 1fr 260px;gap:16px}
+    .ind-grid{grid-template-columns:1fr 1fr;gap:10px}
+    .ind{break-inside:avoid;padding:12px 14px}
+    .why .more{display:none}
+    .printhead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:16px}
+    .printhead b{font-size:20px} .printhead span{font-size:12px;color:var(--soft)}
+    .printfoot{display:block;margin-top:18px;font-size:11px;color:var(--soft);border-top:1px solid var(--line);padding-top:8px}
+    .sec{break-inside:auto}
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="back" href="index.html">← 관리자 메뉴</a>
+  <h1>홈페이지 노출 분석</h1>
+  <span class="sub">SEO · AEO · GEO 진단</span>
+</div>
+
+<div class="wrap">
+  <section class="card form">
+    <h2>무엇을 분석할까요?</h2>
+    <p class="lead">고객사 홈페이지나 네이버 블로그 주소, 노출을 원하는 지역·키워드를 넣으면 검색봇과 AI가 보는 그대로 읽어서 7개 지표로 점수를 매깁니다.</p>
+    <div class="grid">
+      <div class="full"><label for="f-url">홈페이지 또는 네이버 블로그 주소</label><input id="f-url" placeholder="예: www.dental.co.kr 또는 blog.naver.com/아이디" autocomplete="off"></div>
+      <div><label for="f-name">상호명 <small>(선택)</small></label><input id="f-name" placeholder="예: e-스타치과"></div>
+      <div><label for="f-ind">업종</label>
+        <select id="f-ind">
+          <option value="dental">치과</option><option value="derma">피부과</option><option value="plastic">성형외과</option><option value="oriental">한의원</option>
+          <option value="ortho">정형외과·통증의학과</option><option value="eye">안과</option><option value="clinic">내과·일반 의원</option><option value="lab">치과기공소</option><option value="other">기타 업종</option>
+        </select></div>
+      <div><label for="f-region">지역명</label><input id="f-region" placeholder="예: 신촌"></div>
+      <div><label for="f-kw">키워드 <small>(쉼표로 구분, 최대 5개)</small></label><input id="f-kw" placeholder="예: 라미네이트, 임플란트"></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="go">분석 시작</button>
+      <div class="loading" id="loading"><div class="spin"></div><span id="loadmsg">페이지를 읽는 중…</span></div>
+      <span class="msg" id="msg"></span>
+    </div>
+  </section>
+
+  <aside class="card side">
+    <h3>최근 분석</h3>
+    <ul class="hist" id="hist"></ul>
+    <p class="guide">분석 결과는 이 브라우저에 최근 20건까지 보관됩니다. 고객에게 보여줄 때는 결과 화면의 <b>고객 보고서 인쇄·PDF</b>를 누르세요.</p>
+  </aside>
+
+  <section class="card" id="result"></section>
+</div>
+
+<script>
+const IND_NAMES = ['검색봇 접근성','페이지 정보','본문 콘텐츠','키워드 최적화','지역 최적화','업종 전문성','AI 검색 최적화'];
+const GC = g => ({A:'var(--A)',B:'var(--B)',C:'var(--C)',D:'var(--D)'})[g] || 'var(--soft)';
+const gOf = s => s >= 85 ? 'A' : s >= 70 ? 'B' : s >= 50 ? 'C' : 'D';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const $ = id => document.getElementById(id);
+const HKEY = 'seo_audit_history_v1';
+const hist = { get(){ try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch(e){ return []; } },
+  set(a){ try { localStorage.setItem(HKEY, JSON.stringify(a.slice(0,20))); } catch(e){ try { localStorage.setItem(HKEY, JSON.stringify(a.slice(0,8))); } catch(e2){} } } };
+
+// ---- 관리자만 사용 ----
+(async () => {
+  const profile = await sbGetMyProfile().catch(() => null);
+  if (!profile){ location.href = 'index.html'; return; }
+  if (profile.role !== 'admin'){ alert('관리자 전용 화면입니다.'); location.href = 'index.html'; return; }
+  renderHist();
+})();
+
+function renderHist(){
+  const a = hist.get(); const ul = $('hist');
+  if (!a.length){ ul.innerHTML = '<li class="hist-empty" style="cursor:default;border:0;padding:0">아직 분석 기록이 없습니다.</li>'; return; }
+  ul.innerHTML = a.map((r,i) => `<li data-i="${i}"><span class="g" style="background:${GC(r.grade)}">${r.total}</span><span class="t"><b>${esc(r.input.name || r.finalUrl.replace(/^https?:\/\//,''))}</b><span>${esc([r.input.region, r.input.keywords.join(', ')].filter(Boolean).join(' · ') || r.industryLabel)} · ${r.analyzedAt.slice(5,10).replace('-','/')}</span></span></li>`).join('');
+  ul.querySelectorAll('li[data-i]').forEach(li => li.onclick = () => { const r = hist.get()[+li.dataset.i]; fillForm(r.input); show(r); });
+}
+function fillForm(inp){ $('f-url').value = inp.url; $('f-name').value = inp.name || ''; $('f-region').value = inp.region || ''; $('f-kw').value = (inp.keywords || []).join(', '); $('f-ind').value = inp.industry || 'other'; }
+
+const STEPS = ['메인 페이지를 읽는 중…','robots.txt·사이트맵을 확인하는 중…','하위 페이지를 살펴보는 중…','키워드·지역 정보를 대조하는 중…','점수를 계산하는 중…'];
+$('go').onclick = async () => {
+  const body = { url: $('f-url').value.trim(), name: $('f-name').value.trim(), region: $('f-region').value.trim(), keywords: $('f-kw').value, industry: $('f-ind').value };
+  $('msg').textContent = ''; $('msg').className = 'msg';
+  if (!body.url){ $('msg').textContent = '주소를 입력해 주세요.'; $('msg').className = 'msg err'; return; }
+  $('go').disabled = true; $('loading').style.display = 'flex';
+  let si = 0; $('loadmsg').textContent = STEPS[0]; const tm = setInterval(() => { si = Math.min(si + 1, STEPS.length - 1); $('loadmsg').textContent = STEPS[si]; }, 3500);
+  try {
+    let { data:{ session } } = await sb.auth.getSession();
+    if (!session){ try { await sb.auth.refreshSession(); } catch(e){} ({ data:{ session } } = await sb.auth.getSession()); }
+    const r = await fetch('/api/seo-audit', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + (session ? session.access_token : '') }, body: JSON.stringify(body) });
+    let data; try { data = await r.json(); } catch(e){ throw new Error(r.status === 504 ? '사이트 응답이 너무 늦어 분석을 마치지 못했습니다. 잠시 뒤 다시 시도해 주세요.' : '분석 서버 응답을 읽지 못했습니다.'); }
+    if (!r.ok) throw new Error(data.error || '분석하지 못했습니다.');
+    const a = hist.get(); a.unshift(data); hist.set(a); renderHist();
+    show(data);
+  } catch(e){ $('msg').textContent = e.message; $('msg').className = 'msg err'; }
+  finally { clearInterval(tm); $('go').disabled = false; $('loading').style.display = 'none'; }
+};
+
+function radar(inds){
+  const N = inds.length, cx = 170, cy = 150, R = 110;
+  const pt = (i, r) => { const a = -Math.PI/2 + i * 2*Math.PI/N; return [cx + Math.cos(a)*r, cy + Math.sin(a)*r]; };
+  let g = '';
+  [0.25,0.5,0.75,1].forEach(k => { g += `<polygon points="${inds.map((_,i)=>pt(i,R*k).join(',')).join(' ')}" fill="none" stroke="#dbe8ec" stroke-width="1"/>`; });
+  inds.forEach((_,i) => { const [x,y] = pt(i,R); g += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e6eff2"/>`; });
+  g += `<polygon points="${inds.map((d,i)=>pt(i,R*d.score/100).join(',')).join(' ')}" fill="rgba(47,151,170,.18)" stroke="#2f97aa" stroke-width="2"/>`;
+  inds.forEach((d,i) => { const [x,y] = pt(i,R*d.score/100); g += `<circle cx="${x}" cy="${y}" r="3.5" fill="${GC(d.grade)}"/>`;
+    const [lx,ly] = pt(i,R+24); const anchor = Math.abs(lx-cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end';
+    g += `<text x="${lx}" y="${ly}" text-anchor="${anchor}" dominant-baseline="middle" font-size="11.5" fill="#17343b" font-weight="600">${esc(d.name)}</text><text x="${lx}" y="${ly+14}" text-anchor="${anchor}" dominant-baseline="middle" font-size="11" fill="${GC(d.grade)}" font-weight="700">${d.score}</text>`; });
+  return `<svg viewBox="-40 -14 420 336" width="100%" style="max-width:340px;display:block;margin:auto" role="img" aria-label="7개 지표 점수 그래프">${g}</svg>`;
+}
+function ring(score, grade){
+  const r = 84, c = 2*Math.PI*r, off = c * (1 - score/100);
+  return `<div class="ring"><svg width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="${r}" fill="none" stroke="#edf3f5" stroke-width="16"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${GC(grade)}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div class="num"><div><b style="color:${GC(grade)}">${score}</b><span>종합 점수</span><div style="margin-top:6px"><span class="badge" style="background:${GC(grade)}">${grade} 등급</span></div></div></div></div>`;
+}
+function liOf(c, withTip){
+  const cls = c.ok === true ? 'ok' : c.ok ? 'pa' : 'no';
+  return `<li class="${cls}">${esc(c.detail)}${withTip && c.tip ? `<span class="tip">→ 개선: ${esc(c.tip)}</span>` : ''}</li>`;
+}
+function whyBlock(ind){
+  const good = ind.checks.filter(c => c.ok === true && c.detail), bad = ind.checks.filter(c => c.ok !== true && c.detail);
+  if (ind.score >= 70) {
+    return `<div class="why"><h4 style="color:var(--A)">점수가 높은 이유</h4><ul>${good.map(c => liOf(c)).join('')}</ul>${bad.length ? `<details class="more"><summary>더 올리려면 (${bad.length})</summary><ul>${bad.map(c => liOf(c, true)).join('')}</ul></details>` : ''}</div>`;
+  }
+  return `<div class="why"><h4 style="color:var(--D)">점수가 낮은 원인</h4><ul>${bad.map(c => liOf(c, true)).join('')}</ul>${good.length ? `<details class="more"><summary>잘 되어 있는 점 (${good.length})</summary><ul>${good.map(c => liOf(c)).join('')}</ul></details>` : ''}</div>`;
+}
+function show(r){
+  const el = $('result'); el.style.display = 'block';
+  const inds = r.indicators;
+  const sorted = [...inds].sort((a,b) => b.score - a.score);
+  const strong = sorted.filter(i => i.score >= 70).slice(0,2), weak = sorted.filter(i => i.score < 70).reverse().slice(0,3);
+  const who = r.input.name || r.finalUrl.replace(/^https?:\/\//,'').replace(/\/$/,'');
+  const summary = `${strong.length ? `<strong>${strong.map(i=>i.name).join('·')}</strong> 부분은 잘 갖춰져 있습니다. ` : ''}${weak.length ? `가장 먼저 개선할 부분은 <em>${weak.map(i=>i.name).join(', ')}</em>입니다.` : '전체적으로 노출 최적화가 잘 되어 있습니다.'}`;
+  const d = new Date(r.analyzedAt);
+  const dstr = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+  const ex = r.exposure || {};
+  let exHtml;
+  if (ex.enabled && ex.rows) {
+    const rk = v => v == null ? '<span style="color:var(--D)">순위 밖</span>' : v === undefined ? '-' : `<b>${v}위</b>`;
+    exHtml = `<table><thead><tr><th>검색어</th>${r.mode === 'site' ? '<th>네이버 웹문서</th>' : '<th>네이버 블로그</th>'}${r.input.name ? '<th>네이버 플레이스(상위 5곳)</th>' : ''}</tr></thead><tbody>${ex.rows.map(x => `<tr><td>${esc(x.query)}</td><td>${x.error ? esc(x.error) : r.mode === 'site' ? (x.web == null ? '<span style="color:var(--D)">30위 밖</span>' : `<b>${x.web}위</b>`) : (x.blog == null ? '<span style="color:var(--D)">100위 밖</span>' : `<b>${x.blog}위</b>`)}</td>${r.input.name ? `<td>${x.place ? `<b>${x.place}위</b>` : '<span style="color:var(--D)">5위 밖</span>'}${x.placeTop && x.placeTop.length ? `<div style="color:var(--soft);font-size:12px;margin-top:3px">${esc(x.placeTop.join(' · '))}</div>` : ''}</td>` : ''}</tr>`).join('')}</tbody></table><p class="note" style="margin-top:10px">네이버 검색 API 기준 순위입니다. 실제 검색 화면의 광고·지도 영역 배치와는 조금 다를 수 있습니다.</p>`;
+  } else if (ex.error) {
+    exHtml = `<p class="note">실제 노출 순위를 확인하지 못했습니다: ${esc(ex.error)}</p>`;
+  } else {
+    exHtml = `<p class="note">네이버 검색 API를 연결하면 "${esc([r.input.region, r.input.keywords[0]].filter(Boolean).join(' ') || '지역+키워드')}" 검색에서 실제 몇 위에 나오는지(웹문서·블로그·플레이스)도 함께 표시됩니다. 연결 방법은 관리자에게 문의해 주세요.</p>`;
+  }
+  const pagesHtml = r.mode === 'site'
+    ? `<table><thead><tr><th>페이지 주소</th><th>검색 제목</th><th class="n">글자 수</th><th class="n">H1</th><th class="n">이미지 설명</th></tr></thead><tbody>${r.pages.map(p => `<tr><td class="u">${esc(decodeURI(p.url).replace(/^https?:\/\/[^/]+/,'') || '/')}</td><td>${esc(p.title || '(없음)')}</td><td class="n">${p.textLen.toLocaleString()}</td><td class="n" style="color:${p.h1 === 1 ? 'var(--A)' : 'var(--D)'}">${p.h1}</td><td class="n">${p.imgs ? p.imgAlt + '/' + p.imgs : '-'}</td></tr>`).join('')}</tbody></table>`
+    : `<table><thead><tr><th>발행일</th><th>글 제목</th><th>카테고리</th><th>태그</th></tr></thead><tbody>${r.pages.map(p => `<tr><td style="white-space:nowrap">${esc(p.date)}</td><td>${esc(p.title)}</td><td>${esc(p.cat || '-')}</td><td style="color:var(--soft)">${esc(p.tags || '-')}</td></tr>`).join('')}</tbody></table>`;
+  el.innerHTML = `
+    <div class="printhead"><b>홈페이지 노출 진단 보고서</b><span>진단일 ${dstr}</span></div>
+    <div class="rhead">
+      ${ring(r.total, r.grade)}
+      <div class="rmeta">
+        <h2>${esc(who)}</h2>
+        <div class="u">${esc(r.finalUrl)} <span style="white-space:nowrap">· ${r.mode === 'blog' ? '네이버 블로그' : '홈페이지'} 분석 · ${dstr}</span></div>
+        <div class="tags"><span>${esc(r.industryLabel)}</span>${r.input.region ? `<span>지역: ${esc(r.input.region)}</span>` : ''}${r.input.keywords.map(k => `<span>${esc(k)}</span>`).join('')}</div>
+        <p class="sum">${summary}</p>
+      </div>
+      <div>${radar(inds)}</div>
+    </div>
+    <div class="actions noprint" style="margin-top:4px"><button class="btn" onclick="window.print()">고객 보고서 인쇄·PDF</button><button class="btn ghost" onclick="document.querySelector('.form').scrollIntoView({behavior:'smooth'})">다른 곳 분석</button></div>
+    <div class="ind-grid">
+      ${inds.map((i,n) => `<div class="ind"><div class="h"><span class="no">0${n+1}</span><h3>${esc(i.name)}</h3><span class="badge" style="background:${GC(i.grade)}">${i.grade}</span><span class="sc" style="color:${GC(i.grade)}">${i.score}</span></div><p class="d">${esc(i.desc)}</p><div class="bar"><i style="width:${i.score}%;background:${GC(i.grade)}"></i></div>${whyBlock(i)}</div>`).join('')}
+    </div>
+    <div class="sec"><h3>실제 검색 노출 확인</h3>${exHtml}</div>
+    <div class="sec"><h3>${r.mode === 'site' ? `확인한 페이지 (${r.pages.length}개)` : `최근 글 (${r.pages.length}개)`}</h3>${pagesHtml}</div>
+    <div class="sec noprint"><p class="note">점수 기준: A 85점 이상 · B 70점 이상 · C 50점 이상 · D 50점 미만. 종합 점수는 7개 지표의 가중 평균입니다(키워드·지역 최적화 1.2배, AI 검색 1.1배). 검색봇이 받는 원본 HTML을 기준으로 분석하므로 실제 순위를 보장하는 값은 아닙니다.</p></div>
+    <div class="printfoot">이 보고서는 검색봇·AI가 받아 보는 원본 페이지를 기준으로 진단한 결과이며, 검색 순위를 보장하지 않습니다. · 모두의마케팅 홈페이지 노출 진단</div>`;
+  el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+</script>
+</body>
+</html>

@@ -1,21 +1,73 @@
 {
   "rewrites": [
-    { "source": "/v/:k", "destination": "/v.html" },
-    { "source": "/a/:path*", "destination": "/assets/hp-studio/:path*" }
+    {
+      "source": "/v/:k",
+      "destination": "/v.html"
+    },
+    {
+      "source": "/a/:path*",
+      "destination": "/assets/hp-studio/:path*"
+    }
   ],
   "headers": [
-    { "source": "/v/(.*)", "headers": [
-      { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
-      { "key": "X-Frame-Options", "value": "DENY" },
-      { "key": "Referrer-Policy", "value": "no-referrer" },
-      { "key": "Cache-Control", "value": "no-store" },
-      { "key": "X-Content-Type-Options", "value": "nosniff" }
-    ] },
-    { "source": "/v.html", "headers": [
-      { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
-      { "key": "X-Frame-Options", "value": "DENY" },
-      { "key": "Referrer-Policy", "value": "no-referrer" }
-    ] },
-    { "source": "/a/(.*)", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, noimageindex" } ] }
+    {
+      "source": "/v/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/v.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/a/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, noimageindex"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/seo-audit.js": {
+      "maxDuration": 60
+    }
+  },
+  "regions": [
+    "icn1"
   ]
 }
