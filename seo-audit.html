@@ -250,14 +250,14 @@ function ring(score, grade){
 }
 function liOf(c, withTip){
   const cls = c.ok === true ? 'ok' : c.ok ? 'pa' : 'no';
-  return `<li class="${cls}">${esc(c.detail)}${withTip && c.tip ? `<span class="tip">→ 개선: ${esc(c.tip)}</span>` : ''}</li>`;
+  return `<li class="${cls}">${esc(c.detail)}</li>`;
 }
 function whyBlock(ind){
   const good = ind.checks.filter(c => c.ok === true && c.detail), bad = ind.checks.filter(c => c.ok !== true && c.detail);
   if (ind.score >= 70) {
-    return `<div class="why"><h4 style="color:var(--A)">점수가 높은 이유</h4><ul>${good.map(c => liOf(c)).join('')}</ul>${bad.length ? `<details class="more"><summary>더 올리려면 (${bad.length})</summary><ul>${bad.map(c => liOf(c, true)).join('')}</ul></details>` : ''}</div>`;
+    return `<div class="why"><h4 style="color:var(--A)">점수가 높은 이유</h4><ul>${good.map(c => liOf(c)).join('')}</ul>${bad.length ? `<h4 style="color:var(--C);margin-top:10px">감점 요인</h4><ul>${bad.map(c => liOf(c)).join('')}</ul>` : ''}</div>`;
   }
-  return `<div class="why"><h4 style="color:var(--D)">점수가 낮은 원인</h4><ul>${bad.map(c => liOf(c, true)).join('')}</ul>${good.length ? `<details class="more"><summary>잘 되어 있는 점 (${good.length})</summary><ul>${good.map(c => liOf(c)).join('')}</ul></details>` : ''}</div>`;
+  return `<div class="why"><h4 style="color:var(--D)">점수가 낮은 원인</h4><ul>${bad.map(c => liOf(c)).join('')}</ul>${good.length ? `<h4 style="color:var(--A);margin-top:10px">갖춰진 부분</h4><ul>${good.map(c => liOf(c)).join('')}</ul>` : ''}</div>`;
 }
 function show(r){
   const el = $('result'); el.style.display = 'block';
@@ -265,7 +265,7 @@ function show(r){
   const sorted = [...inds].sort((a,b) => b.score - a.score);
   const strong = sorted.filter(i => i.score >= 70).slice(0,2), weak = sorted.filter(i => i.score < 70).reverse().slice(0,3);
   const who = r.input.name || r.finalUrl.replace(/^https?:\/\//,'').replace(/\/$/,'');
-  const summary = `${strong.length ? `<strong>${strong.map(i=>i.name).join('·')}</strong> 부분은 잘 갖춰져 있습니다. ` : ''}${weak.length ? `가장 먼저 개선할 부분은 <em>${weak.map(i=>i.name).join(', ')}</em>입니다.` : '전체적으로 노출 최적화가 잘 되어 있습니다.'}`;
+  const summary = `${strong.length ? `<strong>${strong.map(i=>i.name).join('·')}</strong> 부분은 잘 갖춰져 있습니다. ` : ''}${weak.length ? `점수가 낮은 영역은 <em>${weak.map(i=>i.name).join(', ')}</em>입니다.` : '전체적으로 노출 최적화가 잘 되어 있습니다.'}`;
   const d = new Date(r.analyzedAt);
   const dstr = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
   const ex = r.exposure || {};
