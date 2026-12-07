@@ -338,7 +338,15 @@ const LUXE_TONES = {
   d2: { map: [
     ["'Noto Serif KR',serif","'Pretendard',-apple-system,sans-serif"],["'Cormorant Garamond',serif","'Pretendard',-apple-system,sans-serif"],['font-style:italic','font-style:normal'],
     ['#c9a876','#1eae9f'],['#b89565','#17968a'],['#d8c19a','#8ad8cf'],['#e3c995','#9fe3d9'],['#b8975a','#17968a'],['rgba(216,193,154,','rgba(138,216,207,'],['rgba(201,168,118,','rgba(30,174,159,']
-  ], css: `.t-luxe .hd nav,.t-luxe .hd .nav-tg{display:none!important}.t-luxe .lsg+.lpn{padding-top:0}
+  ], css: `.t-luxe .lv .more{position:relative;margin-top:30px;padding:19px 46px 19px 40px;border:0;border-radius:60px;background:#1eae9f;color:#fff;font-size:18px;font-weight:700;letter-spacing:-.01em;box-shadow:0 10px 30px rgba(30,174,159,.45)}
+.t-luxe .lv .more:after{content:'→';display:inline-block;margin-left:12px;transition:transform .3s}
+.t-luxe .lv .more:hover{background:#22c2b1;color:#fff;transform:translateY(-2px)}.t-luxe .lv .more:hover:after{transform:translateX(5px)}
+.t-luxe .lv .more:before{content:'';position:absolute;inset:-6px;border-radius:66px;border:2px solid rgba(30,174,159,.55);animation:mdPulse 2.4s ease-out infinite;pointer-events:none}
+@keyframes mdPulse{0%{opacity:.9;transform:scale(.96)}100%{opacity:0;transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.t-luxe .lv .more:before{animation:none;opacity:0}}
+@media(max-width:900px){.t-luxe .lv .more{font-size:16px;padding:16px 34px 16px 30px}}
+.t-luxe .ft p{white-space:pre-line}
+.t-luxe .hd nav,.t-luxe .hd .nav-tg{display:none!important}.t-luxe .lsg+.lpn{padding-top:0}
 .t-luxe .lsg .ba img.ba-a{object-fit:cover;object-position:50% 0;animation:baScr 30s ease-in-out 1.5s infinite alternate}@keyframes baScr{0%,6%{object-position:50% 0}94%,100%{object-position:50% 100%}}@media (prefers-reduced-motion:reduce){.t-luxe .lsg .ba img.ba-a{animation:none}}
 .t-luxe .lsg+.cb-pts{padding-top:0}
 .t-luxe .cb-pts .it p{white-space:pre-line}@media(min-width:901px){.t-luxe .cb-pts .grid:has(>.it:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}}

@@ -6,9 +6,9 @@ const MD = n => 'asset:modoo/' + n;
 function modooContent(){
   const c = defaultContent('luxe');
   Object.assign(c.site, {
-    _seed:'modoo', _seedVer:8, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
-    phone:'000-0000-0000', email:'', address:'(주소를 입력하세요)', traffic:'', hours:'평일 09:00 - 18:00\n토·일·공휴일 휴무',
-    kakao:'', youtube:'', biz:'모두의마케팅 | 대표 (이름) | 사업자등록번호 000-00-00000',
+    _seed:'modoo', _seedVer:9, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
+    phone:'1668-2845', email:'d2@d2dental.co.kr', address:'서울시 금천구 가산디지털1로 2, 514호 (우림라이온스밸리2차, 가산동)', fax:'02-2135-2864', traffic:'', hours:'평일 09:00 - 18:00\n토·일·공휴일 휴무',
+    kakao:'', youtube:'', biz:'모두의마케팅은 (주)디투덴탈의 치과 마케팅 브랜드입니다.\n(주)디투덴탈  |  CEO 조주현  |  사업자등록번호 760-81-03302\n서울시 금천구 가산디지털1로 2, 514호 (우림라이온스밸리2차, 가산동)\nTEL 1668-2845  |  FAX 02-2135-2864\nE-MAIL d2@d2dental.co.kr',
     metaTitle:'모두의마케팅 | 치과 홈페이지 제작 · 검색 노출 · 네이버 플레이스 관리',
     metaDesc:'덴탈업계 15년 경력. 치과 홈페이지 제작부터 네이버 · 구글 · AI 검색 노출, 네이버 플레이스 정보 정비까지 한 곳에서 책임집니다. 거래처별 전담 담당자, 홈페이지 제작 후 6개월간 무료 수정.',
     form_btn:'노출 현황 무료 점검 신청', bal_cta:'노출 현황 무료 점검', logo:'asset:modoo/logoW', logoLight:'asset:modoo/logoC', logoH:'46', bal_cta2:'', bal_book:'', bal_blog:'',
@@ -58,7 +58,7 @@ function modooContent(){
   by('lhero').hidden = true;
   hero.data.href = GO; point.data.href = GO;
   Object.assign(c.site, { qLoc:GO, qLocLabel:'점검 신청', mbAlt:GO, mbAltLabel:'무료 점검' });
-  const pano = { id: bid(), type:'lpano', hidden:false, data:{ en:'', t:'수많은 치과 홈페이지가 저희 손을 거쳤습니다', s:'대형병원형부터 동네 치과까지, 진료 과목과 분위기에 맞춰 만들어 온 화면들입니다', r1:MD('pano1'), r2:MD('pano2'), sec:'170' } };
+  const pano = { id: bid(), type:'lpano', hidden:false, data:{ en:'', t:'수많은 치과 홈페이지가 저희 손을 거쳤습니다', s:'대형병원형부터 동네 치과까지, 진료 과목과 분위기에 맞춰 만들어 온 페이지들입니다', r1:MD('pano1'), r2:MD('pano2'), sec:'170' } };
   const order = [hero, point, by('sig'), pano, fix, by('manifesto'), ai, by('tiles'), gal, steps, hfaq, CTA(), sms];
   const rest = home.blocks.filter(b => !order.includes(b)); rest.forEach(b => { b.hidden = true; });
   home.blocks = [...order, ...rest];
@@ -110,4 +110,4 @@ const MD_FAQ = [
   ['사진이 없어도 제작할 수 있나요?','첫 미팅에서 보유 자료를 확인하고, 필요한 원내 사진 촬영 범위를 함께 정합니다.'],
   ['기존 홈페이지 주소를 그대로 쓸 수 있나요?','네. 기존 도메인을 연결하고 예전 주소로 들어온 방문자도 새 페이지로 이어지도록 설정합니다.']
 ];
-SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:8, note:'치과 이름 흐림 처리, 파노라마를 최근 포트폴리오로 교체, 샘플 이름 변경 / 한 페이지로 정리(메뉴·서브 페이지 삭제), 제작 화면 파노라마 / 개선 후 화면 자동 스크롤, 첫 섹션 제목 수정 / 브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });
+SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:9, note:'(주)디투덴탈 회사 정보, 점검 버튼 강조 / 치과 이름 흐림 처리, 파노라마를 최근 포트폴리오로 교체, 샘플 이름 변경 / 한 페이지로 정리(메뉴·서브 페이지 삭제), 제작 화면 파노라마 / 개선 후 화면 자동 스크롤, 첫 섹션 제목 수정 / 브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });
