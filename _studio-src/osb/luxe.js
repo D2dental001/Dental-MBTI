@@ -336,6 +336,52 @@ const LUXE_TONES = {
 @media(max-width:900px){.t-luxe .lh .stage:before{background:linear-gradient(0deg,#f6f3ee,rgba(246,243,238,0))}}
 ` }
 };
+/* 아틀리에 톤 (08 모두의마케팅 v3): 흰 · 종이색 바탕, 마루부리 명조 제목, 짙은 녹색 포인트, 밝은 헤더 · 푸터 */
+LUXE_TONES.atelier = { map: [
+  ["'Noto Serif KR',serif","'MaruBuri','Noto Serif KR',serif"],["\"Noto Serif KR\",serif","'MaruBuri','Noto Serif KR',serif"],["'Cormorant Garamond',serif","'Pretendard',-apple-system,sans-serif"],["\"Cormorant Garamond\",serif","'Pretendard',-apple-system,sans-serif"],['font-style:italic','font-style:normal'],
+  ['#c9a876','#1e5c55'],['#b89565','#174a44'],['#d8c19a','#9cc7bf'],['#e3c995','#b5d6cf'],['#b8975a','#174a44'],['rgba(216,193,154,','rgba(156,199,191,'],['rgba(201,168,118,','rgba(30,92,85,'],
+  ['#faf7f2','#faf8f5'],['#fbf6ee','#fbf9f6'],['#f4eee5','#f3f0eb'],['#efe9df','#f1ede7'],['#f3ece2','#f3f0eb']
+], css: `
+@font-face{font-family:'MaruBuri';font-weight:300;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Light.woff2) format('woff2')}
+@font-face{font-family:'MaruBuri';font-weight:400;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2) format('woff2')}
+@font-face{font-family:'MaruBuri';font-weight:600;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2) format('woff2')}
+@font-face{font-family:'MaruBuri';font-weight:700;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff2) format('woff2')}
+.t-luxe{--line:#e6e0d7}
+.t-luxe .hd{background:rgba(255,255,255,.96)!important;box-shadow:0 1px 0 #ebe6de}
+.t-luxe .hd .wrap a,.t-luxe .hd .wrap b,.t-luxe .hd .wrap span,.t-luxe .hd .wrap small,.t-luxe .hd .wrap em{color:#2a2420}
+.t-luxe .hd nav>a:after,.t-luxe .hd nav .mi>.mi-a:before{background:#1e5c55}
+.t-luxe .hd .rt a:last-child{border-color:#2a2420;color:#2a2420}
+.t-luxe .hd .burger span,.t-luxe .hd .mbtn span,.t-luxe .hd button span{background:#2a2420}
+.t-luxe .lh{background:#fff;color:#2a2420}.t-luxe .lh .stage{background:#f3f0eb}
+.t-luxe .lh .stage:before{background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}
+@media(max-width:900px){.t-luxe .lh .stage:before{background:linear-gradient(0deg,#fff,rgba(255,255,255,0))}}
+.t-luxe .lh .tag{font-family:'Pretendard',sans-serif;font-size:14px;font-weight:600;letter-spacing:.02em;text-transform:none;color:#1e5c55}
+.t-luxe .lh .l1{font-family:'MaruBuri',serif;font-weight:300;color:#4a423b}
+.t-luxe .lh .l2{font-family:'MaruBuri',serif;font-weight:600;color:#1f1c19;letter-spacing:-.03em}
+.t-luxe .lh .s{color:#6e665e}
+.t-luxe .lh .acts .p{background:#1e5c55;color:#fff;border-radius:2px}.t-luxe .lh .acts .g{border-color:#cfc7bc;color:#2a2420;border-radius:2px}
+.t-luxe .lh .cnt{color:#2a2420}.t-luxe .lh .cnt small{color:#9a9086}.t-luxe .lh .cnt .bar{background:#e6e0d7}.t-luxe .lh .next{color:#2a2420;border-color:#cfc7bc}
+.t-luxe .ltit .en,.t-luxe .lm .en{font-size:14px;font-weight:600;letter-spacing:.02em;color:#1e5c55}
+.t-luxe .ltit h2,.t-luxe .lm h2{letter-spacing:-.035em}
+.t-luxe .bt{padding:150px 0}.t-luxe .bt .tile{border-radius:4px;box-shadow:none;border:1px solid #ebe6de}
+.t-luxe .bt .tile:hover{transform:none;box-shadow:none;border-color:#c9c0b3}
+.t-luxe .bt .tx h3{font-family:'MaruBuri',serif}.t-luxe .bt .tx small{color:#1e5c55}.t-luxe .bt .tx em{color:#1e5c55;border-color:#1e5c55}
+.t-luxe .cb-gal figure img,.t-luxe .cb-gal img,.t-luxe .cb-treat img{border-radius:4px}.t-luxe .cb-gal figure img{aspect-ratio:3/2}
+.t-luxe .cb-gal figcaption{font-size:14px;opacity:1;color:#6e665e;margin-top:12px}
+.t-luxe .cb-treat a{border-radius:2px}
+.t-luxe .cb-steps li{background:none;border-top:1px solid #2a2420;border-radius:0;padding:28px 6px 24px}
+.t-luxe .cb-steps li:before{content:'0' counter(st);font-family:'MaruBuri',serif;font-size:30px;font-weight:300;letter-spacing:0;color:#1e5c55;margin-bottom:14px}
+.t-luxe .cb-steps b{font-family:'MaruBuri',serif;font-weight:600}
+.t-luxe .cb-faq summary{font-weight:600}.t-luxe .cb-faq summary:after{color:#1e5c55}
+.t-luxe .lsg:before{display:none}.t-luxe .lsg .card{border-color:rgba(255,255,255,.12);border-radius:6px;background:rgba(255,255,255,.03)}.t-luxe .lsg .ba{border-radius:4px}
+.t-luxe .lsg .card:hover{transform:none}
+.t-luxe .lm .st b{font-family:'MaruBuri',serif;font-weight:400;color:#1f1c19}
+.t-luxe .cb-cta a{background:#fff;color:#1f1c19;border-radius:2px}
+.t-luxe .ft{background:#f3f0eb;color:#6e665e}.t-luxe .ft .fl b{color:#2a2420}.t-luxe .ft .lk,.t-luxe .ft .lk a{color:#2a2420}.t-luxe .ft a{color:#6e665e}
+.t-luxe .lsg .no .en{letter-spacing:.02em;font-size:14px;color:#9cc7bf}
+.t-luxe .hd .nav-tg,.t-luxe .hd .nav-tg *{color:#2a2420;border-color:#2a2420;opacity:1}.t-luxe .hd .nav-tg span,.t-luxe .hd .nav-tg i,.t-luxe .hd .nav-tg:before,.t-luxe .hd .nav-tg:after{background:#2a2420}
+.t-luxe .ft .fl .bmk-wrap svg,.t-luxe .ft .fl .bmk-wrap{width:54px!important;height:54px!important}
+` };
 function toneCss(site, css){ const t = site && LUXE_TONES[site.luxeTone]; if (!t) return css; let o = css; (t.map || []).forEach(([a,b]) => { o = o.split(a).join(b); if (a.startsWith('#')) o = o.split(a.toUpperCase()).join(b); }); return o + (t.css || ''); }
 
 /* 전후 비교 카드가 1개일 때: 넓은 배너형 (왼쪽 큰 비교 화면 + 오른쪽 설명) */

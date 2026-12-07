@@ -6,24 +6,24 @@ const MD = n => 'asset:modoo/' + n;
 function modooContent(){
   const c = defaultContent('luxe');
   Object.assign(c.site, {
-    _seed:'modoo', _seedVer:2, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
+    _seed:'modoo', _seedVer:3, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2a2420', color2:'#1e5c55',
     phone:'000-0000-0000', email:'', address:'(주소를 입력하세요)', traffic:'', hours:'평일 09:00 - 18:00\n토·일·공휴일 휴무',
     kakao:'', youtube:'', biz:'모두의마케팅 | 대표 (이름) | 사업자등록번호 000-00-00000',
     metaTitle:'모두의마케팅 | 치과 홈페이지 제작·관리 · SEO AEO GEO',
     metaDesc:'치과 경영이사 10년, 치과기공소 경영이사 5년 경력으로 80여 곳 치과 홈페이지를 제작·관리해 왔습니다. 첫 시안 1주일, 착수금 50%, 오픈 후 1년 무상 수정.',
     form_btn:'무료 진단 신청', bal_cta:'무료 진단 신청', bal_cta2:'', bal_book:'', bal_blog:'', logo:'', logoLight:'',
-    ldType:'ProfessionalService', luxeTone:'d2', bal_mark:'M', qbarHideEmpty:1, qLoc:'p:pg-contact', qLocLabel:'상담신청', mbAlt:'p:pg-diagnosis', mbAltLabel:'무료 진단', formTopics:'홈페이지 신규 제작,홈페이지 리뉴얼,SEO · AEO · GEO 관리,무료 진단,기타', altNames:'모두의 마케팅, MODOO MARKETING', areaServed:'', siteUrl:''
+    ldType:'ProfessionalService', luxeTone:'atelier', bal_mark:'M', qbarHideEmpty:1, qLoc:'p:pg-contact', qLocLabel:'상담신청', mbAlt:'p:pg-diagnosis', mbAltLabel:'무료 진단', formTopics:'홈페이지 신규 제작,홈페이지 리뉴얼,SEO · AEO · GEO 관리,무료 진단,기타', altNames:'모두의 마케팅, MODOO MARKETING', areaServed:'', siteUrl:''
   });
   const home = c.pages[0], by = t => home.blocks.find(b => b.type === t);
   by('lhero').data.slides = [
-    [MD('h1'),'Dental Marketing','치과를 운영해 본 사람이','치과 홈페이지를 만듭니다','치과 경영이사 10년, 치과기공소 경영이사 5년. 원장님의 진료 철학을 홈페이지에 그대로 담습니다','무료 진단 신청','pg-diagnosis'],
-    [MD('h2'),'Portfolio','치과마다 다른 이야기,','치과마다 다른 디자인','80여 곳 치과의 홈페이지를 제작하고 관리해 왔습니다','제작 사례 보기','pg-portfolio'],
-    [MD('h3'),'SEO · AEO · GEO','네이버 · 구글은 물론','AI 검색까지 준비합니다','검색엔진과 AI가 원장님 치과를 정확히 이해하도록 구조부터 설계합니다','검색 관리 보기','pg-seo']
+    [MD('h1'),'치과 홈페이지 제작','치과를 운영해 본 사람이','치과 홈페이지를 만듭니다','치과 경영이사 10년, 치과기공소 경영이사 5년. 원장님의 진료 철학을 홈페이지에 그대로 담습니다','무료 진단 신청','pg-diagnosis'],
+    [MD('h2'),'제작 사례','치과마다 다른 이야기,','치과마다 다른 디자인','80여 곳 치과의 홈페이지를 제작하고 관리해 왔습니다','제작 사례 보기','pg-portfolio'],
+    [MD('h3'),'검색 · AI 노출 관리','네이버 · 구글은 물론','AI 검색까지 준비합니다','검색엔진과 AI가 원장님 치과를 정확히 이해하도록 구조부터 설계합니다','검색 관리 보기','pg-seo']
   ].map(([img,tag,l1,l2,s,btn,p]) => ({ img, img2:'', tag, l1, l2, s, btn, href:'p:'+p }));
-  Object.assign(by('manifesto').data, { en:'Why MODOO', t1:'치과를 운영해 본 사람이', t2:'치과 홈페이지를 만듭니다',
+  Object.assign(by('manifesto').data, { en:'', t1:'치과를 운영해 본 사람이', t2:'치과 홈페이지를 만듭니다',
     d:'원장님이 무엇을 고민하는지, 환자가 무엇을 보고 치과를 고르는지 치과 경영 현장에서 직접 겪었습니다. 그 경험으로 80여 곳 치과의 홈페이지를 제작하고 관리해 왔습니다.',
     st:[['80','여 곳','치과 홈페이지 제작 · 관리'],['15','년','치과 · 치과기공소 경영 경력'],['1','주','첫 시안 확인']].map(([n,u,l])=>({n,u,l})) });
-  Object.assign(by('tiles').data, { en:'Service', t:'모두의마케팅이 하는 일', items:[
+  Object.assign(by('tiles').data, { en:'', t:'모두의마케팅이 하는 일', items:[
     ['cWeb','치과 경영 경험으로 설계하는','치과 ','홈페이지 제작','진료 과목마다 개별 페이지로 구성합니다','web'],
     ['cSeo','검색과 AI 답변까지','SEO · ','AEO · GEO','네이버 · 구글 · AI 검색에 맞춘 구조','seo'],
     ['cCare','오픈 후에도 부담 없이','1년 ','무상 관리','문구 · 사진 수정은 1년간 무료','care'],
@@ -31,13 +31,13 @@ function modooContent(){
     ['cCases','실제 제작과 다양한 디자인','제작 ','사례','완성된 홈페이지를 직접 둘러보세요','portfolio'],
     ['cDiag','우리 치과 홈페이지는 괜찮을까?','무료 ','진단','검색 · AI 노출 상태를 점검해 드립니다','diagnosis']
   ].map(([img,cap,t1,hl,d,p]) => ({ img:MD(img), tone:'', cap, t1, hl, d, href:'p:pg-'+p })) });
-  Object.assign(by('sig').data, { en:'Before & After', t:'홈페이지, 이렇게 달라집니다', s:'가운데 막대를 좌우로 밀어 개선 전과 후를 비교해 보세요',
-    items:[{ no:'CASE 01  RENEWAL', t:'신촌 심미 치과 홈페이지 리뉴얼', d:'오래된 홈페이지를 심미치료 중심으로 다시 설계했습니다. 진료 과목별 페이지, 치료 전후 비교, 모바일 하단 바로가기, 검색 · AI 노출 구조까지 함께 갖추었습니다.', btn:'제작 사례 보기', href:'p:pg-portfolio', b:MD('baBeforePc'), a:MD('baAfterPc') }] });
-  const point = blk('c_treat', { img:MD('cPoint'), lab:'POINT', t:'치과를 아는 사람이 만든\n치과 홈페이지', d:'첫 미팅에서 원장님의 니즈와 보유 자료를 정확히 파악하고,\n전체 구성을 잡아 포트폴리오로 보여드린 뒤 계약합니다.', pts:'치과 경영이사 10년 · 치과기공소 경영이사 5년\n80여 곳 치과 홈페이지 제작 · 관리\n첫 시안 1주일, 수정 확인은 다음 날\n착수금 50%, 오픈 후 1년 무상 수정', btn:'회사 소개', side:'right' });
+  Object.assign(by('sig').data, { en:'', t:'홈페이지, 이렇게 달라집니다', s:'가운데 막대를 좌우로 밀어 개선 전과 후를 비교해 보세요',
+    items:[{ no:'리뉴얼 사례', t:'신촌 심미 치과 홈페이지 리뉴얼', d:'오래된 홈페이지를 심미치료 중심으로 다시 설계했습니다. 진료 과목별 페이지, 치료 전후 비교, 모바일 하단 바로가기, 검색 · AI 노출 구조까지 함께 갖추었습니다.', btn:'제작 사례 보기', href:'p:pg-portfolio', b:MD('baBeforePc'), a:MD('baAfterPc') }] });
+  const point = blk('c_treat', { img:MD('cPoint'), lab:'', t:'치과를 아는 사람이 만든\n치과 홈페이지', d:'첫 미팅에서 원장님의 니즈와 보유 자료를 정확히 파악하고,\n전체 구성을 잡아 포트폴리오로 보여드린 뒤 계약합니다.', pts:'치과 경영이사 10년 · 치과기공소 경영이사 5년\n80여 곳 치과 홈페이지 제작 · 관리\n첫 시안 1주일, 수정 확인은 다음 날\n착수금 50%, 오픈 후 1년 무상 수정', btn:'회사 소개', side:'right' });
   point.data.href = 'p:pg-about';
-  const gal = blk('c_gallery', { lab:'PORTFOLIO', t:'제작 사례', items:MD_CASES.slice(0,8).map(([i,cap]) => ({ img:MD(i), c:cap })) });
-  const steps = blk('c_steps', { lab:'PROCESS', t:'계약부터 오픈까지', items:MD_STEPS });
-  const hfaq = blk('c_faq', { lab:'FAQ', t:'원장님들이 자주 묻는 질문', items:MD_FAQ.slice(0,4).map(([q,a]) => ({ q, a })) });
+  const gal = blk('c_gallery', { lab:'', t:'제작 사례', items:MD_CASES.slice(0,8).map(([i,cap]) => ({ img:MD(i), c:cap })) });
+  const steps = blk('c_steps', { lab:'', t:'계약부터 오픈까지', items:MD_STEPS });
+  const hfaq = blk('c_faq', { lab:'', t:'원장님들이 자주 묻는 질문', items:MD_FAQ.slice(0,4).map(([q,a]) => ({ q, a })) });
   const cta = blk('c_cta', { t:'우리 치과 홈페이지, 무료로 진단받아 보세요', s:'검색 · AI 노출 상태와 개선할 점을 정리해 드립니다', btn:'무료 진단 신청' });
   const order = [by('lhero'), point, by('sig'), gal, by('manifesto'), by('tiles'), steps, hfaq, cta];
   const rest = home.blocks.filter(b => !order.includes(b)); rest.forEach(b => { b.hidden = true; });
@@ -132,4 +132,4 @@ const MD_FAQ = [
   ['사진이 없어도 제작할 수 있나요?','첫 미팅에서 보유 자료를 확인하고, 필요한 원내 사진 촬영 범위를 함께 정합니다.'],
   ['기존 홈페이지 주소를 그대로 쓸 수 있나요?','네. 기존 도메인을 연결하고 예전 주소로 들어온 방문자도 새 페이지로 이어지도록 설정합니다.']
 ];
-SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:2, note:'d2dental 방식 디자인, 제작 사례 12개, 홈페이지 개선 전후 비교 배너', build: modooContent });
+SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:3, note:'고급형 디자인: 흰 바탕, 명조 제목, 짙은 녹색 포인트, 밝은 헤더 · 푸터', build: modooContent });
