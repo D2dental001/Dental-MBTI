@@ -326,7 +326,10 @@ const LUXE_TONES = {
   d2: { map: [
     ["'Noto Serif KR',serif","'Pretendard',-apple-system,sans-serif"],["'Cormorant Garamond',serif","'Pretendard',-apple-system,sans-serif"],['font-style:italic','font-style:normal'],
     ['#c9a876','#1eae9f'],['#b89565','#17968a'],['#d8c19a','#8ad8cf'],['#e3c995','#9fe3d9'],['#b8975a','#17968a'],['rgba(216,193,154,','rgba(138,216,207,'],['rgba(201,168,118,','rgba(30,174,159,']
-  ], css: `.t-luxe .lsg .no .en{letter-spacing:.04em}
+  ], css: `.t-luxe .lsg+.cb-pts{padding-top:0}
+.t-luxe .cb-pts .it p{white-space:pre-line}@media(min-width:901px){.t-luxe .cb-pts .grid:has(>.it:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}}
+.t-luxe .ft .fl img+b{display:none}
+.t-luxe .lsg .no .en{letter-spacing:.04em}
 
 .t-luxe .lh{background:#f6f3ee;color:#2b2421}.t-luxe .lh .stage{background:#efe9df}
 .t-luxe .lh .tag{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#17968a}
