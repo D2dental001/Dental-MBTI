@@ -78,9 +78,9 @@ const COMMON_BLOCKS = {
   c_img: { label: '큰 사진', desc: '화면 폭에 맞춘 사진 한 장과 설명', fields: [F.menu(''), F.img('img','사진'), F.text('c','사진 설명')],
     defaults: () => ({ menu:'', img:'asset:lobby', c:'디투치과 라운지' }),
     render: R => `<section class="cb cb-img"><div class="wrap"><figure>${R.i('img','',String(R.raw('c')||'').replace(/\s+/g,' '))}<figcaption>${R.t('c')}</figcaption></figure></div></section>` },
-  c_cta: { label: '상담 유도 배너', desc: '대표색 배경에 큰 문구와 전화 버튼', fields: [F.menu(''), F.text('t','큰 문구'), F.text('s','작은 문구'), F.text('btn','버튼 글자')],
+  c_cta: { label: '상담 유도 배너', desc: '대표색 배경에 큰 문구와 전화 버튼', fields: [F.menu(''), F.text('t','큰 문구'), F.text('s','작은 문구'), F.text('btn','버튼 글자'), F.link('href')],
     defaults: () => ({ menu:'', t:'지금 바로 무료 상담을 받아보세요', s:'전화 한 통으로 진료 예약과 비용 상담이 가능합니다', btn:'전화 상담하기' }),
-    render: (R, d, S, ctx) => `<section class="cb-cta"><div class="wrap"><h2>${R.t('t')}</h2><p>${R.t('s')}</p><a href="tel:${S.v('phone')}">${R.t('btn')}</a></div></section>` },
+    render: (R, d, S, ctx) => `<section class="cb-cta"><div class="wrap"><h2>${R.t('t')}</h2><p>${R.t('s')}</p><a href="${d.href ? ctx.link(d.href) : 'tel:' + S.v('phone')}">${R.t('btn')}</a></div></section>` },
   c_faq: { label: '자주 묻는 질문', desc: '질문을 누르면 답이 펼쳐지는 FAQ', fields: [F.menu('FAQ'), F.text('lab','작은 제목'), F.text('t','제목'), F.list('items','질문 목록','질문',3,[F.text('q','질문'),F.area('a','답변')])],
     defaults: () => ({ menu:'FAQ', lab:'FAQ', t:'자주 묻는 질문', items:[
       {q:'첫 방문 시 무엇을 준비해야 하나요?', a:'신분증만 지참하시면 됩니다. 정밀 검진 후 맞춤 치료 계획을 안내해 드립니다.'},

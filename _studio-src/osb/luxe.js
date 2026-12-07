@@ -78,6 +78,14 @@ const T_LUXE = {
 .lm .st{display:grid;grid-template-columns:repeat(3,1fr);max-width:900px;margin:70px auto 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .lm .st>div{padding:34px 10px}.lm .st>div+div{border-left:1px solid var(--line)}.lm .st b{display:block;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:56px;line-height:1;color:var(--gold)}.lm .st b small{font-family:'Noto Serif KR',serif;font-size:18px;margin-left:4px}.lm .st span{display:block;margin-top:12px;font-size:14px;color:var(--ink)}
 /* signature */
+.lpn{background:var(--navy);color:#efe9df;padding:20px 0 120px;overflow:hidden}.lpn .ltit{margin-bottom:46px}
+.lpn .pr{overflow:hidden;margin-top:22px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.lpn .tr{display:flex;width:max-content;animation:lpnA var(--sec,160s) linear infinite}.lpn .tr.b{animation-name:lpnB}
+.lpn .tr img{height:300px;width:auto;max-width:none;flex:none}
+.lpn .pr:hover .tr{animation-play-state:paused}
+@keyframes lpnA{from{transform:translateX(0)}to{transform:translateX(-50%)}}@keyframes lpnB{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media(max-width:900px){.lpn{padding:10px 0 80px}.lpn .tr img{height:170px}.lpn .pr{margin-top:14px}}
+@media (prefers-reduced-motion:reduce){.lpn .tr{animation:none}}
 .lsg{background:var(--navy);color:#efe9df;padding:130px 0;position:relative;overflow:hidden}.lsg:before{content:'';position:absolute;width:900px;height:900px;border-radius:50%;border:1px solid rgba(216,193,154,.12);right:-300px;top:-380px}
 .ltit{margin-bottom:64px}.ltit .en{display:block;font-style:italic;font-size:20px;color:var(--gold)}.ltit h2{font-family:'Noto Serif KR',serif;font-weight:400;font-size:clamp(28px,2.6vw,42px);letter-spacing:-.02em;margin-top:8px;line-height:1.4}.ltit p{margin-top:14px;opacity:.7}
 .ltit.c{text-align:center}
@@ -200,7 +208,11 @@ BLOCKDEFS.luxe = {
     sig: { label:'시그니처 심미 진료 (전후 비교)', desc:'남색 배경 위 대표 진료 2개 + 전후 비교 슬라이더',
       fields:[F.text('en','영문 소제목'), F.text('t','제목'), F.text('s','설명'), F.list('items','대표 진료','진료',2,[F.text('no','번호/영문'),F.text('t','진료명'),F.area('d','설명',{rows:3}),F.img('b','치료 전'),F.img('a','치료 후'),F.text('btn','링크 글자'),F.link('href')],{max:4})],
       defaults: () => ({ en:'Signature Care', t:'심미치료의 기준을 새롭게', s:'좌우로 밀어서 치료 전후를 비교해 보세요', items:[['01  LAMINATE','라미네이트','치아를 깎지 않고 0.1mm 지르코니아를 붙여 색과 모양, 배열을 함께 개선합니다.','라미네이트 자세히','pg-laminate'],['02  WHITENING','전문가 치아미백','치아 표면을 깎지 않고 착색된 색소만 분해해 본래의 밝기를 되찾습니다.','치아미백 자세히','pg-whitening']].map(([no,t,d,btn,p])=>({no,t,d,btn,href:'p:'+p,b:'asset:baBefore',a:'asset:baAfter'})) }),
-      render:(R,d,S,ctx)=>`<section class="lsg"><div class="wrap"><div class="ltit rv"><span class="en">${R.t('en')}</span><h2>${R.t('t')}</h2><p>${R.t('s')}</p></div><div class="grid">${(d.items||[]).map((it,n)=>`<div class="card rv">${baBlock(R,`items/${n}/b`,`items/${n}/a`,'',R.raw(`items/${n}/t`))}<div class="no"><span class="en">${R.t(`items/${n}/no`)}</span></div><h3>${R.t(`items/${n}/t`)}</h3><p>${R.t(`items/${n}/d`)}</p><a class="lk" href="${ctx.link(it.href)}">${R.t(`items/${n}/btn`)} →</a></div>`).join('')}</div></div></section>` },
+      render:(R,d,S,ctx)=>`<section class="lsg"><div class="wrap"><div class="ltit rv"><span class="en">${R.t('en')}</span><h2>${R.t('t')}</h2><p>${R.t('s')}</p></div><div class="grid">${(d.items||[]).map((it,n)=>`<div class="card rv">${baBlock(R,`items/${n}/b`,`items/${n}/a`,'',R.raw(`items/${n}/t`))}<div class="no"><span class="en">${R.t(`items/${n}/no`)}</span></div><h3>${R.t(`items/${n}/t`)}</h3><p>${R.t(`items/${n}/d`)}</p>${it.btn?`<a class="lk" href="${ctx.link(it.href)}">${R.t(`items/${n}/btn`)} →</a>`:''}</div>`).join('')}</div></div></section>` },
+    lpano: { label:'제작 화면 파노라마', desc:'제작한 홈페이지 화면들이 두 줄로 천천히 흘러가는 띠',
+      fields:[F.text('en','작은 제목'), F.text('t','제목'), F.text('s','설명'), F.img('r1','윗줄 이미지 (가로로 긴 띠)'), F.img('r2','아랫줄 이미지 (가로로 긴 띠)'), F.text('sec','한 바퀴 시간 (초)')],
+      defaults: () => ({ en:'', t:'수많은 치과 홈페이지를 만들어 왔습니다', s:'', r1:'', r2:'', sec:'160' }),
+      render:(R,d)=>{ const sec = Math.max(30, +d.sec || 160); const row = (k, cls) => d[k] ? `<div class="pr"><div class="tr ${cls}" style="--sec:${sec}s">${R.i(k,'','제작한 홈페이지 화면')}${R.i(k,'','')}</div></div>` : ''; return `<section class="lpn"><div class="wrap"><div class="ltit rv">${d.en?`<span class="en">${R.t('en')}</span>`:''}<h2>${R.t('t')}</h2>${d.s?`<p>${R.t('s')}</p>`:''}</div></div>${row('r1','a')}${row('r2','b')}</section>`; } },
     dfeat: { label:'대표원장 소개 (크게)', desc:'아치형 프로필 사진 + 전문의 배지 · 약력',
       fields:[F.img('img','프로필 사진'), F.text('chip','배지 (예: 치과보존과 인정의)'), F.text('n','이름'), F.text('pos','직함'), F.area('hl','강조 약력 (줄바꿈)',{rows:2}), F.area('cr','약력 목록 (줄바꿈)',{rows:6}), F.text('sg','서명 문구')],
       defaults: () => ({ img:'asset:doc1', chip:'보철과 전문의', n:'홍길동', pos:'대표원장', hl:'00대학교 치의학대학원 박사\n대한심미치과학회 정회원', cr:'00대학교 치과대학 졸업\n00대학교 치과병원 수련\n대한치과보철학회 정회원\n대한심미치과학회 정회원', sg:'With sincere care' }),
@@ -326,7 +338,8 @@ const LUXE_TONES = {
   d2: { map: [
     ["'Noto Serif KR',serif","'Pretendard',-apple-system,sans-serif"],["'Cormorant Garamond',serif","'Pretendard',-apple-system,sans-serif"],['font-style:italic','font-style:normal'],
     ['#c9a876','#1eae9f'],['#b89565','#17968a'],['#d8c19a','#8ad8cf'],['#e3c995','#9fe3d9'],['#b8975a','#17968a'],['rgba(216,193,154,','rgba(138,216,207,'],['rgba(201,168,118,','rgba(30,174,159,']
-  ], css: `.t-luxe .lsg .ba img.ba-a{object-fit:cover;object-position:50% 0;animation:baScr 30s ease-in-out 1.5s infinite alternate}@keyframes baScr{0%,6%{object-position:50% 0}94%,100%{object-position:50% 100%}}@media (prefers-reduced-motion:reduce){.t-luxe .lsg .ba img.ba-a{animation:none}}
+  ], css: `.t-luxe .hd nav,.t-luxe .hd .nav-tg{display:none!important}.t-luxe .lsg+.lpn{padding-top:0}
+.t-luxe .lsg .ba img.ba-a{object-fit:cover;object-position:50% 0;animation:baScr 30s ease-in-out 1.5s infinite alternate}@keyframes baScr{0%,6%{object-position:50% 0}94%,100%{object-position:50% 100%}}@media (prefers-reduced-motion:reduce){.t-luxe .lsg .ba img.ba-a{animation:none}}
 .t-luxe .lsg+.cb-pts{padding-top:0}
 .t-luxe .cb-pts .it p{white-space:pre-line}@media(min-width:901px){.t-luxe .cb-pts .grid:has(>.it:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}}
 .t-luxe .ft .fl img+b{display:none}

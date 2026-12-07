@@ -1035,9 +1035,9 @@ const COMMON_BLOCKS = {
   c_img: { label: '큰 사진', desc: '화면 폭에 맞춘 사진 한 장과 설명', fields: [F.menu(''), F.img('img','사진'), F.text('c','사진 설명')],
     defaults: () => ({ menu:'', img:'asset:lobby', c:'디투치과 라운지' }),
     render: R => `<section class="cb cb-img"><div class="wrap"><figure>${R.i('img','',String(R.raw('c')||'').replace(/\s+/g,' '))}<figcaption>${R.t('c')}</figcaption></figure></div></section>` },
-  c_cta: { label: '상담 유도 배너', desc: '대표색 배경에 큰 문구와 전화 버튼', fields: [F.menu(''), F.text('t','큰 문구'), F.text('s','작은 문구'), F.text('btn','버튼 글자')],
+  c_cta: { label: '상담 유도 배너', desc: '대표색 배경에 큰 문구와 전화 버튼', fields: [F.menu(''), F.text('t','큰 문구'), F.text('s','작은 문구'), F.text('btn','버튼 글자'), F.link('href')],
     defaults: () => ({ menu:'', t:'지금 바로 무료 상담을 받아보세요', s:'전화 한 통으로 진료 예약과 비용 상담이 가능합니다', btn:'전화 상담하기' }),
-    render: (R, d, S, ctx) => `<section class="cb-cta"><div class="wrap"><h2>${R.t('t')}</h2><p>${R.t('s')}</p><a href="tel:${S.v('phone')}">${R.t('btn')}</a></div></section>` },
+    render: (R, d, S, ctx) => `<section class="cb-cta"><div class="wrap"><h2>${R.t('t')}</h2><p>${R.t('s')}</p><a href="${d.href ? ctx.link(d.href) : 'tel:' + S.v('phone')}">${R.t('btn')}</a></div></section>` },
   c_faq: { label: '자주 묻는 질문', desc: '질문을 누르면 답이 펼쳐지는 FAQ', fields: [F.menu('FAQ'), F.text('lab','작은 제목'), F.text('t','제목'), F.list('items','질문 목록','질문',3,[F.text('q','질문'),F.area('a','답변')])],
     defaults: () => ({ menu:'FAQ', lab:'FAQ', t:'자주 묻는 질문', items:[
       {q:'첫 방문 시 무엇을 준비해야 하나요?', a:'신분증만 지참하시면 됩니다. 정밀 검진 후 맞춤 치료 계획을 안내해 드립니다.'},
@@ -2137,7 +2137,7 @@ BLOCKDEFS.balance = {
     tiles: { label:'진료 타일 그리드', desc:'사진 위 글씨가 올라간 3열 진료 바로가기 타일',
       fields:[F.list('items','진료 타일','타일',9,[F.img('img','배경 사진'),F.text('cap','작은 설명'),F.text('t1','제목 앞부분'),F.text('hl','제목 강조 부분'),F.area('d','설명',{rows:2}),{key:'tone',label:'글씨 스타일',type:'select',options:[['','어두운 사진 + 흰 글씨'],['light','밝은 배경 + 검은 글씨'],['box','반투명 박스']]},F.link('href')],{max:24})],
       defaults: () => ({ items: BAL_TILES.map(([img,tone,cap,t1,hl,d,s])=>({img:'asset:'+img,tone,cap,t1,hl,d,href:'p:pg-'+s})) }),
-      render:(R,d,S,ctx)=>`<section class="bt"><div class="grid">${(d.items||[]).map((it,n)=>`<a class="tile ${esc(it.tone||'')}" href="${ctx.link(it.href)}">${R.i(`items/${n}/img`)}<div class="tx"><small>${R.t(`items/${n}/cap`)}</small><h3>${R.t(`items/${n}/t1`)}<span class="hl">${R.t(`items/${n}/hl`)}</span></h3>${it.d?`<p>${R.t(`items/${n}/d`)}</p>`:''}<em>더 알아보기 &gt;</em></div></a>`).join('')}</div></section>` },
+      render:(R,d,S,ctx)=>`<section class="bt"><div class="grid">${(d.items||[]).map((it,n)=>`<${it.href?'a':'div'} class="tile ${esc(it.tone||'')}"${it.href?` href="${ctx.link(it.href)}"`:''}>${R.i(`items/${n}/img`)}<div class="tx"><small>${R.t(`items/${n}/cap`)}</small><h3>${R.t(`items/${n}/t1`)}<span class="hl">${R.t(`items/${n}/hl`)}</span></h3>${it.d?`<p>${R.t(`items/${n}/d`)}</p>`:''}${it.href?'<em>더 알아보기 &gt;</em>':''}</div></${it.href?'a':'div'}>`).join('')}</div></section>` },
     video: { label:'유튜브 영상', desc:'유튜브 썸네일 3개 (링크는 [기본 정보]의 유튜브 채널)',
       fields:[F.list('items','영상','영상',3,[F.img('img','썸네일'),F.text('t','영상 제목')],{max:6})],
       defaults: () => ({ items:[['treatDoc','어린이 치아교정, 이때 하는 것이 가장 중요합니다'],['xray','안면비대칭 교정 치료 과정 설명'],['lounge','디투 자연미인 프로젝트 #3']].map(([a,t])=>({img:'asset:'+a,t})) }),
@@ -2384,6 +2384,14 @@ const T_LUXE = {
 .lm .st{display:grid;grid-template-columns:repeat(3,1fr);max-width:900px;margin:70px auto 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .lm .st>div{padding:34px 10px}.lm .st>div+div{border-left:1px solid var(--line)}.lm .st b{display:block;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:56px;line-height:1;color:var(--gold)}.lm .st b small{font-family:'Noto Serif KR',serif;font-size:18px;margin-left:4px}.lm .st span{display:block;margin-top:12px;font-size:14px;color:var(--ink)}
 /* signature */
+.lpn{background:var(--navy);color:#efe9df;padding:20px 0 120px;overflow:hidden}.lpn .ltit{margin-bottom:46px}
+.lpn .pr{overflow:hidden;margin-top:22px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.lpn .tr{display:flex;width:max-content;animation:lpnA var(--sec,160s) linear infinite}.lpn .tr.b{animation-name:lpnB}
+.lpn .tr img{height:300px;width:auto;max-width:none;flex:none}
+.lpn .pr:hover .tr{animation-play-state:paused}
+@keyframes lpnA{from{transform:translateX(0)}to{transform:translateX(-50%)}}@keyframes lpnB{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media(max-width:900px){.lpn{padding:10px 0 80px}.lpn .tr img{height:170px}.lpn .pr{margin-top:14px}}
+@media (prefers-reduced-motion:reduce){.lpn .tr{animation:none}}
 .lsg{background:var(--navy);color:#efe9df;padding:130px 0;position:relative;overflow:hidden}.lsg:before{content:'';position:absolute;width:900px;height:900px;border-radius:50%;border:1px solid rgba(216,193,154,.12);right:-300px;top:-380px}
 .ltit{margin-bottom:64px}.ltit .en{display:block;font-style:italic;font-size:20px;color:var(--gold)}.ltit h2{font-family:'Noto Serif KR',serif;font-weight:400;font-size:clamp(28px,2.6vw,42px);letter-spacing:-.02em;margin-top:8px;line-height:1.4}.ltit p{margin-top:14px;opacity:.7}
 .ltit.c{text-align:center}
@@ -2506,7 +2514,11 @@ BLOCKDEFS.luxe = {
     sig: { label:'시그니처 심미 진료 (전후 비교)', desc:'남색 배경 위 대표 진료 2개 + 전후 비교 슬라이더',
       fields:[F.text('en','영문 소제목'), F.text('t','제목'), F.text('s','설명'), F.list('items','대표 진료','진료',2,[F.text('no','번호/영문'),F.text('t','진료명'),F.area('d','설명',{rows:3}),F.img('b','치료 전'),F.img('a','치료 후'),F.text('btn','링크 글자'),F.link('href')],{max:4})],
       defaults: () => ({ en:'Signature Care', t:'심미치료의 기준을 새롭게', s:'좌우로 밀어서 치료 전후를 비교해 보세요', items:[['01  LAMINATE','라미네이트','치아를 깎지 않고 0.1mm 지르코니아를 붙여 색과 모양, 배열을 함께 개선합니다.','라미네이트 자세히','pg-laminate'],['02  WHITENING','전문가 치아미백','치아 표면을 깎지 않고 착색된 색소만 분해해 본래의 밝기를 되찾습니다.','치아미백 자세히','pg-whitening']].map(([no,t,d,btn,p])=>({no,t,d,btn,href:'p:'+p,b:'asset:baBefore',a:'asset:baAfter'})) }),
-      render:(R,d,S,ctx)=>`<section class="lsg"><div class="wrap"><div class="ltit rv"><span class="en">${R.t('en')}</span><h2>${R.t('t')}</h2><p>${R.t('s')}</p></div><div class="grid">${(d.items||[]).map((it,n)=>`<div class="card rv">${baBlock(R,`items/${n}/b`,`items/${n}/a`,'',R.raw(`items/${n}/t`))}<div class="no"><span class="en">${R.t(`items/${n}/no`)}</span></div><h3>${R.t(`items/${n}/t`)}</h3><p>${R.t(`items/${n}/d`)}</p><a class="lk" href="${ctx.link(it.href)}">${R.t(`items/${n}/btn`)} →</a></div>`).join('')}</div></div></section>` },
+      render:(R,d,S,ctx)=>`<section class="lsg"><div class="wrap"><div class="ltit rv"><span class="en">${R.t('en')}</span><h2>${R.t('t')}</h2><p>${R.t('s')}</p></div><div class="grid">${(d.items||[]).map((it,n)=>`<div class="card rv">${baBlock(R,`items/${n}/b`,`items/${n}/a`,'',R.raw(`items/${n}/t`))}<div class="no"><span class="en">${R.t(`items/${n}/no`)}</span></div><h3>${R.t(`items/${n}/t`)}</h3><p>${R.t(`items/${n}/d`)}</p>${it.btn?`<a class="lk" href="${ctx.link(it.href)}">${R.t(`items/${n}/btn`)} →</a>`:''}</div>`).join('')}</div></div></section>` },
+    lpano: { label:'제작 화면 파노라마', desc:'제작한 홈페이지 화면들이 두 줄로 천천히 흘러가는 띠',
+      fields:[F.text('en','작은 제목'), F.text('t','제목'), F.text('s','설명'), F.img('r1','윗줄 이미지 (가로로 긴 띠)'), F.img('r2','아랫줄 이미지 (가로로 긴 띠)'), F.text('sec','한 바퀴 시간 (초)')],
+      defaults: () => ({ en:'', t:'수많은 치과 홈페이지를 만들어 왔습니다', s:'', r1:'', r2:'', sec:'160' }),
+      render:(R,d)=>{ const sec = Math.max(30, +d.sec || 160); const row = (k, cls) => d[k] ? `<div class="pr"><div class="tr ${cls}" style="--sec:${sec}s">${R.i(k,'','제작한 홈페이지 화면')}${R.i(k,'','')}</div></div>` : ''; return `<section class="lpn"><div class="wrap"><div class="ltit rv">${d.en?`<span class="en">${R.t('en')}</span>`:''}<h2>${R.t('t')}</h2>${d.s?`<p>${R.t('s')}</p>`:''}</div></div>${row('r1','a')}${row('r2','b')}</section>`; } },
     dfeat: { label:'대표원장 소개 (크게)', desc:'아치형 프로필 사진 + 전문의 배지 · 약력',
       fields:[F.img('img','프로필 사진'), F.text('chip','배지 (예: 치과보존과 인정의)'), F.text('n','이름'), F.text('pos','직함'), F.area('hl','강조 약력 (줄바꿈)',{rows:2}), F.area('cr','약력 목록 (줄바꿈)',{rows:6}), F.text('sg','서명 문구')],
       defaults: () => ({ img:'asset:doc1', chip:'보철과 전문의', n:'홍길동', pos:'대표원장', hl:'00대학교 치의학대학원 박사\n대한심미치과학회 정회원', cr:'00대학교 치과대학 졸업\n00대학교 치과병원 수련\n대한치과보철학회 정회원\n대한심미치과학회 정회원', sg:'With sincere care' }),
@@ -2632,7 +2644,8 @@ const LUXE_TONES = {
   d2: { map: [
     ["'Noto Serif KR',serif","'Pretendard',-apple-system,sans-serif"],["'Cormorant Garamond',serif","'Pretendard',-apple-system,sans-serif"],['font-style:italic','font-style:normal'],
     ['#c9a876','#1eae9f'],['#b89565','#17968a'],['#d8c19a','#8ad8cf'],['#e3c995','#9fe3d9'],['#b8975a','#17968a'],['rgba(216,193,154,','rgba(138,216,207,'],['rgba(201,168,118,','rgba(30,174,159,']
-  ], css: `.t-luxe .lsg .ba img.ba-a{object-fit:cover;object-position:50% 0;animation:baScr 30s ease-in-out 1.5s infinite alternate}@keyframes baScr{0%,6%{object-position:50% 0}94%,100%{object-position:50% 100%}}@media (prefers-reduced-motion:reduce){.t-luxe .lsg .ba img.ba-a{animation:none}}
+  ], css: `.t-luxe .hd nav,.t-luxe .hd .nav-tg{display:none!important}.t-luxe .lsg+.lpn{padding-top:0}
+.t-luxe .lsg .ba img.ba-a{object-fit:cover;object-position:50% 0;animation:baScr 30s ease-in-out 1.5s infinite alternate}@keyframes baScr{0%,6%{object-position:50% 0}94%,100%{object-position:50% 100%}}@media (prefers-reduced-motion:reduce){.t-luxe .lsg .ba img.ba-a{animation:none}}
 .t-luxe .lsg+.cb-pts{padding-top:0}
 .t-luxe .cb-pts .it p{white-space:pre-line}@media(min-width:901px){.t-luxe .cb-pts .grid:has(>.it:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}}
 .t-luxe .ft .fl img+b{display:none}
@@ -3805,7 +3818,7 @@ const MD = n => 'asset:modoo/' + n;
 function modooContent(){
   const c = defaultContent('luxe');
   Object.assign(c.site, {
-    _seed:'modoo', _seedVer:6, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
+    _seed:'modoo', _seedVer:7, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
     phone:'000-0000-0000', email:'', address:'(주소를 입력하세요)', traffic:'', hours:'평일 09:00 - 18:00\n토·일·공휴일 휴무',
     kakao:'', youtube:'', biz:'모두의마케팅 | 대표 (이름) | 사업자등록번호 000-00-00000',
     metaTitle:'모두의마케팅 | 치과 홈페이지 제작 · 검색 노출 · 네이버 플레이스 관리',
@@ -3820,7 +3833,7 @@ function modooContent(){
     [MD('h3'),'검색 노출','환자는 이제','AI에게 치과를 묻습니다','그 답변에 원장님 치과가 나오도록 준비합니다','검색 노출 보기','pg-seo']
   ].map(([img,tag,l1,l2,s,btn,p]) => ({ img, img2:'', tag, l1, l2, s, btn, href:'p:'+p }));
   const hero = { id: bid(), type:'lvideo', hidden:false, data: { video:'assets/hp-studio/modoo/md_hero.mp4', videoM:'assets/hp-studio/modoo/md_hero_m.mp4', poster:MD('heroPoster'), en:'책임지는 마케팅',
-    t:'만들고 끝? 저희는 거기서 시작합니다. 치과 온라인 마케팅, 전담 담당자가 끝까지 책임집니다', btn:'우리 치과 노출 현황 무료 점검', href:'p:pg-diagnosis' } };
+    t:'만들고 끝? 저희는 거기서 시작합니다. 치과 온라인 마케팅, 전담 담당자가 끝까지 책임집니다', btn:'우리 치과 노출 현황 무료 점검', href:'#top' } };
   Object.assign(by('manifesto').data, { en:'', t1:'원고 한 줄 없어도 괜찮습니다', t2:'홈페이지 문구, 저희가 씁니다',
     d:'진료 과목 소개, 치료 과정, 환자가 자주 묻는 질문까지 덴탈업계 15년 경험으로 저희가 직접 씁니다. 원장님은 바쁜 진료 사이에 원고를 쓰실 필요 없이, 완성된 시안을 보고 고르기만 하시면 됩니다.',
     st:[['15','년','덴탈업계에서만 일했습니다'],['80','여 곳','치과 홈페이지를 직접 만들고 관리했습니다'],['0','장','원장님이 준비할 원고']].map(([n,u,l])=>({n,u,l})) });
@@ -3831,11 +3844,10 @@ function modooContent(){
     ['cPlace','플레이스 · 지도 · 블로그까지','노출 정보 ','전수 점검','흩어진 정보를 하나로 맞춥니다','place'],
     ['cCare','제작 후 6개월간, 연락만 주세요','6개월 ','무료 수정','문구 · 사진 수정 비용 0원','care'],
     ['cDiag','우리 치과, 지금 몇 점일까?','무료 ','진단','검색 · AI 노출 상태를 숫자로 보여드립니다','diagnosis']
-  ].map(([img,cap,t1,hl,d,p]) => ({ img:MD(img), tone:'', cap, t1, hl, d, href:'p:pg-'+p })) });
+  ].map(([img,cap,t1,hl,d,p]) => ({ img:MD(img), tone:'', cap, t1, hl, d, href:'' })) });
   Object.assign(by('sig').data, { en:'', t:'같은 치과, 다른 홈페이지', s:'가운데 막대를 좌우로 밀어 보세요. 새 홈페이지는 아래로 흘러가며 전체 모습을 보여 줍니다',
-    items:[{ no:'실제 리뉴얼 사례', t:'10년 묵은 홈페이지, 이렇게 바꿨습니다', d:'첫 화면을 덮은 팝업 세 개, 깨진 글자, 휴대폰에서는 제대로 보이지도 않던 홈페이지였습니다. 진료 과목별 페이지, 치료 전후 비교, 모바일 하단 바로가기, 검색 · AI 노출 구조까지 처음부터 다시 세웠습니다.', btn:'제작 사례 더 보기', href:'p:pg-portfolio', b:MD('baBeforePc'), a:MD('baAfterLong') }] });
+    items:[{ no:'실제 리뉴얼 사례', t:'10년 묵은 홈페이지, 이렇게 바꿨습니다', d:'첫 화면을 덮은 팝업 세 개, 깨진 글자, 휴대폰에서는 제대로 보이지도 않던 홈페이지였습니다. 진료 과목별 페이지, 치료 전후 비교, 모바일 하단 바로가기, 검색 · AI 노출 구조까지 처음부터 다시 세웠습니다.', btn:'', href:'', b:MD('baBeforePc'), a:MD('baAfterLong') }] });
   const point = blk('c_treat', { img:MD('cPoint'), lab:'', t:'일반적인 홈페이지 제작회사가 아닙니다.\n치과 마케팅 총책임자입니다', d:'예쁘게 만들어 놓고 검색해도 안 나오면, 그건 비싼 명함입니다.\n제작부터 검색 노출, 플레이스 정보까지 한 팀이 한 번에 맡습니다.', pts:'검색봇이 읽는 구조까지 완벽 정리\n원하는 키워드로 검색되도록 노출 세팅\n플레이스 · 지도 · 블로그 정보 전수 점검\n거래처마다 전담 담당자 배정\n홈페이지 제작 후 6개월간 무료 수정', btn:'우리 치과 노출 현황 무료 점검', side:'right' });
-  point.data.href = 'p:pg-diagnosis';
   const ai = blk('c_points', { lab:'', t:'환자는 이제 AI에게 치과를 묻습니다', s:'그 답에 원장님 치과 이름이 없다면, 환자는 그냥 다른 치과로 갑니다', items:[
     ['sparkle','SEO · 네이버 · 구글 검색','"지역명 + 임플란트"를 검색했을 때 광고와 블로그 사이에 묻히지 않도록, 페이지마다 검색엔진이 읽는 제목 · 설명 · 구조를 심어 둡니다.'],
     ['chat','AEO · 검색 답변','"라미네이트가 자꾸 떨어져요" 같은 질문에 검색엔진이 원장님 치과의 답을 그대로 가져다 쓰도록 질문과 답을 구조화합니다.'],
@@ -3852,68 +3864,21 @@ function modooContent(){
   ].map(([icon,t,d]) => ({ icon, t, d })) });
   const steps = blk('c_steps', { lab:'', t:'첫 미팅부터 오픈까지, 빠르면 1주일', items:MD_STEPS });
   const hfaq = blk('c_faq', { lab:'', t:'원장님들이 먼저 묻는 질문', items:MD_FAQ.slice(0,4).map(([q,a]) => ({ q, a })) });
-  const CTA = () => blk('c_cta', { t:'우리 치과, 검색하면 몇 번째에 나올까요?', s:'홈페이지 · 플레이스 · AI 검색 노출 상태를 무료로 진단해 드립니다', btn:'우리 치과 노출 현황 무료 점검' });
+  const sms = by('sms'); sms.hidden = false; Object.assign(sms.data, { t1:'우리 치과 노출 현황', t2:'무료 점검 신청' });
+  const GO = '#b-' + sms.id;
+  const CTA = () => blk('c_cta', { t:'우리 치과, 검색하면 몇 번째에 나올까요?', s:'홈페이지 · 플레이스 · AI 검색 노출 상태를 무료로 점검해 드립니다', btn:'우리 치과 노출 현황 무료 점검', href:GO });
   by('lhero').hidden = true;
-  const order = [hero, point, by('sig'), fix, by('manifesto'), ai, by('tiles'), gal, steps, hfaq, CTA()];
+  hero.data.href = GO; point.data.href = GO;
+  Object.assign(c.site, { qLoc:GO, qLocLabel:'점검 신청', mbAlt:GO, mbAltLabel:'무료 점검' });
+  const pano = { id: bid(), type:'lpano', hidden:false, data:{ en:'', t:'수많은 치과 홈페이지가 저희 손을 거쳤습니다', s:'대형병원형부터 동네 치과까지, 진료 과목과 분위기에 맞춰 만들어 온 화면들입니다', r1:MD('pano1'), r2:MD('pano2'), sec:'170' } };
+  const order = [hero, point, by('sig'), pano, fix, by('manifesto'), ai, by('tiles'), gal, steps, hfaq, CTA(), sms];
   const rest = home.blocks.filter(b => !order.includes(b)); rest.forEach(b => { b.hidden = true; });
   home.blocks = [...order, ...rest];
   home.seoTitle = c.site.metaTitle;
   home.seoDesc = c.site.metaDesc;
 
-  const page = (slug, title, group, en, d, heroImg, blocks, seoTitle, seoDesc) => ({ id:'pg-'+slug, slug, title, seoTitle, seoDesc,
-    blocks:[blk('c_subhero', { img:MD(heroImg), en, t:title, d, crumb:`HOME  >  ${group}  >  ${title}` }), ...blocks, CTA()] });
-  const pts = (lab, t, items, s) => blk('c_points', { lab, t, s:s||'', items:items.map(([icon,t,d]) => ({ icon, t, d })) });
-  const faq = (t, items) => blk('c_faq', { lab:'', t, items:items.map(([q,a]) => ({ q, a })) });
-  const treat = (img, lab, t, d, p, side) => blk('c_treat', { img:MD(img), lab, t, d, pts:p, btn:'우리 치과 노출 현황 무료 점검', href:'p:pg-diagnosis', side:side||'left' });
-
-  c.pages = [home,
-    page('about','회사 소개','회사 소개','ABOUT US','덴탈업계 15년, 치과의 언어로 마케팅합니다','h1', [
-      blk('c_text', { t:'설명하지 않아도 알아듣는 회사', d:'치과 경영이사로 10년, 치과기공소 경영이사로 5년을 일했습니다.\n진료실과 데스크, 기공소에서 오가는 이야기를 매일 들었기에 원장님이 강조하고 싶은 진료와 환자가 실제로 궁금해하는 것을 압니다.\n그렇게 80여 곳 치과의 홈페이지를 처음부터 끝까지 직접 총괄해 만들고 관리해 왔습니다.' }),
-      blk('c_treat', { img:MD('cTeam'), lab:'', t:'마케팅은 주인의식입니다', d:'한 번 만들고 손 놓는 순간, 홈페이지는 낡은 정보가 됩니다.\n그래서 모두의마케팅은 거래처마다 전담 담당자를 배정합니다.\n원장님은 한 사람에게만 연락하시면 됩니다.', pts:'거래처별 전담 담당자 배정\n검색 노출 상태 정기 점검과 공유\n진료시간 · 공지 · 사진 변경 즉시 반영', btn:'상담 신청', href:'p:pg-contact', side:'right' }),
-      pts('','모두의마케팅을 고르는 이유', [['shield','덴탈업계 15년','치과 경영이사 10년, 치과기공소 경영이사 5년. 치과 현장을 아는 사람이 기획합니다.'],['sparkle','80여 곳 제작 · 관리','80여 곳 치과의 홈페이지를 직접 총괄해 만들고 관리했습니다.'],['chat','전담 담당자','거래처마다 담당자 한 명이 처음부터 끝까지 맡습니다.']])
-    ], '회사 소개 | 모두의마케팅', '치과 경영이사 10년, 치과기공소 경영이사 5년. 덴탈업계 15년 경력으로 80여 곳 치과 홈페이지를 제작·관리한 모두의마케팅. 거래처별 전담 담당자 배정.'),
-    page('web','홈페이지 제작','서비스','HOMEPAGE','보기만 좋은 홈페이지 말고, 환자를 데려오는 홈페이지','h1', [
-      treat('cWeb','','환자는 3초 안에 판단합니다','휴대폰으로 들어온 환자는 첫 화면에서 원하는 진료가 안 보이면 바로 나갑니다.\n그래서 진료 과목마다 따로 페이지를 만들고, 상담 버튼은 손가락 닿는 곳에 둡니다.','진료 과목별 개별 페이지 (과목마다 따로 검색됨)\n치료 전후 사진 비교 슬라이더\n모바일 하단 바로가기 · 빠른 상담 신청\n오시는 길 약도 일러스트\nPC · 태블릿 · 모바일 화면 최적화'),
-      pts('','치과 홈페이지는 달라야 합니다', [['sparkle','원장님 진료 철학이 먼저','가장 자신 있는 진료를 메인과 메뉴의 중심에 둡니다.'],['shield','의료광고 표현 점검','가격 · 이벤트, 최상급 표현, 치료 후기처럼 걸리기 쉬운 표현을 제작 단계에서 걸러냅니다.'],['clock','원내 사진 활용','인테리어와 진료실 사진을 확인하고 필요한 촬영 범위를 함께 정합니다.']])
-    ], '치과 홈페이지 제작 | 모두의마케팅', '진료 과목별 개별 페이지, 전후 사진 비교, 모바일 최적화, 의료광고 표현 점검까지. 덴탈업계 15년 경력으로 설계하는 치과 홈페이지 제작.'),
-    page('seo','검색 노출 관리','서비스','SEO · AEO · GEO','환자가 AI에 물었을 때, 원장님 치과가 답에 나오도록','h3', [
-      treat('cSeo','','예쁜 홈페이지가 검색에 안 나오는 이유','검색봇은 디자인을 보지 않습니다. 코드 속 제목과 설명, 구조화 데이터를 읽습니다.\n수백만 원 들인 홈페이지가 검색에 안 나오는 건 대부분 여기서 막혀 있기 때문입니다.','페이지마다 검색 제목 · 설명 따로 작성\n사이트맵 · robots.txt · llms.txt 설정\n주소 · 진료시간 구조화 데이터\n네이버 서치어드바이저 · 구글 서치콘솔 등록','right'),
-      pts('','세 가지 검색, 한 번에 잡습니다', [['sparkle','SEO · 검색 결과에 뜨게','네이버 · 구글에서 진료 키워드를 검색했을 때 광고 아래 묻히지 않고 원장님 치과 페이지가 보이도록 만듭니다.'],['chat','AEO · 답변으로 뽑히게','검색창에 질문을 던졌을 때 맨 위 답변 칸에 원장님 치과의 설명이 인용되도록 질문과 답을 구조화합니다.'],['pin','GEO · AI가 추천하게','ChatGPT · Perplexity 같은 AI가 "근처 치과 추천"에 답할 때 원장님 치과를 근거 있게 언급할 수 있도록 정보를 정리합니다.']], '광고비는 멈추면 끝이지만, 검색 구조는 계속 일합니다'),
-      treat('cAi','','AI가 원장님 치과를 모르면, 추천도 없습니다','AI 검색은 홈페이지, 플레이스, 블로그, 평가 사이트를 모두 비교합니다.\n주소 한 줄, 진료시간 하나만 달라도 신뢰도가 떨어집니다.\n흩어진 정보를 하나로 맞추는 것, 그게 GEO의 시작입니다.','홈페이지 · 플레이스 · 지도 정보 일치 점검\n자주 묻는 질문 구조화 (FAQ 데이터)\nAI가 읽는 안내 파일 (llms.txt) 제공\n노출 상태 정기 점검과 결과 공유'),
-      faq('검색 노출, 이것이 궁금합니다', [['검색 1위를 보장하나요?','순위와 AI 답변 노출은 검색엔진이 정하기 때문에 누구도 보장할 수 없습니다. 보장한다는 업체가 있다면 오히려 의심해 보세요. 모두의마케팅은 노출에 필요한 구조를 빠짐없이 갖추고, 점검 결과를 숨김없이 공유합니다.'],['AEO, GEO는 무엇인가요?','AEO는 검색 결과의 답변 칸에, GEO는 ChatGPT 같은 AI 검색의 답변에 치과 정보가 정확히 인용되도록 준비하는 작업입니다.'],['기존 홈페이지 주소를 그대로 쓸 수 있나요?','네. 기존 도메인을 그대로 연결하고, 예전 주소로 들어온 방문자도 새 페이지로 이어지도록 설정합니다.']])
-    ], '치과 검색 노출 SEO · AEO · GEO | 모두의마케팅', '네이버·구글 검색, 검색 답변, ChatGPT 등 AI 추천까지. 페이지별 검색 정보, 구조화 데이터, llms.txt, 외부 정보 일치 점검으로 치과 검색 노출 구조를 갖춥니다.'),
-    page('place','키워드 · 플레이스 관리','서비스','KEYWORD · PLACE','원하는 키워드를 말씀하세요. 그대로 세팅합니다','h3', [
-      treat('cKey','','키워드는 원장님이 정하고,\n세팅은 저희가 합니다','"우리 동네 라미네이트", "역 이름 + 임플란트". 원장님이 잡고 싶은 검색어를 알려 주세요.\n그 키워드가 페이지 제목, 본문, 검색 정보, 플레이스 소개에 자연스럽게 들어가도록 전부 맞춰 둡니다.','원하는 키워드 상담과 지역 키워드 제안\n키워드별 진료 페이지 · 검색 정보 세팅\n플레이스 소개 · 키워드 정리\n노출 상태 정기 확인과 공유'),
-      treat('cPlace','','플레이스, 지도, 블로그.\n지금 다 같은 말을 하고 있나요?','진료시간은 홈페이지에선 7시, 플레이스에선 6시. 이런 작은 차이가 검색엔진과 AI의 신뢰를 깎습니다.\n지금 노출 중인 모든 정보를 하나하나 찾아서 맞춥니다.','네이버 플레이스 정보 점검 · 정확도 개선\n카카오맵 · 구글 지도 정보 일치 확인\n블로그 · SNS · 평가 플랫폼 정보 정리\n주소 · 전화 · 진료시간 통일','right'),
-      faq('키워드 · 플레이스, 이것이 궁금합니다', [['원하는 키워드로 1위가 되나요?','순위는 검색엔진이 정하기 때문에 보장할 수 없습니다. 대신 그 키워드로 검색될 수 있는 조건(페이지 구성, 검색 정보, 플레이스 정보)을 빠짐없이 갖추고, 노출 상태를 정기적으로 확인해 공유드립니다.'],['플레이스 관리도 따로 맡겨야 하나요?','아닙니다. 홈페이지 제작과 함께 현재 노출 중인 플레이스 · 지도 정보를 점검하고, 틀린 부분을 바로잡아 드립니다.']])
-    ], '치과 키워드 노출 · 네이버 플레이스 관리 | 모두의마케팅', '원하는 키워드로 검색되도록 페이지·검색 정보·플레이스를 세팅합니다. 네이버 플레이스, 지도, 블로그 등 노출 중인 모든 정보를 점검해 정확도를 높입니다.'),
-    page('care','6개월 무료 수정','서비스','CARE','홈페이지 제작 후 6개월간, 문구 · 사진 수정은 연락만 주세요','h2', [
-      treat('cCare','','오픈하고 연락 끊기는 업체,\n이제 그만 만나세요','진료시간이 바뀌거나 사진을 새로 찍었을 때 전담 담당자에게 연락만 주세요.\n홈페이지 제작 후 6개월간 문구 · 사진 수정은 무료입니다.','문구 · 사진 수정 무료 (6개월)\n진료시간 · 공지 변경 즉시 반영\n검색 노출 정기 점검\n전담 담당자 한 명이 끝까지'),
-      pts('','무료 수정 범위', [['sparkle','무료로 해 드리는 일','문구 · 사진 교체, 진료시간과 연락처 변경, 기존 페이지 내용 보완'],['shield','별도 비용이 드는 일','전체 디자인 변경이나 새 페이지 추가처럼 코딩이 필요한 작업은 비용이 발생하며, 작업 전에 금액을 먼저 안내드립니다.'],['clock','매년 유지 비용','홈페이지 연장 비용은 매년 5만원이며 도메인 연장이 포함됩니다. 6개월 이후 수정은 작업량에 따라 안내드립니다.']])
-    ], '6개월 무료 수정 | 모두의마케팅', '홈페이지 제작 후 6개월간 문구·사진 수정 무료, 거래처별 전담 담당자. 전체 디자인 변경·페이지 추가 등 코딩 작업은 별도. 홈페이지 연장 비용은 도메인 포함 매년 5만원.'),
-    page('process','제작 과정 · 계약','제작 안내','PROCESS','첫 미팅부터 오픈까지, 빠르면 1주일','h2', [
-      blk('c_steps', { lab:'', t:'제작 과정', items:MD_STEPS }),
-      pts('','계약과 비용', [['shield','착수금 50%','계약 시 총 금액의 50%만 착수금으로 받고 제작을 시작합니다.'],['clock','첫 시안 1주일','계약 후 1주일이면 첫 시안을 확인하실 수 있습니다. 수정 후 확인은 다음 날 가능합니다 (수정 내용에 따라 달라질 수 있습니다).'],['sparkle','연 5만원 유지','홈페이지 연장 비용은 매년 5만원이며 도메인 연장이 포함됩니다.']])
-    ], '제작 과정 · 계약 | 모두의마케팅', '첫 미팅에서 니즈와 자료를 파악하고 포트폴리오로 구성한 뒤 계약. 착수금 50%, 첫 시안 1주일, 수정 확인 익일, 빠르면 1주일 완성.'),
-    page('portfolio','제작 사례','제작 안내','PORTFOLIO','실제 제작한 치과 홈페이지와 디자인 샘플','h1', [
-      blk('c_gallery', { lab:'', t:'디자인 샘플과 실제 제작 사례', items:MD_CASES.map(([i,cap]) => ({ img:MD(i), c:cap })) })
-    ], '제작 사례 | 모두의마케팅', '모두의마케팅이 제작한 치과 홈페이지와 디자인 샘플을 소개합니다.'),
-    page('diagnosis','무료 진단','제작 안내','FREE DIAGNOSIS','우리 치과, 검색하면 몇 번째에 나오는지 무료로 확인해 드립니다','h3', [
-      blk('c_text', { t:'이런 것까지 봅니다', d:'검색봇과 AI가 읽는 원본 화면, 페이지별 검색 정보, 네이버 플레이스와 지도 정보, 모바일 화면, 상담 신청 동선까지\n실제 화면을 기준으로 확인하고 고칠 점을 정리해 드립니다.' }),
-      blk('c_consult', { lab:'', t:'먼저 스스로 확인해 보세요', s:'두 개 이상 해당된다면 지금 손봐야 합니다', items:MD_CHECK.map(([tg,q,a]) => ({ tg, q, a, href:'#top' })) })
-    ], '치과 홈페이지 · 검색 노출 무료 진단 | 모두의마케팅', '검색엔진·AI 검색 노출, 네이버 플레이스 정보, 모바일 화면, 상담 동선까지 치과 홈페이지를 무료로 진단해 드립니다.'),
-    page('faq','자주 묻는 질문','제작 안내','FAQ','계약 전에 많이 물어보시는 것들','h2', [
-      faq('자주 묻는 질문', MD_FAQ)
-    ], '자주 묻는 질문 | 모두의마케팅', '치과 홈페이지 제작 기간, 비용, 착수금, 6개월 무료 수정 범위, 키워드 노출, 전담 담당자 등 자주 묻는 질문을 모았습니다.'),
-    { id:'pg-contact', slug:'contact', title:'상담 신청 · 오시는 길', seoTitle:'상담 신청 · 오시는 길 | 모두의마케팅', seoDesc:'모두의마케팅 상담 신청과 연락처, 오시는 길 안내입니다.',
-      blocks:[blk('c_subhero', { img:MD('h1'), en:'CONTACT', t:'상담 신청 · 오시는 길', d:'원장님 치과로 직접 찾아뵙고 상담합니다', crumb:'HOME  >  상담 신청  >  상담 신청 · 오시는 길' }), blk('c_location', { lab:'', t:'상담 신청 · 오시는 길' })] }
-  ];
-  c.site.nav = [
-    { label:'회사 소개', href:'p:pg-about', children:[] },
-    { label:'서비스', href:'p:pg-web', children:[['홈페이지 제작','web'],['검색 노출 (SEO · AEO · GEO)','seo'],['키워드 · 플레이스 관리','place'],['6개월 무료 수정','care']].map(([label,p]) => ({ label, href:'p:pg-'+p, children:[] })) },
-    { label:'제작 안내', href:'p:pg-process', children:[['제작 과정 · 계약','process'],['제작 사례','portfolio'],['무료 진단','diagnosis'],['자주 묻는 질문','faq']].map(([label,p]) => ({ label, href:'p:pg-'+p, children:[] })) },
-    { label:'상담 신청', href:'p:pg-contact', children:[] }
-  ];
+  c.pages = [home];
+  c.site.nav = [];
   return c;
 }
 const MD_SAMPLES = [['g05','분과협진 종합형'],['g06','프리미엄 심미형'],['g07','풀페이지 브랜드형'],['g08','대형병원형'],['g09','진료과 중심형'],['g10','동네 친근형'],['g04','D2 Dental 치과기공소'],['g13','DENTAL MBTI 상담 포털']];
@@ -3957,7 +3922,7 @@ const MD_FAQ = [
   ['사진이 없어도 제작할 수 있나요?','첫 미팅에서 보유 자료를 확인하고, 필요한 원내 사진 촬영 범위를 함께 정합니다.'],
   ['기존 홈페이지 주소를 그대로 쓸 수 있나요?','네. 기존 도메인을 연결하고 예전 주소로 들어온 방문자도 새 페이지로 이어지도록 설정합니다.']
 ];
-SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:6, note:'개선 후 화면 자동 스크롤, 첫 섹션 제목 수정 / 브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });
+SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:7, note:'한 페이지로 정리(메뉴·서브 페이지 삭제), 제작 화면 파노라마 / 개선 후 화면 자동 스크롤, 첫 섹션 제목 수정 / 브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });
 
 /* =====================================================================
    샘플 포트폴리오 01~06 — e-스타치과 실제 제작에서 검증된 구성을 일반 샘플로
