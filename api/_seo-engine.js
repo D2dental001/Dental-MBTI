@@ -518,15 +518,16 @@ async function naverExposure(input, result, env) {
   if (!qs.length) return { enabled: true, rows: [], note: '지역명이나 키워드를 입력해야 검색 순위를 확인할 수 있습니다.' };
   const target = result.mode === 'blog' ? { blog: result.finalUrl.split('/').pop().toLowerCase() } : { host: hostKey(new URL(result.finalUrl).hostname) };
   const api = async (kind, q, display) => {
-    const r = await fetch(`https://openapi.naver.com/v1/search/${kind}.json?query=${encodeURIComponent(q)}&display=${display}`, { headers: { 'X-Naver-Client-Id': id, 'X-Naver-Client-Secret': secret } });
-    if (!r.ok) throw new Error('네이버 검색 API 오류 ' + r.status);
+    // NAVER API HUB(네이버 클라우드 플랫폼) — 기존 개발자센터 검색 API의 이전처
+    const r = await fetch(`https://naverapihub.apigw.ntruss.com/search/v1/${kind}?query=${encodeURIComponent(q)}&display=${display}`, { headers: { 'X-NCP-APIGW-API-KEY-ID': id, 'X-NCP-APIGW-API-KEY': secret } });
+    if (!r.ok) throw new Error(r.status === 429 ? '네이버 검색 API 하루 호출 한도를 넘었습니다.' : r.status === 401 || r.status === 403 ? '네이버 API HUB 인증에 실패했습니다(키 또는 검색 API 선택 확인).' : '네이버 검색 API 오류 ' + r.status);
     return (await r.json()).items || [];
   };
   const out = [];
   for (const q of qs) {
     const row = { query: q };
     try {
-      if (target.host) { const w = await api('webkr', q, 30); const i = w.findIndex(x => { try { return hostKey(new URL(x.link).hostname) === target.host; } catch (e) { return false; } }); row.web = i >= 0 ? i + 1 : null; }
+      if (target.host) { const w = await api('webkr', q, 50); const i = w.findIndex(x => { try { return hostKey(new URL(x.link).hostname) === target.host; } catch (e) { return false; } }); row.web = i >= 0 ? i + 1 : null; }
       const b = await api('blog', q, 100);
       const bi = target.blog ? b.findIndex(x => /blog\.naver\.com\/([^/?]+)/i.test(x.bloggerlink || x.link) && (x.bloggerlink || x.link).toLowerCase().includes('/' + target.blog)) : -1;
       row.blog = target.blog ? (bi >= 0 ? bi + 1 : null) : undefined;

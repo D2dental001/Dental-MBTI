@@ -276,7 +276,7 @@ function show(r){
   let exHtml, exPrint = true;
   if (ex.enabled && ex.rows && ex.rows.length) {
     const nm = r.input.name;
-    const isSite = r.mode === 'site', lim = isSite ? 30 : 100;
+    const isSite = r.mode === 'site', lim = isSite ? 50 : 100;
     const rows = ex.rows.map(x => {
       if (x.error) return `<tr><td>${esc(x.query)}</td><td colspan="3" style="color:var(--D)">${esc(x.error)}</td></tr>`;
       const rk = !nm ? '<span style="color:var(--soft)">상호명 미입력</span>' : x.place ? `<span class="badge" style="background:${x.place <= 3 ? 'var(--A)' : 'var(--B)'}">${x.place}위</span>` : '<span class="badge" style="background:var(--D)">5위 밖</span>';
