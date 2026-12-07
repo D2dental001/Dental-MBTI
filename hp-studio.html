@@ -292,7 +292,7 @@ function mapBox(c){
 
 function formHTML(c, R, opt={}){
   const msg = opt.msg !== false;
-  return `<form class="cform" action="https://formsubmit.co/${esc(c.email)}" method="POST" data-mail="${esc(c.email)}">
+  return `<form class="cform" action="https://formsubmit.co/${esc(c.email)}" method="POST" data-mail="${esc(c.email)}"${c.formApi?` data-api="${esc(c.formApi)}"`:''}>
     <input type="hidden" name="_subject" value="[${esc(c.name)}] 홈페이지 상담 문의">
     <input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false">
     <input type="text" name="_honey" style="display:none">
@@ -353,7 +353,7 @@ var tg=document.querySelector('.nav-tg');tg&&tg.addEventListener('click',functio
 document.querySelectorAll('.hd nav a').forEach(function(a){a.addEventListener('click',function(){document.body.classList.remove('nav-open')})});
 var pv=document.querySelector('.pv');document.querySelectorAll('.pv-open').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();pv&&pv.classList.add('on')})});
 pv&&pv.querySelector('button').addEventListener('click',function(){pv.classList.remove('on')});
-document.querySelectorAll('.cform').forEach(function(f){f.addEventListener('submit',function(e){if(E){e.preventDefault();return}if(!f.dataset.mail){e.preventDefault();alert('문의 수신 이메일이 아직 설정되지 않았습니다.')}})});
+document.querySelectorAll('.cform').forEach(function(f){f.addEventListener('submit',function(e){if(E){e.preventDefault();return}if(f.dataset.api){e.preventDefault();var o={};new FormData(f).forEach(function(v,k){if(k.charAt(0)!=='_'&&String(v).trim()&&!/선택$/.test(v))o[k]=String(v)});var hp=f.querySelector('[name=_honey]');var b=f.querySelector('button[type=submit],button:not([type])');if(b){b.disabled=true;b.dataset.t=b.textContent;b.textContent='보내는 중…'}fetch(f.dataset.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:o,_honey:hp?hp.value:''})}).then(function(r){if(!r.ok)throw 0;alert('신청이 접수되었습니다. 담당자가 빠르게 연락드리겠습니다.');f.reset()}).catch(function(){alert('전송에 실패했습니다. 잠시 후 다시 시도하시거나 전화로 문의해 주세요.')}).then(function(){if(b){b.disabled=false;b.textContent=b.dataset.t}});return}if(!f.dataset.mail){e.preventDefault();alert('문의 수신 이메일이 아직 설정되지 않았습니다.')}})});
 var hd=document.querySelector('.hd');if(hd){var fn=function(){hd.classList.toggle('scrolled',(window.scrollY||document.documentElement.scrollTop)>40)};addEventListener('scroll',fn,{passive:true});fn()}
 document.querySelectorAll('.totop').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();scrollTo({top:0,behavior:'smooth'})})});
 document.querySelectorAll('[data-modal]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();var m=document.getElementById(b.dataset.modal);m&&m.classList.add('on')})});
@@ -1412,7 +1412,7 @@ function init(root){
   setInterval(function(){if(document.hidden||u.matches(':hover'))return;var l=u.lastElementChild;u.querySelectorAll('li.new').forEach(function(x){x.classList.remove('new')});u.insertBefore(l,u.firstElementChild);void l.offsetWidth;l.classList.add('new')},+u.dataset.roll||3400)});
  root.querySelectorAll('.rv').forEach(function(el){io?io.observe(el):el.classList.add('in')});
  root.querySelectorAll('.pv-open').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var pv=document.querySelector('.pv');pv&&pv.classList.add('on')})});
- root.querySelectorAll('.cform').forEach(function(f){f.addEventListener('submit',function(e){if(E){e.preventDefault();return}if(!f.dataset.mail){e.preventDefault();alert('문의 수신 이메일이 아직 설정되지 않았습니다.')}})});
+ root.querySelectorAll('.cform').forEach(function(f){f.addEventListener('submit',function(e){if(E){e.preventDefault();return}if(f.dataset.api){e.preventDefault();var o={};new FormData(f).forEach(function(v,k){if(k.charAt(0)!=='_'&&String(v).trim()&&!/선택$/.test(v))o[k]=String(v)});var hp=f.querySelector('[name=_honey]');var b=f.querySelector('button[type=submit],button:not([type])');if(b){b.disabled=true;b.dataset.t=b.textContent;b.textContent='보내는 중…'}fetch(f.dataset.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:o,_honey:hp?hp.value:''})}).then(function(r){if(!r.ok)throw 0;alert('신청이 접수되었습니다. 담당자가 빠르게 연락드리겠습니다.');f.reset()}).catch(function(){alert('전송에 실패했습니다. 잠시 후 다시 시도하시거나 전화로 문의해 주세요.')}).then(function(){if(b){b.disabled=false;b.textContent=b.dataset.t}});return}if(!f.dataset.mail){e.preventDefault();alert('문의 수신 이메일이 아직 설정되지 않았습니다.')}})});
  root.querySelectorAll('[data-modal]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();if(E&&e.target.closest('[data-k]'))return;var m=document.getElementById(b.dataset.modal);m&&m.classList.add('on')})});
 }
 var io='IntersectionObserver'in window&&!E?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12}):null;
@@ -2573,7 +2573,7 @@ ${S.v('qbarHideEmpty') && !S.v('bal_blog') ? '' : `<a class="q" href="${S.v('bal
 <main id="top">${body}</main>
 <footer class="ft"><div class="wrap"><div class="fl">${S.v('logo') ? S.i('logo','',S.raw('name')||'logo') : balMark(S,'')}<b>${S.t('name')}</b></div><div><p class="lk">이용약관 &nbsp;·&nbsp; <a href="#privacy" class="pv-open">개인정보처리방침</a></p><p>${S.t('biz')}</p><p style="margin-top:10px">COPYRIGHT © ${S.t('nameEn')}. ALL RIGHTS RESERVED.</p></div></div></footer>
 <div class="lbar"><button type="button" class="x" onclick="document.body.classList.toggle('lbar-off')">빠른상담</button>
-<form class="cform" action="https://formsubmit.co/${esc(ctx.site.email)}" method="POST" data-mail="${esc(ctx.site.email)}"><input type="hidden" name="_subject" value="[${esc(ctx.site.name)}] 빠른 상담 신청"><input type="hidden" name="_captcha" value="false">
+<form class="cform" action="https://formsubmit.co/${esc(ctx.site.email)}" method="POST" data-mail="${esc(ctx.site.email)}"${ctx.site.formApi?` data-api="${esc(ctx.site.formApi)}"`:''}><input type="hidden" name="_subject" value="[${esc(ctx.site.name)}] 빠른 상담 신청"><input type="hidden" name="_captcha" value="false">
 <span class="ttl">빠른 상담 신청<small>Quick Consultation</small></span><input name="이름" placeholder="이름" required><input name="연락처" placeholder="연락처" required>
 <select name="상담분야" class="dd"><option>상담 분야 선택</option>${(S.v('formTopics')||'라미네이트,치아미백,잇몸 · 심미,신경치료 · 자연치아,턱관절 · 보톡스,기타').split(',').map(x=>`<option>${esc(x.trim())}</option>`).join('')}</select>
 <label><input type="checkbox" required> 개인정보 수집 동의 <a href="#privacy" class="pv-open">보기</a></label><button type="submit">상담 신청</button></form></div>
@@ -3883,13 +3883,13 @@ const MD = n => 'asset:modoo/' + n;
 function modooContent(){
   const c = defaultContent('luxe');
   Object.assign(c.site, {
-    _seed:'modoo', _seedVer:14, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
-    phone:'1668-2845', email:'soju0104@naver.com', formChoice:'노출 현황 무료 점검,홈페이지 견적 신청', address:'서울시 금천구 가산디지털1로 2, 514호 (우림라이온스밸리2차, 가산동)', fax:'02-2135-2864', traffic:'', hours:'평일 09:00 - 18:00\n토·일·공휴일 휴무',
+    _seed:'modoo', _seedVer:16, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
+    phone:'1668-2845', email:'soju0104@naver.com', formChoice:'노출 현황 무료 점검,홈페이지 견적 신청', formApi:'https://modoomarketing.co.kr/api/contact', address:'서울시 금천구 가산디지털1로 2, 514호 (우림라이온스밸리2차, 가산동)', fax:'02-2135-2864', traffic:'', hours:'평일 09:00 - 18:00\n토·일·공휴일 휴무',
     kakao:'', youtube:'', biz:'모두의마케팅은 (주)디투덴탈의 치과 마케팅 브랜드입니다.\n(주)디투덴탈  |  CEO 조주현  |  사업자등록번호 760-81-03302\n서울시 금천구 가산디지털1로 2, 514호 (우림라이온스밸리2차, 가산동)\nTEL 1668-2845  |  FAX 02-2135-2864\nE-MAIL d2@d2dental.co.kr',
     metaTitle:'모두의마케팅 | 치과 홈페이지 제작 · 검색 노출 · 네이버 플레이스 관리',
     metaDesc:'덴탈업계 15년 경력. 치과 홈페이지 제작부터 네이버 · 구글 · AI 검색 노출, 네이버 플레이스 정보 정비까지 한 곳에서 책임집니다. 거래처별 전담 담당자, 홈페이지 제작 후 6개월간 무료 수정.',
     form_btn:'신청하기', bal_cta:'무료 점검 · 견적 신청', logo:'asset:modoo/logoW', logoLight:'asset:modoo/logoC', logoH:'46', bal_cta2:'', bal_book:'', bal_blog:'',
-    ldType:'ProfessionalService', luxeTone:'d2', bal_mark:'M', qbarHideEmpty:1, qLoc:'p:pg-contact', qLocLabel:'상담신청', mbAlt:'p:pg-diagnosis', mbAltLabel:'무료 진단', formTopics:'노출 현황 무료 점검,홈페이지 견적 신청', altNames:'모두의 마케팅, MODOO MARKETING', areaServed:'', siteUrl:''
+    ldType:'ProfessionalService', luxeTone:'d2', bal_mark:'M', qbarHideEmpty:1, qLoc:'p:pg-contact', qLocLabel:'상담신청', mbAlt:'p:pg-diagnosis', mbAltLabel:'무료 진단', formTopics:'노출 현황 무료 점검,홈페이지 견적 신청', altNames:'모두의 마케팅, MODOO MARKETING', areaServed:'', siteUrl:'https://modoomarketing.co.kr'
   });
   const home = c.pages[0], by = t => home.blocks.find(b => b.type === t);
   by('lhero').data.slides = [
@@ -3990,7 +3990,7 @@ const MD_FAQ = [
   ['사진이 없어도 제작할 수 있나요?','첫 미팅에서 보유 자료를 확인하고, 필요한 원내 사진 촬영 범위를 함께 정합니다.'],
   ['기존 홈페이지 주소를 그대로 쓸 수 있나요?','네. 기존 도메인을 연결하고 예전 주소로 들어온 방문자도 새 페이지로 이어지도록 설정합니다.']
 ];
-SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:14, note:'원고 대필 문구 수정 / 첫 섹션 제목, 슬림 견적 합계 문구 수정 / 모바일 카드 영역 압축 / 슬림한 견적 비교 영역, 가성비 견적 강조 / 무료 점검 · 견적 신청 선택, 신청서 수신 메일 설정 / (주)디투덴탈 회사 정보, 점검 버튼 강조 / 치과 이름 흐림 처리, 파노라마를 최근 포트폴리오로 교체, 샘플 이름 변경 / 한 페이지로 정리(메뉴·서브 페이지 삭제), 제작 화면 파노라마 / 개선 후 화면 자동 스크롤, 첫 섹션 제목 수정 / 브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });
+SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:16, note:'신청서 메일을 자체 서버로 발송 / 홈페이지 주소 modoomarketing.co.kr / 원고 대필 문구 수정 / 첫 섹션 제목, 슬림 견적 합계 문구 수정 / 모바일 카드 영역 압축 / 슬림한 견적 비교 영역, 가성비 견적 강조 / 무료 점검 · 견적 신청 선택, 신청서 수신 메일 설정 / (주)디투덴탈 회사 정보, 점검 버튼 강조 / 치과 이름 흐림 처리, 파노라마를 최근 포트폴리오로 교체, 샘플 이름 변경 / 한 페이지로 정리(메뉴·서브 페이지 삭제), 제작 화면 파노라마 / 개선 후 화면 자동 스크롤, 첫 섹션 제목 수정 / 브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });
 
 /* =====================================================================
    샘플 포트폴리오 01~06 — e-스타치과 실제 제작에서 검증된 구성을 일반 샘플로

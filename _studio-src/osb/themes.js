@@ -60,7 +60,7 @@ function mapBox(c){
 
 function formHTML(c, R, opt={}){
   const msg = opt.msg !== false;
-  return `<form class="cform" action="https://formsubmit.co/${esc(c.email)}" method="POST" data-mail="${esc(c.email)}">
+  return `<form class="cform" action="https://formsubmit.co/${esc(c.email)}" method="POST" data-mail="${esc(c.email)}"${c.formApi?` data-api="${esc(c.formApi)}"`:''}>
     <input type="hidden" name="_subject" value="[${esc(c.name)}] 홈페이지 상담 문의">
     <input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false">
     <input type="text" name="_honey" style="display:none">
@@ -121,7 +121,7 @@ var tg=document.querySelector('.nav-tg');tg&&tg.addEventListener('click',functio
 document.querySelectorAll('.hd nav a').forEach(function(a){a.addEventListener('click',function(){document.body.classList.remove('nav-open')})});
 var pv=document.querySelector('.pv');document.querySelectorAll('.pv-open').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();pv&&pv.classList.add('on')})});
 pv&&pv.querySelector('button').addEventListener('click',function(){pv.classList.remove('on')});
-document.querySelectorAll('.cform').forEach(function(f){f.addEventListener('submit',function(e){if(E){e.preventDefault();return}if(!f.dataset.mail){e.preventDefault();alert('문의 수신 이메일이 아직 설정되지 않았습니다.')}})});
+document.querySelectorAll('.cform').forEach(function(f){f.addEventListener('submit',function(e){if(E){e.preventDefault();return}if(f.dataset.api){e.preventDefault();var o={};new FormData(f).forEach(function(v,k){if(k.charAt(0)!=='_'&&String(v).trim()&&!/선택$/.test(v))o[k]=String(v)});var hp=f.querySelector('[name=_honey]');var b=f.querySelector('button[type=submit],button:not([type])');if(b){b.disabled=true;b.dataset.t=b.textContent;b.textContent='보내는 중…'}fetch(f.dataset.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:o,_honey:hp?hp.value:''})}).then(function(r){if(!r.ok)throw 0;alert('신청이 접수되었습니다. 담당자가 빠르게 연락드리겠습니다.');f.reset()}).catch(function(){alert('전송에 실패했습니다. 잠시 후 다시 시도하시거나 전화로 문의해 주세요.')}).then(function(){if(b){b.disabled=false;b.textContent=b.dataset.t}});return}if(!f.dataset.mail){e.preventDefault();alert('문의 수신 이메일이 아직 설정되지 않았습니다.')}})});
 var hd=document.querySelector('.hd');if(hd){var fn=function(){hd.classList.toggle('scrolled',(window.scrollY||document.documentElement.scrollTop)>40)};addEventListener('scroll',fn,{passive:true});fn()}
 document.querySelectorAll('.totop').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();scrollTo({top:0,behavior:'smooth'})})});
 document.querySelectorAll('[data-modal]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();var m=document.getElementById(b.dataset.modal);m&&m.classList.add('on')})});
