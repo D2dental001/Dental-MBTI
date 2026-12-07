@@ -203,7 +203,15 @@ async function analyzeSite(input) {
   const { region, keywords, industry, name } = input;
   const ind = INDUSTRY[industry] || INDUSTRY.other;
   let start = input.url;
-  const home = await get(start);
+  // 보안 확인(봇 차단) 화면인지: 내용 없이 쿠키 설정·이동 스크립트만 있는 짧은 페이지
+  const isChallenge = r => r && r.ok && r.body.length < 6000 && !/<title\b[^>]*>[^<]{2,}/i.test(r.body) && strip(clean(r.body.replace(/<script\b[\s\S]*?<\/script>/gi, ''))).length < 50 && /<script/i.test(r.body);
+  let home = await get(start);
+  if (isChallenge(home)) {
+    // 검색봇에게 보여주는 화면을 확인 (네이버 검색봇 기준)
+    const again = await get(start, { ua: 'Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)' });
+    if (isChallenge(again) || !again.ok) { const e = new Error('이 사이트는 보안 확인(봇 차단) 화면을 먼저 띄워 내용을 받지 못했습니다. 호스팅 업체의 보안 설정 때문이며, 실제 검색봇도 같은 화면을 받는다면 검색 노출에 문제가 생길 수 있습니다. 잠시 뒤 다시 시도해 주세요.'); e.code = 'BLOCK'; throw e; }
+    home = again; home.viaBot = true;
+  }
   if (!home.ok) {
     const reason = home.status ? `서버가 ${home.status} 응답을 보냈습니다.` : (home.error || '접속하지 못했습니다.');
     const e = new Error('홈페이지를 열지 못했습니다: ' + reason); e.code = 'FETCH'; throw e;
@@ -249,8 +257,9 @@ async function analyzeSite(input) {
   for (const s of sitemapUrls.slice(0, 200)) { const k = s.replace(/\/$/, ''); try { if (!seen.has(k) && hostKey(new URL(s).hostname) === hk && rel(s) > 0) { seen.add(k); cand.push(s); } } catch (e) {} }
   const ranked = cand.slice(0, 80).map((u, i) => ({ u, i, r: rel(u) })).sort((a, b) => b.r - a.r || a.i - b.i);
   const subUrls = [...ranked.filter(x => x.r === 2).slice(0, 4), ...ranked.filter(x => x.r < 2).slice(0, MAX_SUBPAGES)].map(x => x.u).filter((u, i, a) => a.indexOf(u) === i).slice(0, MAX_SUBPAGES);
-  const subs = (await Promise.all(subUrls.map(u => get(u, { timeout: 7000 }).catch(() => null))))
-    .filter(r => r && r.ok && /<html|<body|<title/i.test(r.body || '')).map(r => parsePage(r.body, r.url));
+  const subUA = home.viaBot ? 'Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)' : UA;
+  const subs = (await Promise.all(subUrls.map(u => get(u, { timeout: 7000, ua: subUA }).catch(() => null))))
+    .filter(r => r && r.ok && /<html|<body|<title/i.test(r.body || '') && !isChallenge(r)).map(r => parsePage(r.body, r.url));
   const pages = [H, ...subs];
   const allText = pages.map(p => [p.title, p.desc, p.h1.join(' '), p.h2.join(' '), p.h3.join(' '), p.text].join(' ')).join(' ');
   const headsAll = pages.map(p => [...p.h1, ...p.h2, ...p.h3].join(' ')).join(' ');
@@ -266,7 +275,7 @@ async function analyzeSite(input) {
       'https 보안 주소를 쓰고, http로 들어와도 https로 자동 이동합니다.',
       finalUrl.protocol === 'https:' ? 'https는 쓰지만 http 주소로 들어오면 https로 넘어가지 않습니다.' : '보안 연결(https)을 쓰지 않아 브라우저에 "주의 요함"이 뜨고 검색 평가에서 불리합니다.',
       'SSL 인증서를 적용하고 http → https 자동 이동을 설정합니다.'),
-    chk('응답 속도', 10, home.ms <= 1500 ? 1 : home.ms <= 3000 ? 0.6 : 0.2, `메인 페이지가 ${(home.ms / 1000).toFixed(1)}초 만에 응답합니다.`, `메인 페이지 응답에 ${(home.ms / 1000).toFixed(1)}초가 걸립니다(권장 1.5초 이내).`, '이미지 용량을 줄이고 호스팅 속도를 점검합니다.'),
+    chk('응답 속도', 10, home.ms <= 1500 ? 1 : home.ms <= 3000 ? 0.6 : 0.2, `메인 페이지가 ${home.ms < 100 ? '0.1초 이내에' : (home.ms / 1000).toFixed(1) + '초 만에'} 응답합니다.`, `메인 페이지 응답에 ${(home.ms / 1000).toFixed(1)}초가 걸립니다(권장 1.5초 이내).`, '이미지 용량을 줄이고 호스팅 속도를 점검합니다.'),
     chk('검색봇 차단 여부(robots.txt)', 20, blockedSearch.length ? 0 : 1, robotsTxt ? 'robots.txt가 구글·네이버 검색봇을 막지 않습니다.' : 'robots.txt가 없어 기본적으로 모든 검색봇이 들어올 수 있습니다.', `robots.txt가 ${blockedSearch.join(', ')} 검색봇을 사이트 전체에서 막고 있습니다. 검색에 나오지 않는 직접 원인입니다.`, 'robots.txt의 "Disallow: /" 규칙을 지웁니다.'),
     chk('검색 등록 차단(noindex) 없음', 15, noindex ? 0 : 1, '페이지에 "검색 등록 금지(noindex)" 표시가 없습니다.', '페이지에 "검색 등록 금지(noindex)" 표시가 있어 검색 결과에 나오지 않습니다.', 'meta robots의 noindex를 지웁니다.'),
     chk('사이트맵(sitemap.xml)', 15, sitemapOk ? 1 : 0, `사이트맵에 ${sitemapUrls.length}개 주소가 등록되어 있어 검색봇이 페이지를 빠짐없이 찾습니다.`, '사이트맵(sitemap.xml)이 없어 검색봇이 하위 페이지를 놓칠 수 있습니다.', 'sitemap.xml을 만들고 구글 서치콘솔·네이버 서치어드바이저에 제출합니다.'),

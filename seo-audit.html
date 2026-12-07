@@ -102,20 +102,50 @@
     .rhead{grid-template-columns:1fr} .ind-grid{grid-template-columns:1fr} .grid{grid-template-columns:1fr}
   }
   @media print{
-    @page{size:A4;margin:12mm}
-    body{background:#fff}
+    @page{size:A4;margin:10mm 11mm}
+    html,body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{padding:0;font-size:11px}
     .top,.form,.side,.noprint{display:none!important}
     .wrap{display:block;padding:0;max-width:none}
     #result{display:block!important}
-    .card{box-shadow:none;border:0;padding:0}
-    .rhead{grid-template-columns:190px 1fr 260px;gap:16px}
-    .ind-grid{grid-template-columns:1fr 1fr;gap:10px}
-    .ind{break-inside:avoid;padding:12px 14px}
+    .card{box-shadow:none;border:0;padding:0;border-radius:0}
+    .printhead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
+    .printhead b{font-size:17px} .printhead span{font-size:11px;color:var(--soft)}
+    .rhead{grid-template-columns:150px 1fr 230px;gap:14px;break-inside:avoid}
+    .ring{width:140px;height:140px}
+    .ring svg{width:140px;height:140px}
+    .ring .num b{font-size:40px}
+    .ring .num span{font-size:11px}
+    .ring .num .badge{height:20px;font-size:11px}
+    .rmeta h2{font-size:17px;margin-bottom:3px}
+    .rmeta .u{font-size:10.5px}
+    .rmeta .tags{margin:6px 0 8px}
+    .rmeta .tags span{font-size:10.5px;padding:2px 8px}
+    .sum{font-size:12px;line-height:1.6}
+    .rhead svg[role=img]{max-width:230px!important}
+    /* 지표 카드: 2단으로 위에서부터 빈틈없이 채움 (카드 사이에서 페이지가 나뉘어도 문장 중간은 안 끊김) */
+    .ind-grid{display:block;column-count:2;column-gap:12px;margin-top:10px}
+    .ind{display:inline-block;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:10px;break-inside:auto}
+    .ind .h{break-after:avoid}
+    .ind .h h3{font-size:13.5px}
+    .ind .h .sc{font-size:19px}
+    .ind .h .badge{height:20px;min-width:24px;font-size:11px;padding:0 7px}
+    .ind .d{font-size:10.5px;margin:3px 0 6px;line-height:1.45}
+    .bar{height:5px}
+    .why{margin-top:7px}
+    .why h4{font-size:11px;margin-bottom:4px}
+    .why ul{gap:3px}
+    .why li{font-size:10.8px;line-height:1.5;padding-left:16px;break-inside:avoid}
+    .why li .tip{font-size:10.3px;margin-top:1px}
     .why .more{display:none}
-    .printhead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:16px}
-    .printhead b{font-size:20px} .printhead span{font-size:12px;color:var(--soft)}
-    .printfoot{display:block;margin-top:18px;font-size:11px;color:var(--soft);border-top:1px solid var(--line);padding-top:8px}
-    .sec{break-inside:auto}
+    .sec{margin-top:10px}
+    .sec h3{font-size:13px;margin-bottom:6px;break-after:avoid}
+    .note{font-size:10.5px;padding:8px 10px}
+    table{font-size:10.3px}
+    th,td{padding:4px 6px}
+    tr{break-inside:avoid}
+    td.u{max-width:230px}
+    .printfoot{display:block;margin-top:10px;font-size:9.5px;color:var(--soft);border-top:1px solid var(--line);padding-top:6px;break-before:avoid}
   }
 </style>
 </head>
