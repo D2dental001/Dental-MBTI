@@ -338,7 +338,15 @@ const LUXE_TONES = {
   d2: { map: [
     ["'Noto Serif KR',serif","'Pretendard',-apple-system,sans-serif"],["'Cormorant Garamond',serif","'Pretendard',-apple-system,sans-serif"],['font-style:italic','font-style:normal'],
     ['#c9a876','#1eae9f'],['#b89565','#17968a'],['#d8c19a','#8ad8cf'],['#e3c995','#9fe3d9'],['#b8975a','#17968a'],['rgba(216,193,154,','rgba(138,216,207,'],['rgba(201,168,118,','rgba(30,174,159,']
-  ], css: `.t-luxe .lv .more{position:relative;margin-top:30px;padding:19px 46px 19px 40px;border:0;border-radius:60px;background:#1eae9f;color:#fff;font-size:18px;font-weight:700;letter-spacing:-.01em;box-shadow:0 10px 30px rgba(30,174,159,.45)}
+  ], css: `@media(max-width:900px){.t-luxe .bs .cform{grid-template-columns:1fr!important}}
+.t-luxe .bs .cform .fch{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:4px}
+.t-luxe .bs .cform .fch label{position:relative;cursor:pointer}
+.t-luxe .bs .cform .fch input{position:absolute;opacity:0;width:1px;height:1px}
+.t-luxe .bs .cform .fch span{display:block;text-align:center;padding:18px 10px;border:1.5px solid rgba(255,255,255,.22);border-radius:12px;font-size:17px;font-weight:700;color:#d9d2c6;transition:.2s}
+.t-luxe .bs .cform .fch input:checked+span{background:#1eae9f;border-color:#1eae9f;color:#fff;box-shadow:0 8px 24px rgba(30,174,159,.35)}
+.t-luxe .bs .cform .fch input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:900px){.t-luxe .bs .cform .fch span{font-size:15px;padding:15px 6px}}
+.t-luxe .lv .more{position:relative;margin-top:30px;padding:19px 46px 19px 40px;border:0;border-radius:60px;background:#1eae9f;color:#fff;font-size:18px;font-weight:700;letter-spacing:-.01em;box-shadow:0 10px 30px rgba(30,174,159,.45)}
 .t-luxe .lv .more:after{content:'→';display:inline-block;margin-left:12px;transition:transform .3s}
 .t-luxe .lv .more:hover{background:#22c2b1;color:#fff;transform:translateY(-2px)}.t-luxe .lv .more:hover:after{transform:translateX(5px)}
 .t-luxe .lv .more:before{content:'';position:absolute;inset:-6px;border-radius:66px;border:2px solid rgba(30,174,159,.55);animation:mdPulse 2.4s ease-out infinite;pointer-events:none}

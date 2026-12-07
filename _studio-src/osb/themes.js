@@ -64,6 +64,7 @@ function formHTML(c, R, opt={}){
     <input type="hidden" name="_subject" value="[${esc(c.name)}] 홈페이지 상담 문의">
     <input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false">
     <input type="text" name="_honey" style="display:none">
+    ${c.formChoice ? `<div class="fch" role="radiogroup" aria-label="신청 구분">${String(c.formChoice).split(',').map((x,i)=>`<label><input type="radio" name="신청구분" value="${esc(x.trim())}"${i?'':' checked'} required><span>${esc(x.trim())}</span></label>`).join('')}</div>` : ''}
     <input name="이름" placeholder="이름" required>
     <input name="연락처" placeholder="연락처 (010-0000-0000)" required>
     ${opt.select ? `<select name="상담분야"><option>상담분야 선택</option><option>임플란트</option><option>치아교정</option><option>라미네이트</option><option>치아미백</option><option>일반진료</option></select>`:''}
