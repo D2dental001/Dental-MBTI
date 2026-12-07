@@ -640,6 +640,15 @@
     .cb-grid{ grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); }
   }
   @media (prefers-reduced-motion:reduce){ .cb-grid, .cb-card, .cb-ph img.main, .cb-modal{ transition:none; animation:none; } }
+
+  /* ----- 체험 보호 모드 (만료일이 걸린 체험 계정에서만 켜짐) ----- */
+  body.trial, body.trial *{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  body.trial input, body.trial textarea{ -webkit-user-select:text; user-select:text; }
+  body.trial img, body.trial video{ -webkit-user-drag:none; user-drag:none; }
+  #trial-wm{ position:fixed; inset:0; z-index:2147483000; pointer-events:none; background-repeat:repeat; }
+  #trial-chip{ position:fixed; left:14px; bottom:12px; z-index:2147483001; pointer-events:none; font-size:12px; letter-spacing:.01em;
+    padding:6px 12px; border-radius:999px; background:rgba(13,18,20,.78); color:#d9bd8a; border:1px solid rgba(217,189,138,.45); }
+  @media print{ body.trial{ display:none !important; } }
 </style>
 </head>
 <body>
@@ -1014,6 +1023,7 @@
 
     await sbClaimSession(profile.id);
     currentRole = profile.role;
+    trialGuardOn(profile);
     guardTimer = sbStartGuard('index.html');
     restoreBtn();
 
@@ -1025,8 +1035,47 @@
     }
   }
 
+  // ---- 체험 보호 모드: 워터마크 + 우클릭/복사/저장/인쇄 차단 (만료일이 있는 체험 계정만) ----
+  let trialOn = false, trialHandlersSet = false;
+  function trialGuardOn(profile){
+    if (!profile || !profile.expires_at || profile.role === 'admin') { trialGuardOff(); return; }
+    trialOn = true;
+    document.body.classList.add('trial');
+    const d = new Date(profile.expires_at);
+    const until = (d.getMonth()+1) + '/' + d.getDate();
+    const who = String(profile.clinic_name || profile.email || '체험').replace(/[<>&"']/g,'');
+    const label = '체험용 · ' + who + ' · ~' + until;
+    const t = (x,y,fill) => '<text x="'+x+'" y="'+y+'" font-family="sans-serif" font-size="17" font-weight="600" fill="'+fill+'" transform="rotate(-24 '+x+' '+y+')">'+label+'</text>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="230">' + t(20,120,'rgba(0,0,0,.16)') + t(21,121,'rgba(255,255,255,.2)') + '</svg>';
+    let wm = document.getElementById('trial-wm');
+    if (!wm) { wm = document.createElement('div'); wm.id = 'trial-wm'; document.body.appendChild(wm); }
+    wm.style.backgroundImage = 'url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '")';
+    let chip = document.getElementById('trial-chip');
+    if (!chip) { chip = document.createElement('div'); chip.id = 'trial-chip'; document.body.appendChild(chip); }
+    chip.textContent = '체험판 · ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일까지 · 무단 복제·배포 금지';
+    if (trialHandlersSet) return;
+    trialHandlersSet = true;
+    const stop = e => { if (!trialOn) return; const t = e.target; if (t && t.closest && t.closest('input,textarea')) return; e.preventDefault(); };
+    ['contextmenu','dragstart','selectstart','copy','cut'].forEach(ev => document.addEventListener(ev, stop, true));
+    document.addEventListener('keydown', e => {
+      if (!trialOn) return;
+      const k = (e.key || '').toLowerCase(), c = e.ctrlKey || e.metaKey;
+      if (e.key === 'F12' || (c && ['s','u','p','c','a'].includes(k)) || (c && e.shiftKey && ['i','j','c'].includes(k))) {
+        const t = e.target; if (c && ['c','a'].includes(k) && t && t.closest && t.closest('input,textarea')) return;
+        e.preventDefault();
+      }
+    }, true);
+    window.addEventListener('beforeprint', () => { if (trialOn) document.body.classList.add('trial'); });
+  }
+  function trialGuardOff(){
+    trialOn = false;
+    document.body.classList.remove('trial');
+    ['trial-wm','trial-chip'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
+  }
+
   async function doLogout(){
     if (guardTimer) clearInterval(guardTimer);
+    trialGuardOff();
     await sb.auth.signOut();
     sessionStorage.removeItem('sb_session_id');
     document.getElementById('login-id').value = "";
@@ -1045,6 +1094,7 @@
     // logging back in a browser that still has an old Supabase token after logout elsewhere)
     if (!sessionStorage.getItem('sb_session_id')) return;
     currentRole = profile.role;
+    trialGuardOn(profile);
     guardTimer = sbStartGuard('index.html');
     if (profile.role === 'admin') {
       showView('view-admin-menu');
