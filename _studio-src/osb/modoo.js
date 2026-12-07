@@ -6,7 +6,7 @@ const MD = n => 'asset:modoo/' + n;
 function modooContent(){
   const c = defaultContent('luxe');
   Object.assign(c.site, {
-    _seed:'modoo', _seedVer:10, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
+    _seed:'modoo', _seedVer:11, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
     phone:'1668-2845', email:'soju0104@naver.com', formChoice:'노출 현황 무료 점검,홈페이지 견적 신청', address:'서울시 금천구 가산디지털1로 2, 514호 (우림라이온스밸리2차, 가산동)', fax:'02-2135-2864', traffic:'', hours:'평일 09:00 - 18:00\n토·일·공휴일 휴무',
     kakao:'', youtube:'', biz:'모두의마케팅은 (주)디투덴탈의 치과 마케팅 브랜드입니다.\n(주)디투덴탈  |  CEO 조주현  |  사업자등록번호 760-81-03302\n서울시 금천구 가산디지털1로 2, 514호 (우림라이온스밸리2차, 가산동)\nTEL 1668-2845  |  FAX 02-2135-2864\nE-MAIL d2@d2dental.co.kr',
     metaTitle:'모두의마케팅 | 치과 홈페이지 제작 · 검색 노출 · 네이버 플레이스 관리',
@@ -59,7 +59,10 @@ function modooContent(){
   hero.data.href = GO; point.data.href = GO;
   Object.assign(c.site, { qLoc:GO, qLocLabel:'점검 신청', mbAlt:GO, mbAltLabel:'무료 점검' });
   const pano = { id: bid(), type:'lpano', hidden:false, data:{ en:'', t:'수많은 치과 홈페이지가 저희 손을 거쳤습니다', s:'대형병원형부터 동네 치과까지, 진료 과목과 분위기에 맞춰 만들어 온 페이지들입니다', r1:MD('pano1'), r2:MD('pano2'), sec:'170' } };
-  const order = [hero, point, by('sig'), pano, fix, by('manifesto'), ai, by('tiles'), gal, steps, hfaq, CTA(), sms];
+  const price = { id: bid(), type:'lprice', hidden:false, data:{ t:'필요 없는 비용은 빼고,\n꼭 필요한 것만 담았습니다', s:'견적서를 나란히 놓고 보면 차이가 보입니다. 같은 홈페이지, 더 가벼운 견적', la:'홈페이지 견적서에 흔히 붙는 비용', lb:'모두의마케팅 슬림 견적', items:[
+    ['기획 · 컨설팅비','별도','0원','cut'],['원고 작성비','별도','기본 포함','in'],['검색 노출 세팅','별도 패키지','기본 포함','in'],['네이버 플레이스 · 지도 점검','별도','기본 포함','in'],['제작 후 수정','건마다 비용','6개월간 무료','in'],['매달 유지 관리비','매달 청구','없음','cut'],['서버 · 도메인 연장','매년 별도','연 5만원에 포함','in'],['영업 · 중개 수수료','견적에 포함','0원','cut']
+  ].map(([n,a,b,k]) => ({ n, a, b, k })), ta:'제작비 + 별도 항목 + 매달 관리비', tb:'제작비 하나, 그리고 연 5만원', st:'이 모든 관리가 기본 포함입니다', sc:'홈페이지 디자인 · 제작\n원고 작성\n검색엔진 · AI 검색 등록\n원하는 키워드 노출 세팅\n플레이스 · 지도 정보 점검\n6개월간 무료 수정\n연 5만원 유지 (도메인 포함)', btn:'우리 치과 견적 받아 보기', href:GO, pick:'홈페이지 견적 신청' } };
+  const order = [hero, point, by('sig'), pano, fix, by('manifesto'), ai, by('tiles'), price, gal, steps, hfaq, CTA(), sms];
   const rest = home.blocks.filter(b => !order.includes(b)); rest.forEach(b => { b.hidden = true; });
   home.blocks = [...order, ...rest];
   home.seoTitle = c.site.metaTitle;
@@ -78,7 +81,7 @@ const MD_CASES = [
 const MD_STEPS = [
   ['첫 미팅','원장님의 니즈와 강조하고 싶은 진료, 보유한 사진 · 자료를 정확히 파악합니다.'],
   ['구상 · 포트폴리오','전체 구성을 잡고 원장님 치과에 맞춘 포트폴리오로 보여드립니다.'],
-  ['계약 · 착수금 50%','계약 시 총 금액의 50%만 착수금으로 받고 제작을 시작합니다.'],
+  ['가성비 견적 · 착수금 50%','필요 없는 비용은 빼고 꼭 필요한 것만 담아 견적을 드립니다. 계약 시 총 금액의 50%만 착수금으로 받고 제작을 시작합니다.'],
   ['첫 시안 1주일','계약 후 1주일이면 첫 시안을 확인하실 수 있습니다.'],
   ['수정 · 익일 확인','수정 후 확인은 다음 날 가능합니다 (수정 내용에 따라 달라질 수 있습니다).'],
   ['오픈 · 전담 관리','도메인 연결, 검색 등록, 노출 세팅까지 마치고 오픈합니다. 홈페이지 제작 후 6개월간 문구 · 사진 수정은 무료입니다.']
@@ -110,4 +113,4 @@ const MD_FAQ = [
   ['사진이 없어도 제작할 수 있나요?','첫 미팅에서 보유 자료를 확인하고, 필요한 원내 사진 촬영 범위를 함께 정합니다.'],
   ['기존 홈페이지 주소를 그대로 쓸 수 있나요?','네. 기존 도메인을 연결하고 예전 주소로 들어온 방문자도 새 페이지로 이어지도록 설정합니다.']
 ];
-SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:10, note:'무료 점검 · 견적 신청 선택, 신청서 수신 메일 설정 / (주)디투덴탈 회사 정보, 점검 버튼 강조 / 치과 이름 흐림 처리, 파노라마를 최근 포트폴리오로 교체, 샘플 이름 변경 / 한 페이지로 정리(메뉴·서브 페이지 삭제), 제작 화면 파노라마 / 개선 후 화면 자동 스크롤, 첫 섹션 제목 수정 / 브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });
+SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:11, note:'슬림한 견적 비교 영역, 가성비 견적 강조 / 무료 점검 · 견적 신청 선택, 신청서 수신 메일 설정 / (주)디투덴탈 회사 정보, 점검 버튼 강조 / 치과 이름 흐림 처리, 파노라마를 최근 포트폴리오로 교체, 샘플 이름 변경 / 한 페이지로 정리(메뉴·서브 페이지 삭제), 제작 화면 파노라마 / 개선 후 화면 자동 스크롤, 첫 섹션 제목 수정 / 브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });

@@ -78,6 +78,27 @@ const T_LUXE = {
 .lm .st{display:grid;grid-template-columns:repeat(3,1fr);max-width:900px;margin:70px auto 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .lm .st>div{padding:34px 10px}.lm .st>div+div{border-left:1px solid var(--line)}.lm .st b{display:block;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:56px;line-height:1;color:var(--gold)}.lm .st b small{font-family:'Noto Serif KR',serif;font-size:18px;margin-left:4px}.lm .st span{display:block;margin-top:12px;font-size:14px;color:var(--ink)}
 /* signature */
+.lpr{background:var(--bg,#faf7f2);padding:120px 0}.lpr .ltit{text-align:center;margin-bottom:56px}.lpr .ltit h2{white-space:pre-line}
+.lpr .cmp{display:grid;grid-template-columns:1fr 60px 1.08fr;align-items:center;gap:0;max-width:1060px;margin:0 auto}
+.lpr .rc{border-radius:18px;padding:30px 32px 26px}
+.lpr .rc.a{background:#efe9e1;color:#7d7268}.lpr .rc.b{background:#fff;color:#2b2421;box-shadow:0 24px 60px rgba(43,36,33,.13);border:2px solid #1eae9f;padding:36px 38px 30px}
+.lpr .rh{font-size:15px;font-weight:700;letter-spacing:-.01em;padding-bottom:14px;border-bottom:1px dashed currentColor;margin-bottom:6px;opacity:.9}
+.lpr .rc.b .rh{color:#1eae9f;font-size:18px;border-color:#cfe8e4}
+.lpr ul{list-style:none;margin:0;padding:0}.lpr li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid rgba(43,36,33,.07);font-size:15px}
+.lpr li em{font-style:normal;font-weight:600;white-space:nowrap}
+.lpr .rc.a li em{color:#a2553f}
+.lpr .rc.b li.cut span{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#1eae9f;color:#a69c92}
+.lpr .rc.b li em{color:#1eae9f}.lpr .rc.b li.cut em{color:#2b2421}
+.lpr .tt{margin-top:18px;font-weight:700;font-size:15px;line-height:1.55}.lpr .rc.b .tt{font-size:19px;color:#2b2421}
+.lpr .ar{text-align:center;font-size:30px;color:#1eae9f;font-weight:700}
+.lpr .scp{max-width:1060px;margin:64px auto 0;text-align:center}.lpr .scp h3{font-size:22px;font-weight:700;margin-bottom:26px}
+.lpr .scp ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:10px;position:relative}
+.lpr .scp ol:before{content:'';position:absolute;left:7%;right:7%;top:23px;height:2px;background:#cfe8e4}
+.lpr .scp li{position:relative;display:flex;justify-content:flex-start;border:0;flex-direction:column;align-items:center;gap:12px;font-size:14px;font-weight:600;color:#2b2421;line-height:1.4}
+.lpr .scp li b{width:46px;height:46px;border-radius:50%;background:#1eae9f;color:#fff;display:grid;place-items:center;font-size:14px;box-shadow:0 0 0 6px var(--bg,#faf7f2)}
+.lpr .go{text-align:center;margin-top:52px}.lpr .go a{display:inline-block;padding:17px 44px;border-radius:60px;background:#2b2421;color:#fff;font-weight:700;font-size:17px}.lpr .go a:hover{background:#1eae9f}
+@media(max-width:900px){.lpr{padding:80px 0}.lpr .cmp{grid-template-columns:1fr}.lpr .ar{transform:rotate(90deg);padding:10px 0}.lpr .rc{padding:24px 20px}.lpr .rc.b{padding:28px 22px}.lpr li{font-size:14px}
+.lpr .scp ol{grid-template-columns:1fr;gap:0;text-align:left}.lpr .scp ol:before{left:22px;right:auto;top:10px;bottom:10px;width:2px;height:auto}.lpr .scp li{flex-direction:row;padding:6px 0;font-size:15px}}
 .lpn{background:var(--navy);color:#efe9df;padding:20px 0 120px;overflow:hidden}.lpn .ltit{margin-bottom:46px}
 .lpn .pr{overflow:hidden;margin-top:22px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .lpn .tr{display:flex;width:max-content;animation:lpnA var(--sec,160s) linear infinite}.lpn .tr.b{animation-name:lpnB}
@@ -209,6 +230,17 @@ BLOCKDEFS.luxe = {
       fields:[F.text('en','영문 소제목'), F.text('t','제목'), F.text('s','설명'), F.list('items','대표 진료','진료',2,[F.text('no','번호/영문'),F.text('t','진료명'),F.area('d','설명',{rows:3}),F.img('b','치료 전'),F.img('a','치료 후'),F.text('btn','링크 글자'),F.link('href')],{max:4})],
       defaults: () => ({ en:'Signature Care', t:'심미치료의 기준을 새롭게', s:'좌우로 밀어서 치료 전후를 비교해 보세요', items:[['01  LAMINATE','라미네이트','치아를 깎지 않고 0.1mm 지르코니아를 붙여 색과 모양, 배열을 함께 개선합니다.','라미네이트 자세히','pg-laminate'],['02  WHITENING','전문가 치아미백','치아 표면을 깎지 않고 착색된 색소만 분해해 본래의 밝기를 되찾습니다.','치아미백 자세히','pg-whitening']].map(([no,t,d,btn,p])=>({no,t,d,btn,href:'p:'+p,b:'asset:baBefore',a:'asset:baAfter'})) }),
       render:(R,d,S,ctx)=>`<section class="lsg"><div class="wrap"><div class="ltit rv"><span class="en">${R.t('en')}</span><h2>${R.t('t')}</h2><p>${R.t('s')}</p></div><div class="grid">${(d.items||[]).map((it,n)=>`<div class="card rv">${baBlock(R,`items/${n}/b`,`items/${n}/a`,'',R.raw(`items/${n}/t`))}<div class="no"><span class="en">${R.t(`items/${n}/no`)}</span></div><h3>${R.t(`items/${n}/t`)}</h3><p>${R.t(`items/${n}/d`)}</p>${it.btn?`<a class="lk" href="${ctx.link(it.href)}">${R.t(`items/${n}/btn`)} →</a>`:''}</div>`).join('')}</div></div></section>` },
+    lprice: { label:'비용 비교 (슬림 견적)', desc:'흔히 붙는 비용과 우리 견적을 나란히 비교하고, 기본 포함 관리 범위를 보여 주는 영역',
+      fields:[F.text('t','제목'), F.text('s','설명'), F.text('la','왼쪽 견적서 이름'), F.text('lb','오른쪽 견적서 이름'), F.list('items','비교 항목','항목',4,[F.text('n','항목'),F.text('a','왼쪽 표기'),F.text('b','오른쪽 표기'),F.text('k','구분 (cut=뺀 비용, in=포함)')],{max:12}), F.text('ta','왼쪽 합계 문구'), F.text('tb','오른쪽 합계 문구'), F.text('st','관리 범위 제목'), F.area('sc','관리 범위 (줄바꿈)',{rows:6}), F.text('btn','버튼 글자'), F.link('href'), F.text('pick','버튼을 누르면 고를 신청 구분')],
+      defaults: () => ({ t:'필요 없는 비용은 뺐습니다', s:'', la:'흔히 붙는 견적', lb:'슬림한 견적', items:[], ta:'', tb:'', st:'', sc:'', btn:'', href:'', pick:'' }),
+      render:(R,d,S,ctx)=>{ const it = d.items||[]; const pick = d.pick ? ` onclick="var r=document.querySelector('input[name=&quot;신청구분&quot;][value=&quot;${esc(d.pick)}&quot;]');if(r)r.checked=true"` : '';
+        const sc = String(d.sc||'').split('\n').map(x=>x.trim()).filter(Boolean);
+        return `<section class="lpr"><div class="wrap"><div class="ltit rv"><h2>${R.t('t')}</h2>${d.s?`<p>${R.t('s')}</p>`:''}</div>
+<div class="cmp rv"><div class="rc a"><div class="rh">${R.t('la')}</div><ul>${it.map((x,n)=>`<li><span>${R.t(`items/${n}/n`)}</span><em>${R.t(`items/${n}/a`)}</em></li>`).join('')}</ul><div class="tt">${R.t('ta')}</div></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="rc b"><div class="rh">${R.t('lb')}</div><ul>${it.map((x,n)=>`<li class="${x.k==='cut'?'cut':'in'}"><span>${R.t(`items/${n}/n`)}</span><em>${R.t(`items/${n}/b`)}</em></li>`).join('')}</ul><div class="tt">${R.t('tb')}</div></div></div>
+${sc.length?`<div class="scp rv"><h3>${R.t('st')}</h3><ol>${sc.map((x,i)=>`<li><b>${String(i+1).padStart(2,'0')}</b><span>${esc(x)}</span></li>`).join('')}</ol></div>`:''}
+${d.btn?`<div class="go rv"><a href="${ctx.link(d.href)}"${pick}>${R.t('btn')}</a></div>`:''}</div></section>`; } },
     lpano: { label:'제작 화면 파노라마', desc:'제작한 홈페이지 화면들이 두 줄로 천천히 흘러가는 띠',
       fields:[F.text('en','작은 제목'), F.text('t','제목'), F.text('s','설명'), F.img('r1','윗줄 이미지 (가로로 긴 띠)'), F.img('r2','아랫줄 이미지 (가로로 긴 띠)'), F.text('sec','한 바퀴 시간 (초)')],
       defaults: () => ({ en:'', t:'수많은 치과 홈페이지를 만들어 왔습니다', s:'', r1:'', r2:'', sec:'160' }),
