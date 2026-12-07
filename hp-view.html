@@ -2327,7 +2327,23 @@ const LUXE_TONES = {
   d2: { map: [
     ["'Noto Serif KR',serif","'Pretendard',-apple-system,sans-serif"],["'Cormorant Garamond',serif","'Pretendard',-apple-system,sans-serif"],['font-style:italic','font-style:normal'],
     ['#c9a876','#1eae9f'],['#b89565','#17968a'],['#d8c19a','#8ad8cf'],['#e3c995','#9fe3d9'],['#b8975a','#17968a'],['rgba(216,193,154,','rgba(138,216,207,'],['rgba(201,168,118,','rgba(30,174,159,']
-  ], css: `@media(max-width:900px){.t-luxe .bs .cform{grid-template-columns:1fr!important}}
+  ], css: `@media(max-width:900px){
+.t-luxe .cb-pts .grid{grid-template-columns:1fr!important;gap:10px}
+.t-luxe .cb-pts .it{display:grid;grid-template-columns:38px 1fr;column-gap:14px;align-items:start;padding:16px 16px 15px;border-radius:14px}
+.t-luxe .cb-pts .ic{width:38px;height:38px;padding:9px;border-radius:11px;margin:2px 0 0;grid-row:1/3}
+.t-luxe .cb-pts .it b{font-size:16px;margin-bottom:3px;line-height:1.4}
+.t-luxe .cb-pts .it p{font-size:13.5px;line-height:1.6;grid-column:2}
+.t-luxe .cb-pts .cb-tit{margin-bottom:26px}
+.t-luxe .bt .grid{grid-template-columns:1fr 1fr!important;gap:12px}
+.t-luxe .bt .tx{padding:14px 14px 16px}.t-luxe .bt .tx small{font-size:11px;line-height:1.4;display:block}
+.t-luxe .bt .tx h3{font-size:17px;margin-top:4px}.t-luxe .bt .tx p{font-size:12.5px;line-height:1.5;margin-top:4px}
+.t-luxe .bt .tile{border-radius:14px}
+.t-luxe .cb-steps ol{grid-template-columns:1fr 1fr!important;gap:10px}
+.t-luxe .cb-steps li{padding:16px 4px 14px}.t-luxe .cb-steps li:before{font-size:10.5px;margin-bottom:6px}
+.t-luxe .cb-steps b{font-size:15px}.t-luxe .cb-steps li p{font-size:12.5px;line-height:1.6}
+.t-luxe .cb-gal .grid{grid-template-columns:1fr 1fr!important;gap:12px 10px}.t-luxe .cb-gal figcaption{font-size:12.5px;margin-top:6px}
+}
+@media(max-width:900px){.t-luxe .bs .cform{grid-template-columns:1fr!important}}
 .t-luxe .bs .cform .fch{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:4px}
 .t-luxe .bs .cform .fch label{position:relative;cursor:pointer}
 .t-luxe .bs .cform .fch input{position:absolute;opacity:0;width:1px;height:1px}
@@ -3517,7 +3533,7 @@ const MD = n => 'asset:modoo/' + n;
 function modooContent(){
   const c = defaultContent('luxe');
   Object.assign(c.site, {
-    _seed:'modoo', _seedVer:11, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
+    _seed:'modoo', _seedVer:12, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
     phone:'1668-2845', email:'soju0104@naver.com', formChoice:'노출 현황 무료 점검,홈페이지 견적 신청', address:'서울시 금천구 가산디지털1로 2, 514호 (우림라이온스밸리2차, 가산동)', fax:'02-2135-2864', traffic:'', hours:'평일 09:00 - 18:00\n토·일·공휴일 휴무',
     kakao:'', youtube:'', biz:'모두의마케팅은 (주)디투덴탈의 치과 마케팅 브랜드입니다.\n(주)디투덴탈  |  CEO 조주현  |  사업자등록번호 760-81-03302\n서울시 금천구 가산디지털1로 2, 514호 (우림라이온스밸리2차, 가산동)\nTEL 1668-2845  |  FAX 02-2135-2864\nE-MAIL d2@d2dental.co.kr',
     metaTitle:'모두의마케팅 | 치과 홈페이지 제작 · 검색 노출 · 네이버 플레이스 관리',
@@ -3624,7 +3640,7 @@ const MD_FAQ = [
   ['사진이 없어도 제작할 수 있나요?','첫 미팅에서 보유 자료를 확인하고, 필요한 원내 사진 촬영 범위를 함께 정합니다.'],
   ['기존 홈페이지 주소를 그대로 쓸 수 있나요?','네. 기존 도메인을 연결하고 예전 주소로 들어온 방문자도 새 페이지로 이어지도록 설정합니다.']
 ];
-SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:11, note:'슬림한 견적 비교 영역, 가성비 견적 강조 / 무료 점검 · 견적 신청 선택, 신청서 수신 메일 설정 / (주)디투덴탈 회사 정보, 점검 버튼 강조 / 치과 이름 흐림 처리, 파노라마를 최근 포트폴리오로 교체, 샘플 이름 변경 / 한 페이지로 정리(메뉴·서브 페이지 삭제), 제작 화면 파노라마 / 개선 후 화면 자동 스크롤, 첫 섹션 제목 수정 / 브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });
+SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:12, note:'모바일 카드 영역 압축 / 슬림한 견적 비교 영역, 가성비 견적 강조 / 무료 점검 · 견적 신청 선택, 신청서 수신 메일 설정 / (주)디투덴탈 회사 정보, 점검 버튼 강조 / 치과 이름 흐림 처리, 파노라마를 최근 포트폴리오로 교체, 샘플 이름 변경 / 한 페이지로 정리(메뉴·서브 페이지 삭제), 제작 화면 파노라마 / 개선 후 화면 자동 스크롤, 첫 섹션 제목 수정 / 브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });
 
 /* =====================================================================
    샘플 포트폴리오 01~06 — e-스타치과 실제 제작에서 검증된 구성을 일반 샘플로

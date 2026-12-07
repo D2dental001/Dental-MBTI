@@ -370,7 +370,23 @@ const LUXE_TONES = {
   d2: { map: [
     ["'Noto Serif KR',serif","'Pretendard',-apple-system,sans-serif"],["'Cormorant Garamond',serif","'Pretendard',-apple-system,sans-serif"],['font-style:italic','font-style:normal'],
     ['#c9a876','#1eae9f'],['#b89565','#17968a'],['#d8c19a','#8ad8cf'],['#e3c995','#9fe3d9'],['#b8975a','#17968a'],['rgba(216,193,154,','rgba(138,216,207,'],['rgba(201,168,118,','rgba(30,174,159,']
-  ], css: `@media(max-width:900px){.t-luxe .bs .cform{grid-template-columns:1fr!important}}
+  ], css: `@media(max-width:900px){
+.t-luxe .cb-pts .grid{grid-template-columns:1fr!important;gap:10px}
+.t-luxe .cb-pts .it{display:grid;grid-template-columns:38px 1fr;column-gap:14px;align-items:start;padding:16px 16px 15px;border-radius:14px}
+.t-luxe .cb-pts .ic{width:38px;height:38px;padding:9px;border-radius:11px;margin:2px 0 0;grid-row:1/3}
+.t-luxe .cb-pts .it b{font-size:16px;margin-bottom:3px;line-height:1.4}
+.t-luxe .cb-pts .it p{font-size:13.5px;line-height:1.6;grid-column:2}
+.t-luxe .cb-pts .cb-tit{margin-bottom:26px}
+.t-luxe .bt .grid{grid-template-columns:1fr 1fr!important;gap:12px}
+.t-luxe .bt .tx{padding:14px 14px 16px}.t-luxe .bt .tx small{font-size:11px;line-height:1.4;display:block}
+.t-luxe .bt .tx h3{font-size:17px;margin-top:4px}.t-luxe .bt .tx p{font-size:12.5px;line-height:1.5;margin-top:4px}
+.t-luxe .bt .tile{border-radius:14px}
+.t-luxe .cb-steps ol{grid-template-columns:1fr 1fr!important;gap:10px}
+.t-luxe .cb-steps li{padding:16px 4px 14px}.t-luxe .cb-steps li:before{font-size:10.5px;margin-bottom:6px}
+.t-luxe .cb-steps b{font-size:15px}.t-luxe .cb-steps li p{font-size:12.5px;line-height:1.6}
+.t-luxe .cb-gal .grid{grid-template-columns:1fr 1fr!important;gap:12px 10px}.t-luxe .cb-gal figcaption{font-size:12.5px;margin-top:6px}
+}
+@media(max-width:900px){.t-luxe .bs .cform{grid-template-columns:1fr!important}}
 .t-luxe .bs .cform .fch{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:4px}
 .t-luxe .bs .cform .fch label{position:relative;cursor:pointer}
 .t-luxe .bs .cform .fch input{position:absolute;opacity:0;width:1px;height:1px}
