@@ -335,6 +335,15 @@
   }
   .toggle.on{ background: var(--teal); }
   .toggle.on::after{ transform: translateX(18px); }
+  .newacct{ margin-top:16px; padding:16px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+  .newacct h2{ margin:0 0 12px; font-size:14.5px; }
+  .na-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; margin-bottom:12px; }
+  .na-grid label{ min-width:0; display:flex; flex-direction:column; gap:5px; font-size:12px; font-weight:600; color:var(--ink-soft); }
+  .na-grid input, .na-grid select{ width:100%; min-width:0; box-sizing:border-box; font:inherit; font-size:13.5px; padding:8px 9px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+  .na-pw{ display:flex; gap:6px; } .na-pw input{ flex:1; min-width:0; }
+  .na-msg{ margin-top:12px; font-size:13px; line-height:1.7; }
+  .na-msg.err{ color:#c1462f; }
+  .na-msg .na-res{ padding:12px 14px; border:1px dashed #1fb5a8; border-radius:10px; background:#f3fbfa; color:var(--ink); }
   .trial-row{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); font-size:12px; color:var(--ink-soft); }
   .trial-row input[type=date]{ font:inherit; font-size:12px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
   .trial-btn{ font:inherit; font-size:11.5px; padding:5px 9px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); cursor:pointer; }
@@ -941,14 +950,31 @@
         <div class="eyebrow" style="margin:0;">관리자 전용 · 계정 관리</div>
         <button class="logout-link" onclick="showView('view-admin-menu')">← 관리자 메뉴로</button>
       </div>
-      <h1 class="title display" style="font-size:21px; margin-top:10px;">거래처 계정 사용 허가</h1>
+      <h1 class="title display" style="font-size:21px; margin-top:10px;">거래처 계정 관리</h1>
       <p class="subtitle" style="margin-bottom:6px;">토글로 계정을 즉시 활성/비활성 전환합니다. 계정을 비활성화하면 해당 계정은 다음 확인 주기(최대 20초) 안에 자동 로그아웃됩니다.</p>
 
       <div class="admin-list" id="admin-list"></div>
 
-      <div class="hint-box" style="margin-top:16px;">
-        <b>새 거래처 계정 발급</b>은 이 화면이 아니라 <b>Supabase 관리자 페이지</b>에서 진행합니다 (아이디만 아는 사람 아무나 계정을 만들 수 없도록, 계정 발급 권한을 완전히 분리한 것입니다).<br/>
-        Supabase 프로젝트 → Authentication → Users → "Add user"에서 이메일과 임시 비밀번호를 입력하면, 이 목록에 자동으로 나타납니다.
+      <div class="newacct" id="newacct">
+        <h2>새 계정 만들기</h2>
+        <div class="na-grid">
+          <label>구분
+            <select id="na-type" onchange="naTypeChange()">
+              <option value="clinic">거래처 치과 (기한 없음)</option>
+              <option value="trial">체험 계정 (기간 제한)</option>
+            </select>
+          </label>
+          <label id="na-days-wrap" style="display:none;">체험 기간
+            <select id="na-days"><option value="7" selected>7일</option><option value="14">14일</option><option value="30">30일</option></select>
+          </label>
+          <label>치과명<input id="na-name" type="text" placeholder="예: 스마일허브 치과" autocomplete="off"></label>
+          <label>아이디(이메일)<input id="na-email" type="text" placeholder="clinic@example.com" autocomplete="off"></label>
+          <label>비밀번호 (8자 이상)
+            <span class="na-pw"><input id="na-pw" type="text" autocomplete="off"><button type="button" class="trial-btn" onclick="naGenPw()">자동 생성</button></span>
+          </label>
+        </div>
+        <button class="btn" id="na-btn" onclick="createAccount()">계정 만들기</button>
+        <div class="na-msg" id="na-msg"></div>
       </div>
     </div>
   </div>
@@ -1328,6 +1354,44 @@
       `;
       list.appendChild(row);
     });
+  }
+
+  function naTypeChange(){ document.getElementById('na-days-wrap').style.display = document.getElementById('na-type').value === 'trial' ? '' : 'none'; }
+  function naGenPw(){
+    const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const a = new Uint32Array(10); crypto.getRandomValues(a);
+    document.getElementById('na-pw').value = Array.from(a, n => chars[n % chars.length]).join('');
+  }
+  async function createAccount(){
+    const msg = document.getElementById('na-msg'), btn = document.getElementById('na-btn');
+    const type = document.getElementById('na-type').value;
+    const name = document.getElementById('na-name').value.trim();
+    const email = document.getElementById('na-email').value.trim();
+    const pw = document.getElementById('na-pw').value;
+    msg.className = 'na-msg';
+    if (!name) { msg.className = 'na-msg err'; msg.textContent = '치과명을 입력해 주세요.'; return; }
+    if (!email) { msg.className = 'na-msg err'; msg.textContent = '아이디(이메일)를 입력해 주세요.'; return; }
+    if (pw.length < 8) { msg.className = 'na-msg err'; msg.textContent = '비밀번호는 8자 이상이어야 합니다. "자동 생성"을 눌러도 됩니다.'; return; }
+    const days = type === 'trial' ? Number(document.getElementById('na-days').value) : null;
+    btn.disabled = true; btn.textContent = '만드는 중…';
+    const { data, error } = await sb.rpc('admin_create_account', { p_email: email, p_password: pw, p_clinic_name: name, p_trial_days: days });
+    btn.disabled = false; btn.textContent = '계정 만들기';
+    if (error) {
+      msg.className = 'na-msg err';
+      msg.textContent = '만들지 못했습니다: ' + error.message + (/function|schema cache|does not exist/i.test(error.message) ? ' (Supabase에 accounts_admin_setup.sql을 실행했는지 확인해 주세요.)' : '');
+      return;
+    }
+    let until = '';
+    if (data && data.expires_at) { const d = new Date(data.expires_at); until = '<br>체험 기간: ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일까지'; }
+    const esc = t => String(t).replace(/[<>&"']/g, '');
+    msg.innerHTML = '<div class="na-res"><b>계정이 만들어졌습니다.</b><br>주소: dentalmbti.co.kr<br>아이디: ' + esc(email) + '<br>비밀번호: ' + esc(pw) + until +
+      '<br><button type="button" class="trial-btn" style="margin-top:8px;" onclick="naCopy()">안내 문구 복사</button></div>';
+    window.__naText = '[ILLUMINATE 상담 시스템]\n주소: https://dentalmbti.co.kr\n아이디: ' + email + '\n비밀번호: ' + pw + (data && data.expires_at ? '\n체험 기간: ' + (new Date(data.expires_at).getMonth()+1) + '월 ' + new Date(data.expires_at).getDate() + '일까지' : '');
+    document.getElementById('na-pw').value = ''; document.getElementById('na-email').value = ''; document.getElementById('na-name').value = '';
+    await loadAccountsList();
+  }
+  async function naCopy(){
+    try { await navigator.clipboard.writeText(window.__naText || ''); alert('안내 문구를 복사했습니다.'); } catch(e){ alert('복사하지 못했습니다. 직접 선택해서 복사해 주세요.'); }
   }
 
   async function setExpiry(id, iso){
