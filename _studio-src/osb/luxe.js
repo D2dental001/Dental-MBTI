@@ -326,7 +326,8 @@ const LUXE_TONES = {
   d2: { map: [
     ["'Noto Serif KR',serif","'Pretendard',-apple-system,sans-serif"],["'Cormorant Garamond',serif","'Pretendard',-apple-system,sans-serif"],['font-style:italic','font-style:normal'],
     ['#c9a876','#1eae9f'],['#b89565','#17968a'],['#d8c19a','#8ad8cf'],['#e3c995','#9fe3d9'],['#b8975a','#17968a'],['rgba(216,193,154,','rgba(138,216,207,'],['rgba(201,168,118,','rgba(30,174,159,']
-  ], css: `.t-luxe .lsg+.cb-pts{padding-top:0}
+  ], css: `.t-luxe .lsg .ba img.ba-a{object-fit:cover;object-position:50% 0;animation:baScr 30s ease-in-out 1.5s infinite alternate}@keyframes baScr{0%,6%{object-position:50% 0}94%,100%{object-position:50% 100%}}@media (prefers-reduced-motion:reduce){.t-luxe .lsg .ba img.ba-a{animation:none}}
+.t-luxe .lsg+.cb-pts{padding-top:0}
 .t-luxe .cb-pts .it p{white-space:pre-line}@media(min-width:901px){.t-luxe .cb-pts .grid:has(>.it:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}}
 .t-luxe .ft .fl img+b{display:none}
 .t-luxe .lsg .no .en{letter-spacing:.04em}

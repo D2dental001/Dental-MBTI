@@ -6,7 +6,7 @@ const MD = n => 'asset:modoo/' + n;
 function modooContent(){
   const c = defaultContent('luxe');
   Object.assign(c.site, {
-    _seed:'modoo', _seedVer:5, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
+    _seed:'modoo', _seedVer:6, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
     phone:'000-0000-0000', email:'', address:'(주소를 입력하세요)', traffic:'', hours:'평일 09:00 - 18:00\n토·일·공휴일 휴무',
     kakao:'', youtube:'', biz:'모두의마케팅 | 대표 (이름) | 사업자등록번호 000-00-00000',
     metaTitle:'모두의마케팅 | 치과 홈페이지 제작 · 검색 노출 · 네이버 플레이스 관리',
@@ -33,9 +33,9 @@ function modooContent(){
     ['cCare','제작 후 6개월간, 연락만 주세요','6개월 ','무료 수정','문구 · 사진 수정 비용 0원','care'],
     ['cDiag','우리 치과, 지금 몇 점일까?','무료 ','진단','검색 · AI 노출 상태를 숫자로 보여드립니다','diagnosis']
   ].map(([img,cap,t1,hl,d,p]) => ({ img:MD(img), tone:'', cap, t1, hl, d, href:'p:pg-'+p })) });
-  Object.assign(by('sig').data, { en:'', t:'같은 치과, 다른 홈페이지', s:'가운데 막대를 좌우로 밀어 보세요. 실제로 바꾼 홈페이지입니다',
-    items:[{ no:'실제 리뉴얼 사례', t:'10년 묵은 홈페이지, 이렇게 바꿨습니다', d:'첫 화면을 덮은 팝업 세 개, 깨진 글자, 휴대폰에서는 제대로 보이지도 않던 홈페이지였습니다. 진료 과목별 페이지, 치료 전후 비교, 모바일 하단 바로가기, 검색 · AI 노출 구조까지 처음부터 다시 세웠습니다.', btn:'제작 사례 더 보기', href:'p:pg-portfolio', b:MD('baBeforePc'), a:MD('baAfterPc') }] });
-  const point = blk('c_treat', { img:MD('cPoint'), lab:'', t:'홈페이지 회사가 아닙니다.\n치과 마케팅 총책임자입니다', d:'예쁘게 만들어 놓고 검색해도 안 나오면, 그건 비싼 명함입니다.\n제작부터 검색 노출, 플레이스 정보까지 한 팀이 한 번에 맡습니다.', pts:'검색봇이 읽는 구조까지 완벽 정리\n원하는 키워드로 검색되도록 노출 세팅\n플레이스 · 지도 · 블로그 정보 전수 점검\n거래처마다 전담 담당자 배정\n홈페이지 제작 후 6개월간 무료 수정', btn:'우리 치과 노출 현황 무료 점검', side:'right' });
+  Object.assign(by('sig').data, { en:'', t:'같은 치과, 다른 홈페이지', s:'가운데 막대를 좌우로 밀어 보세요. 새 홈페이지는 아래로 흘러가며 전체 모습을 보여 줍니다',
+    items:[{ no:'실제 리뉴얼 사례', t:'10년 묵은 홈페이지, 이렇게 바꿨습니다', d:'첫 화면을 덮은 팝업 세 개, 깨진 글자, 휴대폰에서는 제대로 보이지도 않던 홈페이지였습니다. 진료 과목별 페이지, 치료 전후 비교, 모바일 하단 바로가기, 검색 · AI 노출 구조까지 처음부터 다시 세웠습니다.', btn:'제작 사례 더 보기', href:'p:pg-portfolio', b:MD('baBeforePc'), a:MD('baAfterLong') }] });
+  const point = blk('c_treat', { img:MD('cPoint'), lab:'', t:'일반적인 홈페이지 제작회사가 아닙니다.\n치과 마케팅 총책임자입니다', d:'예쁘게 만들어 놓고 검색해도 안 나오면, 그건 비싼 명함입니다.\n제작부터 검색 노출, 플레이스 정보까지 한 팀이 한 번에 맡습니다.', pts:'검색봇이 읽는 구조까지 완벽 정리\n원하는 키워드로 검색되도록 노출 세팅\n플레이스 · 지도 · 블로그 정보 전수 점검\n거래처마다 전담 담당자 배정\n홈페이지 제작 후 6개월간 무료 수정', btn:'우리 치과 노출 현황 무료 점검', side:'right' });
   point.data.href = 'p:pg-diagnosis';
   const ai = blk('c_points', { lab:'', t:'환자는 이제 AI에게 치과를 묻습니다', s:'그 답에 원장님 치과 이름이 없다면, 환자는 그냥 다른 치과로 갑니다', items:[
     ['sparkle','SEO · 네이버 · 구글 검색','"지역명 + 임플란트"를 검색했을 때 광고와 블로그 사이에 묻히지 않도록, 페이지마다 검색엔진이 읽는 제목 · 설명 · 구조를 심어 둡니다.'],
@@ -158,4 +158,4 @@ const MD_FAQ = [
   ['사진이 없어도 제작할 수 있나요?','첫 미팅에서 보유 자료를 확인하고, 필요한 원내 사진 촬영 범위를 함께 정합니다.'],
   ['기존 홈페이지 주소를 그대로 쓸 수 있나요?','네. 기존 도메인을 연결하고 예전 주소로 들어온 방문자도 새 페이지로 이어지도록 설정합니다.']
 ];
-SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:5, note:'브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });
+SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:6, note:'개선 후 화면 자동 스크롤, 첫 섹션 제목 수정 / 브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });
