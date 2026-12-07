@@ -61,6 +61,7 @@ const T_LUXE = {
 /* video hero (full-screen film) */
 .lv{position:relative;height:100vh;min-height:640px;max-height:1100px;overflow:hidden;background:#211b18;color:#fbf6ee}
 .lv video,.lv .pst{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lv .vmo{display:none}@media(max-width:900px){.lv .vmo{display:block}.lv .vpc{display:none}}
 .lv:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(33,27,24,.45) 0%,rgba(33,27,24,.15) 40%,rgba(33,27,24,.7) 100%)}
 .lv .in{position:absolute;z-index:2;left:0;right:0;bottom:17%;text-align:center;padding:0 24px}
 .lv .en{display:block;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(40px,5.4vw,84px);line-height:1.05;letter-spacing:.01em;color:#fbf6ee}
@@ -188,10 +189,10 @@ BLOCKDEFS.luxe = {
 <div class="cnt">${z(n+1)}<span class="bar"><i></i></span><small>${z(N)}</small></div></div>`).join('')}
 <div class="ctl"><button class="prev" type="button" aria-label="이전 슬라이드">←</button><div class="dots"></div><button class="next" type="button" aria-label="다음 슬라이드">→</button></div></section>`; } },
     lvideo: { label:'메인 영상 (풀스크린)', desc:'화면 전체에 영상이 반복 재생되고 가운데 아래에 문구가 올라갑니다',
-      fields:[F.text('video','영상 주소 (mp4)'), F.img('poster','영상 첫 화면 사진'), F.text('en','영문 제목'), F.text('t','한글 문구'), F.text('btn','버튼 글자'), F.link('href')],
+      fields:[F.text('video','영상 주소 (mp4)'), F.text('videoM','휴대폰용 영상 주소 (mp4, 비우면 위 영상 사용)'), F.img('poster','영상 첫 화면 사진'), F.text('en','영문 제목'), F.text('t','한글 문구'), F.text('btn','버튼 글자'), F.link('href')],
       defaults: () => ({ video:'', poster:'asset:lobby', en:'Aesthetic Dental Care', t:'자연스러운 미소를 오래 지켜가는 치과', btn:'VIEW MORE', href:'p:pg-greeting' }),
-      render:(R,d,S,ctx)=>{ let v = d.video || ''; if (v.startsWith('assets/') && ctx.mode === 'export') v = 'https://dentalmbti.co.kr/' + v;
-        return `<section class="lv">${R.i('poster','',String(R.raw('t')||'')).replace(' loading="lazy"',' fetchpriority="high"').replace('<img','<img class="pst"')}${v?`<video autoplay muted loop playsinline preload="metadata" poster="${esc(R.src('poster'))}" src="${esc(v)}"></video>`:''}<div class="in"><span class="en">${R.t('en')}</span><h1>${R.t('t')}</h1><a class="more" href="${ctx.link(d.href)}">${R.t('btn')}</a></div><span class="sc" aria-hidden="true"></span></section>`; } },
+      render:(R,d,S,ctx)=>{ const fx = u => (u && u.startsWith('assets/') && ctx.mode === 'export') ? 'https://dentalmbti.co.kr/' + u : (u||''); let v = fx(d.video); const vm = fx(d.videoM);
+        return `<section class="lv">${R.i('poster','',String(R.raw('t')||'')).replace(' loading="lazy"',' fetchpriority="high"').replace('<img','<img class="pst"')}${v?`<video${vm?' class="vpc"':''} autoplay muted loop playsinline preload="metadata" poster="${esc(R.src('poster'))}" src="${esc(v)}"></video>`:''}${vm?`<video class="vmo" autoplay muted loop playsinline preload="metadata" poster="${esc(R.src('poster'))}" src="${esc(vm)}"></video>`:''}<div class="in"><span class="en">${R.t('en')}</span><h1>${R.t('t')}</h1><a class="more" href="${ctx.link(d.href)}">${R.t('btn')}</a></div><span class="sc" aria-hidden="true"></span></section>`; } },
     manifesto: { label:'철학 · 핵심 숫자', desc:'가운데 정렬 문구와 숫자 3개',
       fields:[F.text('en','영문 소제목'), F.text('t1','제목 1줄'), F.text('t2','제목 2줄 (굵게)'), F.area('d','설명',{rows:3}), F.list('st','숫자','숫자',3,[F.text('n','숫자'),F.text('u','단위'),F.text('l','설명')],{max:4})],
       defaults: () => ({ en:'Our Philosophy', t1:'가장 아름다운 미소는', t2:'가장 건강한 치아에서 시작됩니다', d:'보이는 아름다움만이 아니라 오래 지켜갈 수 있는 건강까지 함께 설계합니다.', st:[['20','년+','임상 경력'],['1',':1','전담 진료'],['100','%','정품 재료 사용']].map(([n,u,l])=>({n,u,l})) }),
@@ -325,7 +326,8 @@ const LUXE_TONES = {
   d2: { map: [
     ["'Noto Serif KR',serif","'Pretendard',-apple-system,sans-serif"],["'Cormorant Garamond',serif","'Pretendard',-apple-system,sans-serif"],['font-style:italic','font-style:normal'],
     ['#c9a876','#1eae9f'],['#b89565','#17968a'],['#d8c19a','#8ad8cf'],['#e3c995','#9fe3d9'],['#b8975a','#17968a'],['rgba(216,193,154,','rgba(138,216,207,'],['rgba(201,168,118,','rgba(30,174,159,']
-  ], css: `
+  ], css: `.t-luxe .lsg .no .en{letter-spacing:.04em}
+
 .t-luxe .lh{background:#f6f3ee;color:#2b2421}.t-luxe .lh .stage{background:#efe9df}
 .t-luxe .lh .tag{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#17968a}
 .t-luxe .lh .l1{color:#3a322d;font-weight:300}.t-luxe .lh .l2{color:#1f1a17;font-weight:800;letter-spacing:-.04em}.t-luxe .lh .s{color:#6b625a}
