@@ -23,6 +23,11 @@ async function sbClaimSession(accountId) {
   sessionStorage.setItem('sb_session_id', 'local-' + Date.now());
 }
 
+// 체험 계정: accounts.expires_at(만료 시각)이 지났으면 true. 값이 없으면 기한 없는 일반 계정입니다.
+function sbIsExpired(profile) {
+  return !!(profile && profile.expires_at && new Date(profile.expires_at).getTime() < Date.now());
+}
+
 // 로그인이 필요한 화면(문진표, 분석 화면 등)에서 페이지가 열릴 때 호출합니다.
 // 로그인이 안 되어 있으면 즉시 로그인 페이지로 보냅니다.
 async function sbRequireLogin(loginPageUrl) {
@@ -30,6 +35,12 @@ async function sbRequireLogin(loginPageUrl) {
   if (!profile) { location.href = loginPageUrl; return null; }
   if (!profile.is_active) {
     alert('관리자에 의해 계정 사용이 정지되었습니다.');
+    await sb.auth.signOut();
+    location.href = loginPageUrl;
+    return null;
+  }
+  if (sbIsExpired(profile)) {
+    alert('체험 기간이 종료되었습니다. 디투덴탈 담당자에게 문의해 주세요.');
     await sb.auth.signOut();
     location.href = loginPageUrl;
     return null;
@@ -45,6 +56,13 @@ function sbStartGuard(loginPageUrl, intervalMs) {
     if (!profile) { location.href = loginPageUrl; return; }
     if (!profile.is_active) {
       alert('관리자에 의해 계정 사용이 정지되었습니다.');
+      await sb.auth.signOut();
+      sessionStorage.removeItem('sb_session_id');
+      location.href = loginPageUrl;
+      return;
+    }
+    if (sbIsExpired(profile)) {
+      alert('체험 기간이 종료되었습니다. 디투덴탈 담당자에게 문의해 주세요.');
       await sb.auth.signOut();
       sessionStorage.removeItem('sb_session_id');
       location.href = loginPageUrl;

@@ -335,6 +335,10 @@
   }
   .toggle.on{ background: var(--teal); }
   .toggle.on::after{ transform: translateX(18px); }
+  .trial-row{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); font-size:12px; color:var(--ink-soft); }
+  .trial-row input[type=date]{ font:inherit; font-size:12px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  .trial-btn{ font:inherit; font-size:11.5px; padding:5px 9px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); cursor:pointer; }
+  .trial-btn:hover{ background:var(--teal-pale); }
   .acct-status{ font-size:10.5px; font-weight:700; letter-spacing:0.02em; margin-right:10px; }
   .acct-status.active{ color:#1c8a4c; }
   .acct-status.blocked{ color:#c1462f; }
@@ -695,7 +699,7 @@
 
       <section class="lg-menu" aria-label="메뉴">
         <div class="lg-menu-top">
-          <div class="lg-who"><small>안녕하세요</small><b id="menu-clinic-name"></b></div>
+          <div class="lg-who"><small>안녕하세요</small><b id="menu-clinic-name"></b><span id="menu-trial" style="display:none;margin-top:6px;font-size:12.5px;color:var(--gold);"></span></div>
           <button class="lg-logout" onclick="doLogout()">로그아웃</button>
         </div>
         <div class="lg-cards">
@@ -1000,6 +1004,13 @@
       await sb.auth.signOut();
       return;
     }
+    if (sbIsExpired(profile)) {
+      restoreBtn();
+      err.textContent = "체험 기간이 종료되었습니다. 계속 이용하시려면 디투덴탈 담당자에게 문의해 주세요.";
+      err.classList.add('show');
+      await sb.auth.signOut();
+      return;
+    }
 
     await sbClaimSession(profile.id);
     currentRole = profile.role;
@@ -1029,7 +1040,7 @@
   // If a session already exists (page refresh), resume it automatically instead of forcing re-login
   async function resumeSessionIfAny(){
     const profile = await sbGetMyProfile();
-    if (!profile || !profile.is_active) return;
+    if (!profile || !profile.is_active || sbIsExpired(profile)) return;
     // Only resume automatically if this tab already claimed a session (avoids silently
     // logging back in a browser that still has an old Supabase token after logout elsewhere)
     if (!sessionStorage.getItem('sb_session_id')) return;
@@ -1068,6 +1079,14 @@
     const profile = await sbGetMyProfile();
     const name = (profile && (profile.clinic_name || profile.email)) || '';
     document.getElementById('menu-clinic-name').textContent = name;
+    const tl = document.getElementById('menu-trial');
+    if (tl) {
+      if (profile && profile.expires_at && profile.role !== 'admin') {
+        const d = new Date(profile.expires_at);
+        tl.textContent = '체험 기간 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일까지';
+        tl.style.display = 'block';
+      } else { tl.style.display = 'none'; }
+    }
   }
 
   // ---- ILLUMINATE 케이스북 (casebook/cases.json: 홈페이지 케이스 갤러리를 매주 자동으로 읽어 만든 목록) ----
@@ -1245,14 +1264,37 @@
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <div class="who">${acc.clinic_name || '(이름 미설정)'}<small>${acc.email || acc.id}</small></div>
           <div style="display:flex; align-items:center;">
-            <span class="acct-status ${acc.is_active ? 'active':'blocked'}">${acc.is_active ? '사용중' : '차단됨'}</span>
+            <span class="acct-status ${acc.is_active && !sbIsExpired(acc) ? 'active':'blocked'}">${!acc.is_active ? '차단됨' : (sbIsExpired(acc) ? '체험 종료' : '사용중')}</span>
             <button class="toggle ${acc.is_active ? 'on':''}" onclick="toggleAccount('${acc.id}', ${!acc.is_active})"></button>
           </div>
+        </div>
+        <div class="trial-row">
+          <span>사용 만료일</span>
+          <input type="date" id="exp-${acc.id}" value="${acc.expires_at ? String(acc.expires_at).slice(0,10) : ''}">
+          <button class="trial-btn" onclick="saveExpiry('${acc.id}')">저장</button>
+          <button class="trial-btn" onclick="setTrialDays('${acc.id}', 7)">오늘부터 7일</button>
+          <button class="trial-btn" onclick="clearExpiry('${acc.id}')">기한 없음</button>
         </div>
       `;
       list.appendChild(row);
     });
   }
+
+  async function setExpiry(id, iso){
+    const { error } = await sb.from('accounts').update({ expires_at: iso }).eq('id', id);
+    if (error) { alert('변경 실패: ' + error.message + '\n(Supabase에 expires_at 열이 추가되었는지 확인해 주세요.)'); return; }
+    await loadAccountsList();
+  }
+  function saveExpiry(id){
+    const v = document.getElementById('exp-' + id).value;
+    if (!v) { alert('날짜를 선택해 주세요. 기한을 없애려면 "기한 없음"을 누르세요.'); return; }
+    setExpiry(id, v + 'T23:59:59+09:00');   // 선택한 날짜의 한국시간 밤 11시 59분까지
+  }
+  function setTrialDays(id, days){
+    const d = new Date(Date.now() + days * 86400000 + 9 * 3600000);   // 한국시간 기준 날짜
+    setExpiry(id, d.toISOString().slice(0,10) + 'T23:59:59+09:00');
+  }
+  function clearExpiry(id){ setExpiry(id, null); }
 
   async function toggleAccount(id, newVal){
     const { error } = await sb.from('accounts').update({ is_active: newVal }).eq('id', id);
