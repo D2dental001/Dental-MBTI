@@ -89,7 +89,7 @@ const T_LUXE = {
 .lpr .rc.a li em{color:#a2553f}
 .lpr .rc.b li.cut span{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#1eae9f;color:#a69c92}
 .lpr .rc.b li em{color:#1eae9f}.lpr .rc.b li.cut em{color:#2b2421}
-.lpr .tt{margin-top:18px;font-weight:700;font-size:15px;line-height:1.55}.lpr .rc.b .tt{font-size:19px;color:#2b2421}
+.lpr .tt{margin-top:18px;font-weight:700;font-size:18px;line-height:1.55;color:#a2553f;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(162,85,63,.55)}.lpr .rc.b .tt{font-size:26px;color:#1eae9f;text-decoration:none;letter-spacing:-.02em}.lpr .ltit h2{white-space:pre-line}
 .lpr .ar{text-align:center;font-size:30px;color:#1eae9f;font-weight:700}
 .lpr .scp{max-width:1060px;margin:64px auto 0;text-align:center}.lpr .scp h3{font-size:22px;font-weight:700;margin-bottom:26px}
 .lpr .scp ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:10px;position:relative}
