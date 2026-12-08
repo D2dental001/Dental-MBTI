@@ -2035,7 +2035,7 @@ const T_LUXE = {
 .lm .st{display:grid;grid-template-columns:repeat(3,1fr);max-width:900px;margin:70px auto 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .lm .st>div{padding:34px 10px}.lm .st>div+div{border-left:1px solid var(--line)}.lm .st b{display:block;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:56px;line-height:1;color:var(--gold)}.lm .st b small{font-family:'Noto Serif KR',serif;font-size:18px;margin-left:4px}.lm .st span{display:block;margin-top:12px;font-size:14px;color:var(--ink)}
 /* signature */
-.lpr{background:var(--bg,#faf7f2);padding:120px 0}.lpr .ltit{text-align:center;margin-bottom:56px}.lpr .ltit h2{white-space:pre-line}
+.lpr{background:var(--bg,#faf7f2);padding:120px 0}.lpr .ltit{text-align:center;margin-bottom:56px}.lpr .ltit h2{white-space:pre-line}.lpr .nb{text-align:center;font-size:14px;line-height:1.7;color:#8a7f75;margin:24px auto 0;max-width:780px;word-break:keep-all}.lpr .nb span{display:inline-block}@media(max-width:760px){.lpr .nb{font-size:13px}}
 .lpr .cmp{display:grid;grid-template-columns:1fr 60px 1.08fr;align-items:center;gap:0;max-width:1060px;margin:0 auto}
 .lpr .rc{border-radius:18px;padding:30px 32px 26px}
 .lpr .rc.a{background:#efe9e1;color:#7d7268}.lpr .rc.b{background:#fff;color:#2b2421;box-shadow:0 24px 60px rgba(43,36,33,.13);border:2px solid #1eae9f;padding:36px 38px 30px}
@@ -2188,14 +2188,14 @@ BLOCKDEFS.luxe = {
       defaults: () => ({ en:'Signature Care', t:'심미치료의 기준을 새롭게', s:'좌우로 밀어서 치료 전후를 비교해 보세요', items:[['01  LAMINATE','라미네이트','치아를 깎지 않고 0.1mm 지르코니아를 붙여 색과 모양, 배열을 함께 개선합니다.','라미네이트 자세히','pg-laminate'],['02  WHITENING','전문가 치아미백','치아 표면을 깎지 않고 착색된 색소만 분해해 본래의 밝기를 되찾습니다.','치아미백 자세히','pg-whitening']].map(([no,t,d,btn,p])=>({no,t,d,btn,href:'p:'+p,b:'asset:baBefore',a:'asset:baAfter'})) }),
       render:(R,d,S,ctx)=>`<section class="lsg"><div class="wrap"><div class="ltit rv"><span class="en">${R.t('en')}</span><h2>${R.t('t')}</h2><p>${R.t('s')}</p></div><div class="grid">${(d.items||[]).map((it,n)=>`<div class="card rv">${baBlock(R,`items/${n}/b`,`items/${n}/a`,'',R.raw(`items/${n}/t`))}<div class="no"><span class="en">${R.t(`items/${n}/no`)}</span></div><h3>${R.t(`items/${n}/t`)}</h3><p>${R.t(`items/${n}/d`)}</p>${it.btn?`<a class="lk" href="${ctx.link(it.href)}">${R.t(`items/${n}/btn`)} →</a>`:''}</div>`).join('')}</div></div></section>` },
     lprice: { label:'비용 비교 (슬림 견적)', desc:'흔히 붙는 비용과 우리 견적을 나란히 비교하고, 기본 포함 관리 범위를 보여 주는 영역',
-      fields:[F.text('t','제목'), F.text('s','설명'), F.text('la','왼쪽 견적서 이름'), F.text('lb','오른쪽 견적서 이름'), F.list('items','비교 항목','항목',4,[F.text('n','항목'),F.text('a','왼쪽 표기'),F.text('b','오른쪽 표기'),F.text('k','구분 (cut=뺀 비용, in=포함)')],{max:12}), F.text('ta','왼쪽 합계 문구'), F.text('tb','오른쪽 합계 문구'), F.text('st','관리 범위 제목'), F.area('sc','관리 범위 (줄바꿈)',{rows:6}), F.text('btn','버튼 글자'), F.link('href'), F.text('pick','버튼을 누르면 고를 신청 구분')],
+      fields:[F.text('t','제목'), F.text('s','설명'), F.text('la','왼쪽 견적서 이름'), F.text('lb','오른쪽 견적서 이름'), F.list('items','비교 항목','항목',4,[F.text('n','항목'),F.text('a','왼쪽 표기'),F.text('b','오른쪽 표기'),F.text('k','구분 (cut=뺀 비용, in=포함)')],{max:12}), F.text('ta','왼쪽 합계 문구'), F.text('tb','오른쪽 합계 문구'), F.area('nb','비교 기준 안내 (작은 글씨)',{rows:2}), F.text('st','관리 범위 제목'), F.area('sc','관리 범위 (줄바꿈)',{rows:6}), F.text('btn','버튼 글자'), F.link('href'), F.text('pick','버튼을 누르면 고를 신청 구분')],
       defaults: () => ({ t:'필요 없는 비용은 뺐습니다', s:'', la:'흔히 붙는 견적', lb:'슬림한 견적', items:[], ta:'', tb:'', st:'', sc:'', btn:'', href:'', pick:'' }),
       render:(R,d,S,ctx)=>{ const it = d.items||[]; const pick = d.pick ? ` onclick="var r=document.querySelector('input[name=&quot;신청구분&quot;][value=&quot;${esc(d.pick)}&quot;]');if(r)r.checked=true"` : '';
         const sc = String(d.sc||'').split('\n').map(x=>x.trim()).filter(Boolean);
         return `<section class="lpr"><div class="wrap"><div class="ltit rv"><h2>${R.t('t')}</h2>${d.s?`<p>${R.t('s')}</p>`:''}</div>
 <div class="cmp rv"><div class="rc a"><div class="rh">${R.t('la')}</div><ul>${it.map((x,n)=>`<li><span>${R.t(`items/${n}/n`)}</span><em>${R.t(`items/${n}/a`)}</em></li>`).join('')}</ul><div class="tt">${R.t('ta')}</div></div>
 <div class="ar" aria-hidden="true">→</div>
-<div class="rc b"><div class="rh">${R.t('lb')}</div><ul>${it.map((x,n)=>`<li class="${x.k==='cut'?'cut':'in'}"><span>${R.t(`items/${n}/n`)}</span><em>${R.t(`items/${n}/b`)}</em></li>`).join('')}</ul><div class="tt">${R.t('tb')}</div></div></div>
+<div class="rc b"><div class="rh">${R.t('lb')}</div><ul>${it.map((x,n)=>`<li class="${x.k==='cut'?'cut':'in'}"><span>${R.t(`items/${n}/n`)}</span><em>${R.t(`items/${n}/b`)}</em></li>`).join('')}</ul><div class="tt">${R.t('tb')}</div></div></div>${d.nb?`<p class="nb rv">${String(d.nb).split('\n').map(l=>l.split('|').map(x=>`<span>${esc(x.trim())}</span>`).join(' ')).join('<br>')}</p>`:''}
 ${sc.length?`<div class="scp rv"><h3>${R.t('st')}</h3><ol>${sc.map((x,i)=>`<li><b>${String(i+1).padStart(2,'0')}</b><span>${esc(x)}</span></li>`).join('')}</ol></div>`:''}
 ${d.btn?`<div class="go rv"><a href="${ctx.link(d.href)}"${pick}>${R.t('btn')}</a></div>`:''}</div></section>`; } },
     lpano: { label:'제작 화면 파노라마', desc:'제작한 홈페이지 화면들이 두 줄로 천천히 흘러가는 띠',
@@ -3533,7 +3533,7 @@ const MD = n => 'asset:modoo/' + n;
 function modooContent(){
   const c = defaultContent('luxe');
   Object.assign(c.site, {
-    _seed:'modoo', _seedVer:17, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
+    _seed:'modoo', _seedVer:18, name:'모두의마케팅', nameEn:'MODOO MARKETING', color:'#2b2421', color2:'#1eae9f',
     phone:'1668-2845', email:'soju0104@naver.com', formChoice:'노출 현황 무료 점검,홈페이지 견적 신청', formApi:'https://modoomarketing.co.kr/api/contact', address:'서울시 금천구 가산디지털1로 2, 514호 (우림라이온스밸리2차, 가산동)', fax:'02-2135-2864', traffic:'', hours:'평일 09:00 - 18:00\n토·일·공휴일 휴무',
     kakao:'', youtube:'', biz:'모두의마케팅은 (주)디투덴탈의 치과 마케팅 브랜드입니다.\n(주)디투덴탈  |  CEO 조주현  |  사업자등록번호 760-81-03302\n서울시 금천구 가산디지털1로 2, 514호 (우림라이온스밸리2차, 가산동)\nTEL 1668-2845  |  FAX 02-2135-2864\nE-MAIL d2@d2dental.co.kr',
     metaTitle:'모두의마케팅 | 치과 홈페이지 제작 · 검색 노출 · 네이버 플레이스 관리',
@@ -3586,9 +3586,9 @@ function modooContent(){
   hero.data.href = GO; point.data.href = GO;
   Object.assign(c.site, { qLoc:GO, qLocLabel:'점검 신청', mbAlt:GO, mbAltLabel:'무료 점검' });
   const pano = { id: bid(), type:'lpano', hidden:false, data:{ en:'', t:'수많은 치과 홈페이지가 저희 손을 거쳤습니다', s:'대형병원형부터 동네 치과까지, 진료 과목과 분위기에 맞춰 만들어 온 페이지들입니다', r1:MD('pano1'), r2:MD('pano2'), sec:'170' } };
-  const price = { id: bid(), type:'lprice', hidden:false, data:{ t:'같은 홈페이지,\n90만원 가볍게 검색 노출까지', s:'실제로 한 치과가 받은 다른 업체 견적서를 같은 항목으로 나란히 놓았습니다', la:'A사 실제 견적서 (2026년)', lb:'모두의마케팅 견적', items:[
+  const price = { id: bid(), type:'lprice', hidden:false, data:{ t:'같은 홈페이지,\n190만원 가볍게 검색 노출까지', s:'실제로 한 치과가 받은 다른 업체 견적서를 같은 항목으로 나란히 놓았습니다', la:'A사 실제 견적서 (2026년)', lb:'모두의마케팅 견적', items:[
     ['기획 · 사이트 설계','500,000원','포함','in'],['메인 페이지 디자인 · 퍼블리싱','800,000원','포함','in'],['서브 페이지 디자인 · 퍼블리싱','2,500,000원','포함','in'],['전후 사진 · FAQ · 공지 · 팝업 등 기능','600,000원','포함','in'],['진료 원고 작성','견적에 없음','포함','in'],['검색 노출 · AI 검색 세팅','견적에 없음','포함','in'],['네이버 플레이스 · 지도 점검','견적에 없음','포함','in'],['제작 후 수정','변경 시 추가 비용','6개월간 무료','in']
-  ].map(([n,a,b,k]) => ({ n, a, b, k })), ta:'4,400,000원 (부가세 별도)', tb:'3,500,000원 (부가세 별도)', st:'350만원 안에 이 모든 과정이 들어 있습니다', sc:'홈페이지 디자인 · 제작\n원고 작성\n검색엔진 · AI 검색 등록\n원하는 키워드 노출 세팅\n플레이스 · 지도 점검\n6개월간 무료 수정\n연 5만원 유지 (도메인 포함)', btn:'우리 치과 견적 받아 보기', href:GO, pick:'홈페이지 견적 신청' } };
+  ].map(([n,a,b,k]) => ({ n, a, b, k })), ta:'4,400,000원 (부가세 별도)', tb:'2,500,000원 (부가세 별도)', nb:'비교 기준: 같은 홈페이지|(메인 + 서브 29페이지, 게시판 별도)\n모두의마케팅 기본 견적 250만원에는|서브 30페이지까지 포함됩니다', st:'250만원 안에 이 모든 과정이 들어 있습니다', sc:'홈페이지 디자인 · 제작\n원고 작성\n검색엔진 · AI 검색 등록\n원하는 키워드 노출 세팅\n플레이스 · 지도 점검\n6개월간 무료 수정\n연 5만원 유지 (도메인 포함)', btn:'우리 치과 견적 받아 보기', href:GO, pick:'홈페이지 견적 신청' } };
   const order = [hero, point, by('sig'), pano, fix, by('manifesto'), ai, by('tiles'), price, gal, steps, hfaq, CTA(), sms];
   const rest = home.blocks.filter(b => !order.includes(b)); rest.forEach(b => { b.hidden = true; });
   home.blocks = [...order, ...rest];
@@ -3636,11 +3636,12 @@ const MD_FAQ = [
   ['원하는 키워드로 검색되게 해 주나요?','네. 원하시는 키워드를 알려 주시면 페이지 구성, 검색 정보, 플레이스 소개를 그 키워드에 맞춰 세팅합니다. 다만 순위는 검색엔진이 정하기 때문에 누구도 보장할 수 없으며, 노출 상태는 정기적으로 확인해 공유드립니다.'],
   ['담당자는 어떻게 정해지나요?','거래처마다 전담 담당자를 배정합니다. 수정 요청부터 노출 점검까지 한 사람에게만 연락하시면 됩니다.'],
   ['6개월이 지나면 수정 비용은 어떻게 되나요?','작업량에 따라 비용이 발생하며, 작업 전에 먼저 안내드린 뒤 진행합니다.'],
+  ['제작 비용은 어떻게 정해지나요?','기본 견적 250만원(부가세 별도)에 메인 페이지와 서브 30페이지까지 포함됩니다. 전후 사진 · 후기 · 공지 · FAQ 같은 게시판은 페이지 수에 넣지 않습니다. 진료 과목이 많아 페이지가 더 필요하면 첫 상담에서 정확한 견적을 안내드립니다.'],
   ['매년 드는 비용이 있나요?','홈페이지 연장 비용으로 매년 5만원이 발생하며, 도메인 연장 비용이 포함되어 있습니다.'],
   ['사진이 없어도 제작할 수 있나요?','첫 미팅에서 보유 자료를 확인하고, 필요한 원내 사진 촬영 범위를 함께 정합니다.'],
   ['기존 홈페이지 주소를 그대로 쓸 수 있나요?','네. 기존 도메인을 연결하고 예전 주소로 들어온 방문자도 새 페이지로 이어지도록 설정합니다.']
 ];
-SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:17, note:'실제 타사 견적과 비교하는 견적 영역 / 신청서 메일을 자체 서버로 발송 / 홈페이지 주소 modoomarketing.co.kr / 원고 대필 문구 수정 / 첫 섹션 제목, 슬림 견적 합계 문구 수정 / 모바일 카드 영역 압축 / 슬림한 견적 비교 영역, 가성비 견적 강조 / 무료 점검 · 견적 신청 선택, 신청서 수신 메일 설정 / (주)디투덴탈 회사 정보, 점검 버튼 강조 / 치과 이름 흐림 처리, 파노라마를 최근 포트폴리오로 교체, 샘플 이름 변경 / 한 페이지로 정리(메뉴·서브 페이지 삭제), 제작 화면 파노라마 / 개선 후 화면 자동 스크롤, 첫 섹션 제목 수정 / 브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });
+SEED.push({ theme:'luxe', title:'08 모두의마케팅 (치과 홈페이지 제작사)', once:'modoo', ver:18, note:'메인 견적 250만원(서브 30페이지 기준)으로 변경 / 실제 타사 견적과 비교하는 견적 영역 / 신청서 메일을 자체 서버로 발송 / 홈페이지 주소 modoomarketing.co.kr / 원고 대필 문구 수정 / 첫 섹션 제목, 슬림 견적 합계 문구 수정 / 모바일 카드 영역 압축 / 슬림한 견적 비교 영역, 가성비 견적 강조 / 무료 점검 · 견적 신청 선택, 신청서 수신 메일 설정 / (주)디투덴탈 회사 정보, 점검 버튼 강조 / 치과 이름 흐림 처리, 파노라마를 최근 포트폴리오로 교체, 샘플 이름 변경 / 한 페이지로 정리(메뉴·서브 페이지 삭제), 제작 화면 파노라마 / 개선 후 화면 자동 스크롤, 첫 섹션 제목 수정 / 브랜드 로고, 버튼 문구, 원고 없이 제작 문구, 개선 전 화면 팝업 제거, 리뉴얼 개선 내역, 포트폴리오 샘플 (DENTAL MBTI 포함)', build: modooContent });
 
 /* =====================================================================
    샘플 포트폴리오 01~06 — e-스타치과 실제 제작에서 검증된 구성을 일반 샘플로
