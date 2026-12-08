@@ -2546,10 +2546,10 @@ BLOCKDEFS.luxe = {
 <div class="cnt">${z(n+1)}<span class="bar"><i></i></span><small>${z(N)}</small></div></div>`).join('')}
 <div class="ctl"><button class="prev" type="button" aria-label="이전 슬라이드">←</button><div class="dots"></div><button class="next" type="button" aria-label="다음 슬라이드">→</button></div></section>`; } },
     lvideo: { label:'메인 영상 (풀스크린)', desc:'화면 전체에 영상이 반복 재생되고 가운데 아래에 문구가 올라갑니다',
-      fields:[F.text('video','영상 주소 (mp4)'), F.text('videoM','휴대폰용 영상 주소 (mp4, 비우면 위 영상 사용)'), F.img('poster','영상 첫 화면 사진'), F.text('en','영문 제목'), F.text('t','한글 문구'), F.text('btn','버튼 글자'), F.link('href')],
+      fields:[F.text('video','영상 주소 (mp4)'), F.text('videoM','휴대폰용 영상 주소 (mp4, 비우면 위 영상 사용)'), F.img('poster','영상 첫 화면 사진'), F.text('en','영문 제목'), F.text('t','한글 문구'), F.text('btn','버튼 글자'), F.link('href'), { key:'ovl', label:'영상 위 덮개', type:'select', options:[['','기본 (어둡게)'],['lt','밝게 (글자 그림자 강화)']] }],
       defaults: () => ({ video:'', poster:'asset:lobby', en:'Aesthetic Dental Care', t:'자연스러운 미소를 오래 지켜가는 치과', btn:'VIEW MORE', href:'p:pg-greeting' }),
       render:(R,d,S,ctx)=>{ const fx = u => (u && u.startsWith('assets/') && ctx.mode === 'export') ? 'https://dentalmbti.co.kr/' + u : (u||''); let v = fx(d.video); const vm = fx(d.videoM);
-        return `<section class="lv">${R.i('poster','',String(R.raw('t')||'')).replace(' loading="lazy"',' fetchpriority="high"').replace('<img','<img class="pst"')}${v?`<video${vm?' class="vpc"':''} autoplay muted loop playsinline preload="metadata" poster="${esc(R.src('poster'))}" src="${esc(v)}"></video>`:''}${vm?`<video class="vmo" autoplay muted loop playsinline preload="metadata" poster="${esc(R.src('poster'))}" src="${esc(vm)}"></video>`:''}<div class="in"><span class="en">${R.t('en')}</span><h1>${R.t('t')}</h1><a class="more" href="${ctx.link(d.href)}">${R.t('btn')}</a></div><span class="sc" aria-hidden="true"></span></section>`; } },
+        return `<section class="lv${d.ovl === 'lt' ? ' lt' : ''}">${R.i('poster','',String(R.raw('t')||'')).replace(' loading="lazy"',' fetchpriority="high"').replace('<img','<img class="pst"')}${v?`<video${vm?' class="vpc"':''} autoplay muted loop playsinline preload="metadata" poster="${esc(R.src('poster'))}" src="${esc(v)}"></video>`:''}${vm?`<video class="vmo" autoplay muted loop playsinline preload="metadata" poster="${esc(R.src('poster'))}" src="${esc(vm)}"></video>`:''}<div class="in"><span class="en">${R.t('en')}</span><h1>${R.t('t')}</h1><a class="more" href="${ctx.link(d.href)}">${R.t('btn')}</a></div><span class="sc" aria-hidden="true"></span></section>`; } },
     manifesto: { label:'철학 · 핵심 숫자', desc:'가운데 정렬 문구와 숫자 3개',
       fields:[F.text('en','영문 소제목'), F.text('t1','제목 1줄'), F.text('t2','제목 2줄 (굵게)'), F.area('d','설명',{rows:3}), F.list('st','숫자','숫자',3,[F.text('n','숫자'),F.text('u','단위'),F.text('l','설명')],{max:4})],
       defaults: () => ({ en:'Our Philosophy', t1:'가장 아름다운 미소는', t2:'가장 건강한 치아에서 시작됩니다', d:'보이는 아름다움만이 아니라 오래 지켜갈 수 있는 건강까지 함께 설계합니다.', st:[['20','년+','임상 경력'],['1',':1','전담 진료'],['100','%','정품 재료 사용']].map(([n,u,l])=>({n,u,l})) }),
@@ -2826,6 +2826,8 @@ T_LUXE.css += '\n.qbar a.q.tl .ic{color:#ffb27a}.mb4 .tl .ic{color:#ffb27a}@medi
 T_LUXE.css += '\n.hd nav>a,.hd nav .mi-a{white-space:nowrap}@media(max-width:1560px) and (min-width:901px){.hd nav>a,.hd nav .mi-a{padding:0 14px;font-size:14.5px}.hd nav>a:after,.hd nav .mi>.mi-a:before{left:14px;right:14px}}@media(max-width:1320px) and (min-width:901px){.hd nav>a,.hd nav .mi-a{padding:0 10px;font-size:14px}.hd .rt .tel{display:none}}';
 /* 모바일 전체메뉴를 열어도 하단 퀵배너가 보이도록 (메뉴보다 위층) */
 T_LUXE.css += '\n@media(max-width:900px){body.nav-open .mb4{z-index:2100}body.nav-open .hd nav{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}}';
+/* 메인 영상 덮개 '밝게': 영상은 밝게 두고 글자는 그림자로 읽히게 */
+T_LUXE.css += '\n.lv.lt:after{background:linear-gradient(180deg,rgba(33,27,24,.28) 0%,rgba(33,27,24,0) 22%,rgba(33,27,24,0) 52%,rgba(33,27,24,.5) 100%)}.lv.lt .en,.lv.lt h1{text-shadow:0 2px 18px rgba(20,14,10,.55),0 1px 3px rgba(20,14,10,.5)}';
 
 /* =====================================================================
    7. 신촌 e-스타치과 — 밸런스형 디자인 + 심미(라미네이트·미백) 강조 샘플

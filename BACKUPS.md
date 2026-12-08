@@ -5,3 +5,4 @@
 | 2026-12-07 | 네이버 플레이스 순위(공식 API 상위 5곳, '지역+업종'·'지역+키워드') 표시 정리, 인쇄 2쪽 유지 — 되돌리기: 직전 커밋 d50e7c4 | seo-audit.html, api/_seo-engine.js |
 | 2026-12-07 | 네이버 검색 API를 NAVER API HUB(네이버 클라우드)로 전환 — 되돌리기: 직전 커밋 09821cc | api/_seo-engine.js, seo-audit.html |
 | 2026-12-08 | 모바일 전체메뉴: 퀵배너 유지·뒤로가기로 메뉴 닫기·로고로 메인 이동 / 옛 주소 연결표(_redirects.json) 소스 복구 | _studio-src/osb blocks·themes·luxe·pages |
+| 2026-12-08 | e-스타 메인 영상 밝은 버전 시안(estar_hero4·4m, heroPoster4) + 메인영상 덮개 '밝게' 옵션 — 실제 사이트 미적용(미리보기) | luxe.js lvideo ovl |
