@@ -78,7 +78,7 @@ const T_LUXE = {
 .lm .st{display:grid;grid-template-columns:repeat(3,1fr);max-width:900px;margin:70px auto 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .lm .st>div{padding:34px 10px}.lm .st>div+div{border-left:1px solid var(--line)}.lm .st b{display:block;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:56px;line-height:1;color:var(--gold)}.lm .st b small{font-family:'Noto Serif KR',serif;font-size:18px;margin-left:4px}.lm .st span{display:block;margin-top:12px;font-size:14px;color:var(--ink)}
 /* signature */
-.lpr{background:var(--bg,#faf7f2);padding:120px 0}.lpr .ltit{text-align:center;margin-bottom:56px}.lpr .ltit h2{white-space:pre-line}.lpr .ltit p{white-space:pre-line;word-break:keep-all}.lpr .nb{text-align:center;font-size:14px;line-height:1.7;color:#8a7f75;margin:24px auto 0;max-width:780px;word-break:keep-all}.lpr .nb span{display:inline-block}@media(max-width:760px){.lpr .nb{font-size:13px}}
+.lpr{background:var(--bg,#faf7f2);padding:120px 0}.lpr .ltit{text-align:center;margin-bottom:56px}.lpr .ltit h2{white-space:pre-line}.lpr .ltit p{white-space:pre-line;word-break:keep-all}.lpr .nb{text-align:center;font-size:14px;line-height:1.7;color:#8a7f75;margin:24px auto 0;max-width:780px;word-break:keep-all}.lpr .nb span{display:inline-block}.lpr .nb span.ln{display:block}@media(max-width:760px){.lpr .nb{font-size:13px}}
 .lpr .cmp{display:grid;grid-template-columns:1fr 60px 1.08fr;align-items:center;gap:0;max-width:1060px;margin:0 auto}
 .lpr .rc{border-radius:18px;padding:30px 32px 26px}
 .lpr .rc.a{background:#efe9e1;color:#7d7268}.lpr .rc.b{background:#fff;color:#2b2421;box-shadow:0 24px 60px rgba(43,36,33,.13);border:2px solid #1eae9f;padding:36px 38px 30px}
@@ -238,7 +238,7 @@ BLOCKDEFS.luxe = {
         return `<section class="lpr"><div class="wrap"><div class="ltit rv"><h2>${R.t('t')}</h2>${d.s?`<p>${R.t('s')}</p>`:''}</div>
 <div class="cmp rv"><div class="rc a"><div class="rh">${R.t('la')}</div><ul>${it.map((x,n)=>`<li><span>${R.t(`items/${n}/n`)}</span><em>${R.t(`items/${n}/a`)}</em></li>`).join('')}</ul><div class="tt">${R.t('ta')}</div></div>
 <div class="ar" aria-hidden="true">→</div>
-<div class="rc b"><div class="rh">${R.t('lb')}</div><ul>${it.map((x,n)=>`<li class="${x.k==='cut'?'cut':'in'}"><span>${R.t(`items/${n}/n`)}</span><em>${R.t(`items/${n}/b`)}</em></li>`).join('')}</ul><div class="tt">${R.t('tb')}</div></div></div>${d.nb?`<p class="nb rv">${String(d.nb).split('\n').map(l=>l.split('|').map(x=>`<span>${esc(x.trim())}</span>`).join(' ')).join('<br>')}</p>`:''}
+<div class="rc b"><div class="rh">${R.t('lb')}</div><ul>${it.map((x,n)=>`<li class="${x.k==='cut'?'cut':'in'}"><span>${R.t(`items/${n}/n`)}</span><em>${R.t(`items/${n}/b`)}</em></li>`).join('')}</ul><div class="tt">${R.t('tb')}</div></div></div>${d.nb?`<p class="nb rv">${String(d.nb).split('\n').map(l=>`<span class="ln">${l.split('|').map(x=>`<span>${esc(x.trim())}</span>`).join(' ')}</span>`).join('')}</p>`:''}
 ${sc.length?`<div class="scp rv"><h3>${R.t('st')}</h3><ol>${sc.map((x,i)=>`<li><b>${String(i+1).padStart(2,'0')}</b><span>${esc(x)}</span></li>`).join('')}</ol></div>`:''}
 ${d.btn?`<div class="go rv"><a href="${ctx.link(d.href)}"${pick}>${R.t('btn')}</a></div>`:''}</div></section>`; } },
     lpano: { label:'제작 화면 파노라마', desc:'제작한 홈페이지 화면들이 두 줄로 천천히 흘러가는 띠',
