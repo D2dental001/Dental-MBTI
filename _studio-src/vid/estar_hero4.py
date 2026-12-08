@@ -58,7 +58,7 @@ scenes.append(still(A + 'tourAntique.webp', mf(.5, .45), .5, 1.0, 1.06, b=1.06))
 scenes.append(still(S + 'estar_hero_m2.png', mf(.5, .72), .4, 1.06, 1.0, lab='AI 생성 가상인물', b=1.02, sharp=False))
 scenes.append(still(A + 'lxPhl.webp', mf(.5, .45), .45, 1.0, 1.06, b=1.07))
 scenes.append(still(S + 'estar_hero_m3.png', mf(.5, .78), .4, 1.0, 1.06, lab='AI 생성 가상인물', b=1.02, sharp=False))
-scenes.append(still(A + 'tourEntry.webp', mf(.5, .3), .5, 1.06, 1.0, b=1.05))
+scenes.append(still(A + 'tourBlue.webp', mf(.5, .5), .5, 1.06, 1.0, b=1.05))
 
 # 전/후 장면: 밝은 아이보리 바탕 위 사진 카드, 가운데서 좌→우로 '치료 후'가 드러남
 def ba_frames(pb, pa):
