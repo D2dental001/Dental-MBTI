@@ -241,7 +241,7 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 실제 사이트 미적용. 7번 e-스타 데이터의 메인 영상도 그대로(estar_hero3). 시안은 미리보기에만 게시
 - 미리보기: https://hp-sites.soju0104.workers.dev/_s/estar-preview/ (estar_hero7 / estar_hero7m, poster heroPoster6, 덮개 ovl:'lt')
 - 현재 시안 구성(26초): ① 원장님 루페 진료(젠스파크 Veo3 영상, src doctor.mp4) ② 엑스레이 설명(블로그 사진 ChatGPT 재생성, 현재 정지사진 줌) ③ 밝은 복도(tourHall) ④ 루페 진료(블로그 사진 재생성, 정지사진 줌) ⑤ 실제 케이스 전/후 10초(치료 전→밀어내기→치료 후→나란히, 정중선 맞춤 dy=-3, "개인차" 문구)
-- 빌드: _studio-src/vid/estar_hero6.py (make4.py) — 원본은 /home/claude/hero2/src·blog (세션 작업폴더). 원본 이미지는 사용자 바탕화면 estar_hero_xray.png·estar_hero_treat.png·estar_hero_doc.mp4, 전후 원본은 채팅 첨부
+- 빌드: _studio-src/vid/estar_hero6.py (make4.py) — 원본은 _studio-src/vid/estar_hero_src/ (doctor.mp4, xray.png, treat.png, before.png, after.png; 경로 S·BL을 이 폴더로 바꿔 실행). 원본 이미지는 사용자 바탕화면 estar_hero_xray.png·estar_hero_treat.png·estar_hero_doc.mp4, 전후 원본은 채팅 첨부
 - 남은 일: 새 내부 사진으로 대기실/진료실 장면 교체, ②④를 영상으로(젠스파크 충전 부족으로 실패 — 충전 필요), 사용자 승인 후 7번 lvideo에 video/videoM/poster/ovl 적용 → 게시
 - 스튜디오 기능 추가(배포됨): lvideo 블록 '영상 위 덮개' 옵션(ovl='lt' 밝게) — 병원별 선택
 - 결정: AI 가상 모델은 사용 안 함(사용자 결정). 쓰게 되면 '가상인물' 표시 필수(공정위 지침 2026.6.1)
