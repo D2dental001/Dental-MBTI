@@ -117,8 +117,17 @@ document.querySelectorAll('[data-slides]').forEach(function(w){var s=w.querySele
  function rs(){clearInterval(t);if(!E)t=setInterval(function(){go(i+1)},+w.dataset.slides||5000)}rs()});
 var io='IntersectionObserver'in window&&!E?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12}):null;
 document.querySelectorAll('.rv').forEach(function(el){io?io.observe(el):el.classList.add('in')});
-var tg=document.querySelector('.nav-tg');tg&&tg.addEventListener('click',function(){document.body.classList.toggle('nav-open')});
-document.querySelectorAll('.hd nav a').forEach(function(a){a.addEventListener('click',function(){document.body.classList.remove('nav-open')})});
+(function(){var B=document.body,tg=document.querySelector('.nav-tg'),TOP=!E&&window.top===window;
+function on(){return B.classList.contains('nav-open')}
+function hs(){return TOP&&history.state&&history.state.hpnav}
+function openNav(){B.classList.add('nav-open');if(TOP){try{history.pushState({hpnav:1},'')}catch(x){}}}
+function closeNav(cb){if(!on()){cb&&cb();return}B.classList.remove('nav-open');if(hs()){var f=function(){removeEventListener('popstate',f);cb&&setTimeout(cb,30)};addEventListener('popstate',f);history.back()}else{cb&&cb()}}
+tg&&tg.addEventListener('click',function(){on()?closeNav():openNav()});
+addEventListener('popstate',function(){if(on())B.classList.remove('nav-open')});
+document.querySelectorAll('.hd nav a, .hd a.logo').forEach(function(a){a.addEventListener('click',function(e){if(!on())return;var h=a.getAttribute('href')||'';if(a.target==='_blank'||/^(tel|mailto|sms):/i.test(h))return;
+ if(h.charAt(0)==='#'){if(h.indexOf('#pg=')===0){B.classList.remove('nav-open');return}e.preventDefault();closeNav(function(){if(h==='#'||h==='#top'){scrollTo({top:0,behavior:'smooth'});return}var t=null;try{t=document.querySelector(h)}catch(x){}t&&t.scrollIntoView({behavior:'smooth',block:'start'})});return}
+ if(hs()){e.preventDefault();B.classList.remove('nav-open');location.replace(a.href)}else{B.classList.remove('nav-open')}})});
+})();
 var pv=document.querySelector('.pv');document.querySelectorAll('.pv-open').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();pv&&pv.classList.add('on')})});
 pv&&pv.querySelector('button').addEventListener('click',function(){pv.classList.remove('on')});
 document.querySelectorAll('.cform').forEach(function(f){f.addEventListener('submit',function(e){if(E){e.preventDefault();return}if(f.dataset.api){e.preventDefault();var o={};new FormData(f).forEach(function(v,k){if(k.charAt(0)!=='_'&&String(v).trim()&&!/선택$/.test(v))o[k]=String(v)});var hp=f.querySelector('[name=_honey]');var b=f.querySelector('button[type=submit],button:not([type])');if(b){b.disabled=true;b.dataset.t=b.textContent;b.textContent='보내는 중…'}fetch(f.dataset.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:o,_honey:hp?hp.value:''})}).then(function(r){if(!r.ok)throw 0;alert('신청이 접수되었습니다. 담당자가 빠르게 연락드리겠습니다.');f.reset()}).catch(function(){alert('전송에 실패했습니다. 잠시 후 다시 시도하시거나 전화로 문의해 주세요.')}).then(function(){if(b){b.disabled=false;b.textContent=b.dataset.t}});return}if(!f.dataset.mail){e.preventDefault();alert('문의 수신 이메일이 아직 설정되지 않았습니다.')}})});

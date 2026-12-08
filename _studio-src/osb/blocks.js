@@ -459,8 +459,17 @@ function init(root){
 }
 var io='IntersectionObserver'in window&&!E?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12}):null;
 window.__init=init;init(document);
-var tg=document.querySelector('.nav-tg');tg&&tg.addEventListener('click',function(){document.body.classList.toggle('nav-open')});
-document.querySelectorAll('.hd nav a').forEach(function(a){a.addEventListener('click',function(){document.body.classList.remove('nav-open')})});
+(function(){var B=document.body,tg=document.querySelector('.nav-tg'),TOP=!E&&window.top===window;
+function on(){return B.classList.contains('nav-open')}
+function hs(){return TOP&&history.state&&history.state.hpnav}
+function openNav(){B.classList.add('nav-open');if(TOP){try{history.pushState({hpnav:1},'')}catch(x){}}}
+function closeNav(cb){if(!on()){cb&&cb();return}B.classList.remove('nav-open');if(hs()){var f=function(){removeEventListener('popstate',f);cb&&setTimeout(cb,30)};addEventListener('popstate',f);history.back()}else{cb&&cb()}}
+tg&&tg.addEventListener('click',function(){on()?closeNav():openNav()});
+addEventListener('popstate',function(){if(on())B.classList.remove('nav-open')});
+document.querySelectorAll('.hd nav a, .hd a.logo').forEach(function(a){a.addEventListener('click',function(e){if(!on())return;var h=a.getAttribute('href')||'';if(a.target==='_blank'||/^(tel|mailto|sms):/i.test(h))return;
+ if(h.charAt(0)==='#'){if(h.indexOf('#pg=')===0){B.classList.remove('nav-open');return}e.preventDefault();closeNav(function(){if(h==='#'||h==='#top'){scrollTo({top:0,behavior:'smooth'});return}var t=null;try{t=document.querySelector(h)}catch(x){}t&&t.scrollIntoView({behavior:'smooth',block:'start'})});return}
+ if(hs()){e.preventDefault();B.classList.remove('nav-open');location.replace(a.href)}else{B.classList.remove('nav-open')}})});
+})();
 var pv=document.querySelector('.pv');pv&&pv.querySelector('button').addEventListener('click',function(){pv.classList.remove('on')});
 var hd=document.querySelector('.hd');if(hd){var fn=function(){hd.classList.toggle('scrolled',(window.scrollY||document.documentElement.scrollTop)>40)};addEventListener('scroll',fn,{passive:true});fn()}
 document.querySelectorAll('.totop').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();scrollTo({top:0,behavior:'smooth'})})});

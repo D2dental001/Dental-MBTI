@@ -441,5 +441,8 @@ function seoFiles(content){
   const fq = []; content.pages.forEach(pg => (pg.blocks || []).filter(b => b.type === 'c_faq' && !b.hidden).forEach(b => (b.data.items || []).forEach(it => { const q = seoPlain(it.q), a = seoPlain(it.a); if (q && a && fq.length < 12 && !fq.some(x => x[0] === q)) fq.push([q, a]); })));
   if (fq.length){ L.push('', '## 자주 묻는 질문'); fq.forEach(([q, a]) => L.push(`- Q. ${q}`, `  A. ${a}`)); }
   out['llms.txt'] = L.join('\n') + '\n';
+  // 옛 홈페이지 주소 연결표 (병원별 데이터: site.redirects = [[옛 경로, 새 경로 | 410], …], 끝이 * 이면 그로 시작하는 주소 전체)
+  const rd = Array.isArray(site.redirects) ? site.redirects.filter(r => Array.isArray(r) && /^\//.test(String(r[0] || '')) && (r[1] === 410 || /^\//.test(String(r[1] || '')))) : [];
+  if (rd.length) out['_redirects.json'] = JSON.stringify(rd);
   return out;
 }
