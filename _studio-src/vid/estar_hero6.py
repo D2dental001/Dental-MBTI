@@ -123,20 +123,22 @@ if os.environ.get('PREVIEW'):
 xf = int(XF * FPS); lens = [int(d * FPS) for _, d in scenes]
 starts = []; acc = 0
 for L in lens: starts.append(acc); acc += L - xf
-total = acc  # 마지막 장면 끝의 xf는 첫 장면과 겹쳐 반복이 자연스럽게
+total = acc + xf  # 시작은 첫 장면 그대로, 반복 연결용 겹침은 영상 끝에
 out = f'/home/claude/hero2/hero6_{MODE}.mp4'
 ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23' if PC else '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', out + '.tmp.mp4'], stdin=subprocess.PIPE)
-n = len(scenes)
+n = len(scenes); first = scenes[0][0](0.0)
 for f in range(total):
     i = max(k for k in range(n) if starts[k] <= f); lf = f - starts[i]
-    a = scenes[i][0](lf / lens[i])
-    if lf < xf:
-        j = (i - 1) % n; pf = (lens[j] - xf + lf) if i > 0 else (lens[j] - xf + lf)
-        b = scenes[j][0](pf / lens[j]); k = lf / xf; k = k * k * (3 - 2 * k); a = a * k + b * (1 - k)
+    a = scenes[i][0](min(lf / lens[i], 1.0))
+    if i > 0 and lf < xf:
+        j = i - 1; b = scenes[j][0]((lens[j] - xf + lf) / lens[j]); k = lf / xf; k = k * k * (3 - 2 * k); a = a * k + b * (1 - k)
+    if f >= acc:  # 영상 끝: 다음 반복의 첫 장면으로 부드럽게
+        k = (f - acc + 1) / xf; k = k * k * (3 - 2 * k); a = a * (1 - k) + first * k
     o = np.clip(a, 0, 255).astype(np.uint8); ff.stdin.write(o.tobytes())
     if lf == lens[i] // 2: Image.fromarray(o).save(f'/home/claude/hero2/chk6_{MODE}_{i}.jpg', quality=82)
     if f == int(2.0 * FPS) and PC: Image.fromarray(o).save('/home/claude/hero2/poster6.jpg', quality=88)
+    if f in (0, 15): Image.fromarray(o).save(f'/home/claude/hero2/start_{MODE}_{f}.jpg', quality=82)
 ff.stdin.close(); rc = ff.wait()
 if rc == 0: os.replace(out + '.tmp.mp4', out)
 print('ffmpeg', rc, round(total / FPS, 1), 's', out)
