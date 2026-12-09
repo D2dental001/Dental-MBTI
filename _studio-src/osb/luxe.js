@@ -293,7 +293,7 @@ ${S.v('qbarHideEmpty') && !S.v('bal_blog') ? '' : `<a class="q" href="${S.v('bal
 <a class="q" href="${ctx.go('sms')}">${ic('cal')}빠른상담</a>
 <a class="top" href="#top">TOP</a></aside>
 <main id="top">${body}</main>
-<footer class="ft"><div class="wrap"><div class="fl">${S.v('logo') ? S.i('logo','',S.raw('name')||'logo') : balMark(S,'')}<b>${S.t('name')}</b></div><div><p class="lk">이용약관 &nbsp;·&nbsp; <a href="#privacy" class="pv-open">개인정보처리방침</a></p><p>${S.t('biz')}</p><p style="margin-top:10px">COPYRIGHT © ${S.t('nameEn')}. ALL RIGHTS RESERVED.</p></div></div></footer>
+<footer class="ft"><div class="wrap"><div class="fl">${S.v('logo') ? S.i('logo','',S.raw('name')||'logo') : balMark(S,'')}<b>${S.t('name')}</b></div><div><p class="lk">이용약관 &nbsp;·&nbsp; <a href="#privacy" class="pv-open">개인정보처리방침</a></p><p>${S.t('biz')}</p>${copyHTML(S)}</div></div></footer>
 <div class="lbar"><button type="button" class="x" onclick="document.body.classList.toggle('lbar-off')">빠른상담</button>
 <form class="cform" action="https://formsubmit.co/${esc(ctx.site.email)}" method="POST" data-mail="${esc(ctx.site.email)}"${ctx.site.formApi?` data-api="${esc(ctx.site.formApi)}"`:''}><input type="hidden" name="_subject" value="[${esc(ctx.site.name)}] 빠른 상담 신청"><input type="hidden" name="_captcha" value="false">
 <span class="ttl">빠른 상담 신청<small>Quick Consultation</small></span><input name="이름" placeholder="이름" required><input name="연락처" placeholder="연락처" required>

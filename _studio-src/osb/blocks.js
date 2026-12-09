@@ -129,7 +129,7 @@ ${(d.items||[]).map((_,n)=>`<div class="row rv"><div class="ph">${R.i(`items/${n
 <a href="#" class="cta" data-modal="mform">${S.t('g_cta')}</a><button class="nav-tg" aria-label="메뉴">☰</button></div></header>
 <main id="top">${body}</main>
 <div class="modal" id="mform"><div><button class="x" type="button">×</button><h3>${S.t('g_cta')}</h3>${formHTML(ctx.site,S,{select:true})}</div></div>
-<footer class="ft"><div class="wrap"><b>${S.t('name')}</b>${S.t('biz')}<br>© ${S.t('nameEn')}. All rights reserved.</div></footer>
+<footer class="ft"><div class="wrap"><b>${S.t('name')}</b>${S.t('biz')}${copyHTML(S)}</div></footer>
 <div class="mbar"><a href="tel:${S.v('phone')}">${ic('phone')}전화하기</a><a href="${S.v('kakao')||'#'}">${ic('chat')}카톡상담</a><a href="${ctx.go('ba')}">${ic('sparkle')}전후사진</a><a href="#" class="totop">${ic('up')}TOP</a></div>
 <style>.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;place-items:center;padding:20px}.modal.on{display:grid}.modal>div{background:#fff;padding:40px;max-width:460px;width:100%;position:relative}.modal h3{margin-bottom:20px;font-size:22px}.modal .x{position:absolute;top:10px;right:14px;background:none;border:0;font-size:28px}</style>`
 };
@@ -177,7 +177,7 @@ BLOCKDEFS.premium = {
 <header class="hd"><div class="wrap"><a href="${ctx.home}" class="logo">${S.t('nameEn')}</a>
 <nav>${navHTML(ctx)}</nav><button class="nav-tg" aria-label="메뉴">☰</button></div></header>
 <main id="top">${body}</main>
-<footer class="ft"><div class="wrap">${S.t('name')} · ${S.t('biz')}</div></footer>
+<footer class="ft"><div class="wrap">${S.t('name')} · ${S.t('biz')}${copyHTML(S)}</div></footer>
 <button class="fab" data-modal="mform" type="button">상담<br>신청</button>
 <div class="modal" id="mform"><div><button class="x" type="button">×</button><h3>${S.t('p_form_t')}</h3>${formHTML(ctx.site,S,{select:true})}</div></div>`
 };
@@ -220,7 +220,7 @@ BLOCKDEFS.d2 = {
 <nav>${navHTML(ctx)}</nav><button class="nav-tg" aria-label="메뉴">☰</button></div></header>
 <nav class="side">${ctx.all.map(n=>`<a href="${n.href}" aria-label="${esc(n.label)}"></a>`).join('')}</nav>
 <main id="top">${body}</main>
-${ctx.page && ctx.page.id!=='home' ? `<footer class="cb-foot"><div class="wrap"><b>${S.t('name')}</b><span><a href="tel:${S.v('phone')}">${S.t('phone')}</a> · ${S.t('address')}</span><small>${S.t('biz')}</small></div></footer>` : ''}`
+${ctx.page && ctx.page.id!=='home' ? `<footer class="cb-foot"><div class="wrap"><b>${S.t('name')}</b><span><a href="tel:${S.v('phone')}">${S.t('phone')}</a> · ${S.t('address')}</span><small>${S.t('biz')}</small>${copyHTML(S)}</div></footer>` : ''}`
 };
 
 /* 4. NETWORK */
@@ -259,7 +259,7 @@ BLOCKDEFS.network = {
 <nav>${navHTML(ctx)}</nav>
 <a class="call" href="tel:${S.v('phone')}">${ic('phone')}${S.t('phone')}</a><button class="nav-tg" aria-label="메뉴">☰</button></div></header>
 <main id="top">${body}</main>
-<footer class="ft"><div class="wrap"><b>${S.t('name')}</b>${S.t('biz')}</div></footer>
+<footer class="ft"><div class="wrap"><b>${S.t('name')}</b>${S.t('biz')}${copyHTML(S)}</div></footer>
 <div class="quick"><a href="${ctx.go('quick')}">${ic('cal')}빠른예약</a><a href="${S.v('kakao')||'#'}">${ic('chat')}카톡상담</a><a href="${ctx.go('quick')}">${ic('won')}비용상담</a><a href="${ctx.go('quick')}">${ic('pin')}오시는길</a><a href="#" class="totop">${ic('up')}TOP</a></div>`
 };
 
@@ -295,7 +295,7 @@ BLOCKDEFS.local = {
 <nav>${navHTML(ctx)}</nav>
 <a class="tel" href="tel:${S.v('phone')}">${ic('phone')}<span>${S.t('phone')}</span></a><button class="nav-tg" aria-label="메뉴">☰</button></div></header>
 <main id="top">${body}</main>
-<footer class="ft"><div class="wrap"><b>${S.t('name')}</b>${S.t('biz')}</div></footer>`
+<footer class="ft"><div class="wrap"><b>${S.t('name')}</b>${S.t('biz')}${copyHTML(S)}</div></footer>`
 };
 
 /* 모든 디자인에 공통 블록 추가 */

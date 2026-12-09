@@ -58,6 +58,15 @@ function mapBox(c){
   return `<div class="mapbox"><iframe src="https://maps.google.com/maps?q=${encodeURIComponent(a)}&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>`;
 }
 
+/* 하단 저작권 문구 — 모든 테마 공통 (치과명 필수). copyright 칸을 채우면 그 문구를 그대로 사용 */
+function copyHTML(R){
+  const own = String(R.v('copyright')||'').trim(); if (own) return `<p class="cpy" style="margin:10px 0 0;font-size:12px;opacity:.75">${own}</p>`;
+  const ko = String(R.v('name')||'').trim(), en = String(R.v('nameEn')||'').trim();
+  const y = String(R.v('copyYear')||'').trim() || String(new Date().getFullYear());
+  const nm = ko && en ? `${ko} (${en})` : (ko || en);
+  return nm ? `<p class="cpy" style="margin:10px 0 0;font-size:12px;opacity:.75">COPYRIGHT © ${y} ${nm}. ALL RIGHTS RESERVED.</p>` : '';
+}
+
 function formHTML(c, R, opt={}){
   const msg = opt.msg !== false;
   return `<form class="cform" action="https://formsubmit.co/${esc(c.email)}" method="POST" data-mail="${esc(c.email)}"${c.formApi?` data-api="${esc(c.formApi)}"`:''}>
@@ -235,7 +244,7 @@ ${[1,2,3,4].map(n=>`<div class="row rv"><div class="ph">${R.i('img_w'+n)}</div><
 <section class="ct" id="ct"><div class="a"><h3>CONTACT</h3><a class="tel" href="tel:${R.v('phone')}">${R.t('phone')}</a><div class="hours">${R.t('hours')}</div><a href="#" class="btn" data-modal="mform">${R.t('g_cta')}</a></div>
 <div class="b"><h3>LOCATION</h3><p class="addr">${R.t('address')}</p><p class="trf">${R.t('traffic')}</p>${mapBox(c)}</div></section>
 <div class="modal" id="mform"><div><button class="x" type="button">×</button><h3>${R.t('g_cta')}</h3>${formHTML(c,R,{select:true})}</div></div>
-<footer class="ft"><div class="wrap"><b>${R.t('name')}</b>${R.t('biz')}<br>© ${R.t('nameEn')}. All rights reserved.</div></footer>
+<footer class="ft"><div class="wrap"><b>${R.t('name')}</b>${R.t('biz')}${copyHTML(R)}</div></footer>
 <div class="mbar"><a href="tel:${R.v('phone')}">${ic('phone')}전화하기</a><a href="${R.v('kakao')||'#'}">${ic('chat')}카톡상담</a><a href="#ba">${ic('sparkle')}전후사진</a><a href="#" class="totop">${ic('up')}TOP</a></div>
 <style>.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;place-items:center;padding:20px}.modal.on{display:grid}.modal>div{background:#fff;padding:40px;max-width:460px;width:100%;position:relative}.modal h3{margin-bottom:20px;font-size:22px}.modal .x{position:absolute;top:10px;right:14px;background:none;border:0;font-size:28px}</style>`
 };
@@ -310,7 +319,7 @@ const T_PREMIUM = {
 <section class="sec story" style="padding-top:0"><div class="wrap"><span class="lab rv">Stories</span>
 <div class="grid">${[1,2,3].map(n=>`<article class="rv">${R.i('img_st'+n)}<span class="ty">${R.t('st'+n+'_ty')}</span><h4>${R.t('st'+n+'_t')}</h4></article>`).join('')}</div></div></section>
 <section class="sec loc" id="loc"><div class="wrap grid"><div class="rv"><h2>Location</h2><p class="addr">${R.t('address')}</p><p class="trf">${R.t('traffic')}</p><div class="hrs">${R.t('hours')}</div><a class="tel" href="tel:${R.v('phone')}">${R.t('phone')}</a></div><div class="rv">${mapBox(c)}</div></div></section>
-<footer class="ft"><div class="wrap">${R.t('name')} · ${R.t('biz')}</div></footer>
+<footer class="ft"><div class="wrap">${R.t('name')} · ${R.t('biz')}${copyHTML(R)}</div></footer>
 <button class="fab" data-modal="mform" type="button">상담<br>신청</button>
 <div class="modal" id="mform"><div><button class="x" type="button">×</button><h3>${R.t('p_form_t')}</h3>${formHTML(c,R,{select:true})}</div></div>`
 };
@@ -440,7 +449,7 @@ const T_NETWORK = {
 <section class="sec qk" id="qk"><div class="wrap grid"><div class="box rv"><h3>${ic('cal')}${R.t('n_form_t')}</h3>${formHTML(c,R,{select:true,msg:false})}</div>
 <div class="box rv"><h3>${ic('clock')}진료시간</h3><a class="tel" href="tel:${R.v('phone')}">${R.t('phone')}</a><div class="hrs">${R.t('hours')}</div></div>
 <div class="box rv"><h3>${ic('pin')}오시는 길</h3><p class="addr">${R.t('address')}</p><p class="trf">${R.t('traffic')}</p>${mapBox(c)}</div></div></section>
-<footer class="ft"><div class="wrap"><b>${R.t('name')}</b>${R.t('biz')}</div></footer>
+<footer class="ft"><div class="wrap"><b>${R.t('name')}</b>${R.t('biz')}${copyHTML(R)}</div></footer>
 <div class="quick"><a href="#qk">${ic('cal')}빠른예약</a><a href="${R.v('kakao')||'#'}">${ic('chat')}카톡상담</a><a href="#qk">${ic('won')}비용상담</a><a href="#qk">${ic('pin')}오시는길</a><a href="#" class="totop">${ic('up')}TOP</a></div>`
 };
 
@@ -491,7 +500,7 @@ const T_LOCAL = {
 <div class="grid">${[1,2,3,4].map(n=>`<div class="rv">${R.i('img_t'+n)}</div>`).join('')}</div></div></section>
 <section class="sec info" id="info"><div class="wrap grid"><div class="box rv"><h3>${ic('clock')}진료시간 안내</h3><div class="hrs">${R.t('hours')}</div><a class="tel" href="tel:${R.v('phone')}">${R.t('phone')}</a></div>
 <div class="box rv"><h3>${ic('pin')}찾아오시는 길</h3><p class="addr">${R.t('address')}</p><p class="trf">${R.t('traffic')}</p>${mapBox(c)}</div></div></section>
-<footer class="ft"><div class="wrap"><b>${R.t('name')}</b>${R.t('biz')}</div></footer>`
+<footer class="ft"><div class="wrap"><b>${R.t('name')}</b>${R.t('biz')}${copyHTML(R)}</div></footer>`
 };
 
 const THEMES = { grand:T_GRAND, premium:T_PREMIUM, d2:T_D2, network:T_NETWORK, local:T_LOCAL };

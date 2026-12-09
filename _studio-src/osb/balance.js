@@ -187,7 +187,7 @@ BLOCKDEFS.balance = {
 <a class="q" href="${S.v('bal_blog')||'#'}"><span class="blog">blog</span>블로그</a><a class="q" href="${S.v('youtube')||'#'}">${ic('play')}유튜브</a>
 <a class="tel" href="tel:${S.v('phone')}"><small>문의전화</small><b>${S.t('phone')}</b></a><a class="tel" href="tel:${S.v('bal_phone2')}"><small>문의전화</small><b>${S.t('bal_phone2')}</b></a></aside>
 <main id="top">${body}</main>
-<footer class="ft"><div class="wrap"><div class="fl">${balMark(S,'')}<div>${S.t('name')}</div></div><div><p class="lk">이용약관 &nbsp;|&nbsp; <a href="#privacy" class="pv-open">개인정보처리방침</a></p><p>${S.t('biz')}</p><p style="margin-top:8px">COPYRIGHT © ${S.t('nameEn')}. ALL RIGHTS RESERVED.</p></div></div></footer>
+<footer class="ft"><div class="wrap"><div class="fl">${balMark(S,'')}<div>${S.t('name')}</div></div><div><p class="lk">이용약관 &nbsp;|&nbsp; <a href="#privacy" class="pv-open">개인정보처리방침</a></p><p>${S.t('biz')}</p>${copyHTML(S)}</div></div></footer>
 <div class="mbar2"><a href="tel:${S.v('phone')}">전화상담</a><a href="${ctx.go('sms')}">빠른상담</a><a href="${ctx.link('p:pg-location')}">오시는길</a></div>`
 };
 

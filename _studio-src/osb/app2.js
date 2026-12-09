@@ -116,7 +116,7 @@ const SITE_FIELDS = [
   F.img('logo','로고 이미지'), F.text('logoH','로고 높이 (px)',{hint:'로고 이미지를 넣으면 병원명 글자 로고 대신 표시됩니다. 투명 배경 PNG·SVG 권장, 높이 기본 44'}),
   F.img('logoLight','밝은 배경용 로고 (하단 · 의료진 구역)'),
   {key:'logoTone',label:'로고 색 보정',type:'select',options:[['','원본 그대로'],['white','흰색으로 (어두운 헤더용)'],['black','검정으로 (밝은 헤더용)']]},
-  F.text('name','병원명'), F.text('nameEn','영문 병원명'), {key:'color',label:'대표 색상',type:'color'},
+  F.text('name','병원명'), F.text('nameEn','영문 병원명'), F.text('copyYear','저작권 연도',{hint:'비우면 올해 연도. 예) 2021'}), F.text('copyright','하단 저작권 문구 (직접 입력)',{hint:'비우면 자동: COPYRIGHT © 연도 병원명 (영문명). ALL RIGHTS RESERVED.'}), {key:'color',label:'대표 색상',type:'color'},
   F.text('phone','대표 전화'), F.text('address','주소',{hint:'실제 주소를 입력하면 지도가 표시됩니다.'}), F.text('traffic','교통 / 주차 안내'), F.img('mapImg','약도 이미지',{hint:'넣으면 구글 지도 대신 약도가 표시되고, [지도 앱에서 열기] 버튼이 붙습니다.'}),
   F.area('hours','진료시간',{rows:4}), F.text('email','문의 수신 이메일',{hint:'상담 신청서가 이 주소로 발송됩니다.'}),
   F.text('kakao','카카오톡 채널 링크'), F.text('youtube','유튜브 채널 링크'), F.text('form_btn','상담 신청 버튼 글자'),
