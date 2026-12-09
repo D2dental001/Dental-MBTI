@@ -250,3 +250,11 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 앞으로 제작하는 모든 홈페이지 하단에 치과명이 들어간 저작권 문구를 반드시 넣는다.
 - 공통 함수 `copyHTML(R)`(themes.js): 기본은 `COPYRIGHT © 연도 병원명 (영문명). ALL RIGHTS RESERVED.` 기본정보 `copyYear`(비우면 올해), `copyright`(직접 문구)로 바꿀 수 있음.
 - 새 테마·새 푸터를 만들 때도 footer 안에 `${copyHTML(S)}`를 꼭 넣을 것.
+
+## 병원 홈페이지 팝업 관리 (2026-12-09 적용, e-스타 실제 반영)
+- DB: `hp_popups.sql` 실행 완료(Supabase SQL Editor). 표 hp_padmins / hp_padmin_sessions / hp_popups (RLS, 정책 없음, 함수로만 접근). 비밀번호 bcrypt, 10회 실패 15분 잠금, 세션 12시간.
+- 계정: 스튜디오 [🪧 팝업 관리] 버튼 → 아이디·비밀번호 저장(hp_padmin_set, 포털 관리자만). Claude는 비밀번호를 입력하지 않음 — 사용자가 직접 입력.
+- 관리자 화면: 게시할 때 `admin.html`이 병원 폴더에 같이 올라감 → https://도메인/admin (robots Disallow, noindex).
+- 표시: 메인 페이지에서만 `POPUP_JS`(popup.js)가 `/_popups.json` 읽음. PC 최대 3개 나란히, 모바일 아래 카드 1장씩, 오늘 하루 보지 않기.
+- 서버(Worker hp-sites) `popRoute`: /_popups.json(60초 캐시), /_popimg/<id>-<ver>.webp(1년 캐시). 대시보드 편집기에 직접 입력해 배포(5b2b7a34 다음 버전). 되돌리려면 Cloudflare 배포 기록에서 5b2b7a34로.
+- 이미지는 관리자 화면에서 가로 800px·WEBP로 압축해 DB에 저장(최대 12개/병원).
