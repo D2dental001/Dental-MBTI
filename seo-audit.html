@@ -148,8 +148,6 @@
     table{font-size:10px}
     th,td{padding:3px 6px}
     tr{break-inside:avoid}
-    tr.xprint{display:none}
-    .pmore{display:block!important}
     td.u{max-width:230px}
     .printfoot{display:block;margin-top:10px;font-size:9.5px;color:var(--soft);border-top:1px solid var(--line);padding-top:6px;break-before:avoid}
   }
@@ -316,7 +314,7 @@ function show(r){
       ${inds.map((i,n) => `<div class="ind"><div class="h"><span class="no">0${n+1}</span><h3>${esc(i.name)}</h3><span class="badge" style="background:${GC(i.grade)}">${i.grade}</span><span class="sc" style="color:${GC(i.grade)}">${i.score}</span></div><p class="d">${esc(i.desc)}</p><div class="bar"><i style="width:${i.score}%;background:${GC(i.grade)}"></i></div>${whyBlock(i)}</div>`).join('')}
     </div>
     <div class="sec${exPrint ? '' : ' noprint'}"><h3>네이버 검색 노출 순위</h3>${exHtml}</div>
-    <div class="sec"><h3>${r.mode === 'site' ? `확인한 페이지 (${r.pages.length}개)` : `최근 글 (${r.pages.length}개)`}</h3>${pagesHtml}${r.pages.length > 8 ? `<p class="pmore" style="font-size:10px;color:var(--soft);margin:4px 0 0">외 ${r.pages.length - 8}개 ${r.mode === 'site' ? '페이지' : '글'} 생략</p>` : ''}</div>
+    <div class="sec"><h3>${r.mode === 'site' ? `확인한 페이지 (${r.pages.length}개)` : `최근 글 (${r.pages.length}개)`}</h3>${pagesHtml}</div>
     <div class="sec noprint"><p class="note">점수 기준: A 85점 이상 · B 70점 이상 · C 50점 이상 · D 50점 미만. 종합 점수는 7개 지표의 가중 평균입니다(키워드·지역 최적화 1.2배, AI 검색 1.1배). 검색봇이 받는 원본 HTML을 기준으로 분석하므로 실제 순위를 보장하는 값은 아닙니다.</p></div>
     <div class="printfoot">이 보고서는 검색봇·AI가 받아 보는 원본 페이지를 기준으로 진단한 결과이며, 검색 순위를 보장하지 않습니다. · 모두의마케팅 홈페이지 노출 진단</div>`;
   el.scrollIntoView({ behavior:'smooth', block:'start' });
