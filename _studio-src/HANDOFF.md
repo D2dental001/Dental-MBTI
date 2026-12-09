@@ -245,3 +245,8 @@ Skilldb(find-skills), claude-code-setup, frontend-design, Superpowers, playwrigh
 - 남은 일: 새 내부 사진으로 대기실/진료실 장면 교체, ②④를 영상으로(젠스파크 충전 부족으로 실패 — 충전 필요), 사용자 승인 후 7번 lvideo에 video/videoM/poster/ovl 적용 → 게시
 - 스튜디오 기능 추가(배포됨): lvideo 블록 '영상 위 덮개' 옵션(ovl='lt' 밝게) — 병원별 선택
 - 결정: AI 가상 모델은 사용 안 함(사용자 결정). 쓰게 되면 '가상인물' 표시 필수(공정위 지침 2026.6.1)
+
+## 하단 저작권 문구 — 모든 홈페이지 필수 (2026-12-09 사용자 지시)
+- 앞으로 제작하는 모든 홈페이지 하단에 치과명이 들어간 저작권 문구를 반드시 넣는다.
+- 공통 함수 `copyHTML(R)`(themes.js): 기본은 `COPYRIGHT © 연도 병원명 (영문명). ALL RIGHTS RESERVED.` 기본정보 `copyYear`(비우면 올해), `copyright`(직접 문구)로 바꿀 수 있음.
+- 새 테마·새 푸터를 만들 때도 footer 안에 `${copyHTML(S)}`를 꼭 넣을 것.
