@@ -96,7 +96,7 @@
   .loading{display:none;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
   .spin{width:18px;height:18px;border:3px solid #cfe7ec;border-top-color:var(--teal);border-radius:50%;animation:sp 1s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
-  .printhead,.printfoot{display:none}
+  .printhead,.printfoot,.pmore{display:none}
   .exh{margin:14px 0 6px;font-size:14px} .exh small{font-weight:400;color:var(--soft);font-size:12px}
   .pls{display:flex;flex-wrap:wrap;gap:4px 12px}
   .pl{font-size:12.5px;color:var(--soft)} .pl.me{color:var(--ink);font-weight:800;background:#fff4d6;border-radius:6px;padding:0 5px}
@@ -148,6 +148,8 @@
     table{font-size:10px}
     th,td{padding:3px 6px}
     tr{break-inside:avoid}
+    tr.xprint{display:none}
+    .pmore{display:block!important}
     td.u{max-width:230px}
     .printfoot{display:block;margin-top:10px;font-size:9.5px;color:var(--soft);border-top:1px solid var(--line);padding-top:6px;break-before:avoid}
   }
@@ -295,8 +297,8 @@ function show(r){
     exHtml = `<p class="note">네이버 검색 API가 아직 연결되지 않아 플레이스·검색 순위는 확인하지 않았습니다. (이 안내는 인쇄 보고서에는 나오지 않습니다.)</p>`; exPrint = false;
   }
   const pagesHtml = r.mode === 'site'
-    ? `<table><thead><tr><th>페이지 주소</th><th>검색 제목</th><th class="n">글자 수</th><th class="n">H1</th><th class="n">이미지 설명</th></tr></thead><tbody>${r.pages.map(p => `<tr><td class="u">${esc(decodeURI(p.url).replace(/^https?:\/\/[^/]+/,'') || '/')}</td><td>${esc(p.title || '(없음)')}</td><td class="n">${p.textLen.toLocaleString()}</td><td class="n" style="color:${p.h1 === 1 ? 'var(--A)' : 'var(--D)'}">${p.h1}</td><td class="n">${p.imgs ? p.imgAlt + '/' + p.imgs : '-'}</td></tr>`).join('')}</tbody></table>`
-    : `<table><thead><tr><th>발행일</th><th>글 제목</th><th>카테고리</th><th>태그</th></tr></thead><tbody>${r.pages.map(p => `<tr><td style="white-space:nowrap">${esc(p.date)}</td><td>${esc(p.title)}</td><td>${esc(p.cat || '-')}</td><td style="color:var(--soft)">${esc(p.tags || '-')}</td></tr>`).join('')}</tbody></table>`;
+    ? `<table><thead><tr><th>페이지 주소</th><th>검색 제목</th><th class="n">글자 수</th><th class="n">H1</th><th class="n">이미지 설명</th></tr></thead><tbody>${r.pages.map((p, pi) => `<tr${pi >= 8 ? ' class="xprint"' : ''}><td class="u">${esc(decodeURI(p.url).replace(/^https?:\/\/[^/]+/,'') || '/')}</td><td>${esc(p.title || '(없음)')}</td><td class="n">${p.textLen.toLocaleString()}</td><td class="n" style="color:${p.h1 === 1 ? 'var(--A)' : 'var(--D)'}">${p.h1}</td><td class="n">${p.imgs ? p.imgAlt + '/' + p.imgs : '-'}</td></tr>`).join('')}</tbody></table>`
+    : `<table><thead><tr><th>발행일</th><th>글 제목</th><th>카테고리</th><th>태그</th></tr></thead><tbody>${r.pages.map((p, pi) => `<tr${pi >= 8 ? ' class="xprint"' : ''}><td style="white-space:nowrap">${esc(p.date)}</td><td>${esc(p.title)}</td><td>${esc(p.cat || '-')}</td><td style="color:var(--soft)">${esc(p.tags || '-')}</td></tr>`).join('')}</tbody></table>`;
   el.innerHTML = `
     <div class="printhead"><b>홈페이지 노출 진단 보고서</b><span>진단일 ${dstr}</span></div>
     <div class="rhead">
@@ -314,7 +316,7 @@ function show(r){
       ${inds.map((i,n) => `<div class="ind"><div class="h"><span class="no">0${n+1}</span><h3>${esc(i.name)}</h3><span class="badge" style="background:${GC(i.grade)}">${i.grade}</span><span class="sc" style="color:${GC(i.grade)}">${i.score}</span></div><p class="d">${esc(i.desc)}</p><div class="bar"><i style="width:${i.score}%;background:${GC(i.grade)}"></i></div>${whyBlock(i)}</div>`).join('')}
     </div>
     <div class="sec${exPrint ? '' : ' noprint'}"><h3>네이버 검색 노출 순위</h3>${exHtml}</div>
-    <div class="sec"><h3>${r.mode === 'site' ? `확인한 페이지 (${r.pages.length}개)` : `최근 글 (${r.pages.length}개)`}</h3>${pagesHtml}</div>
+    <div class="sec"><h3>${r.mode === 'site' ? `확인한 페이지 (${r.pages.length}개)` : `최근 글 (${r.pages.length}개)`}</h3>${pagesHtml}${r.pages.length > 8 ? `<p class="pmore" style="font-size:10px;color:var(--soft);margin:4px 0 0">외 ${r.pages.length - 8}개 ${r.mode === 'site' ? '페이지' : '글'} 생략</p>` : ''}</div>
     <div class="sec noprint"><p class="note">점수 기준: A 85점 이상 · B 70점 이상 · C 50점 이상 · D 50점 미만. 종합 점수는 7개 지표의 가중 평균입니다(키워드·지역 최적화 1.2배, AI 검색 1.1배). 검색봇이 받는 원본 HTML을 기준으로 분석하므로 실제 순위를 보장하는 값은 아닙니다.</p></div>
     <div class="printfoot">이 보고서는 검색봇·AI가 받아 보는 원본 페이지를 기준으로 진단한 결과이며, 검색 순위를 보장하지 않습니다. · 모두의마케팅 홈페이지 노출 진단</div>`;
   el.scrollIntoView({ behavior:'smooth', block:'start' });

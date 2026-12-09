@@ -132,16 +132,28 @@ function parsePage(html, pageUrl) {
   const heads = tag => (noScript.match(new RegExp('<' + tag + '\\b[^>]*>([\\s\\S]*?)<\\/' + tag + '>', 'gi')) || []).map(clean).filter(Boolean);
   const h1 = heads('h1'), h2 = heads('h2'), h3 = heads('h3');
   const imgs = noScript.match(/<img\b[^>]*>/gi) || [];
-  const imgAlt = imgs.filter(t => (attr(t, 'alt') || '').trim().length > 0).length;
+  // alt 속성이 있으면 정상(장식용 이미지는 alt="" 가 올바른 방법), 속성 자체가 없을 때만 누락
+  const imgAlt = imgs.filter(t => attr(t, 'alt') !== null).length;
+  const imgAltEmpty = imgs.filter(t => attr(t, 'alt') !== null && !(attr(t, 'alt') || '').trim()).length;
   const links = [], anchors = [];
   for (const m of noScript.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) { const h = attr('<a ' + m[1] + '>', 'href'); if (h) { links.push(h.trim()); anchors.push(clean(m[2]).slice(0, 60)); } }
   const ld = [];
-  for (const m of raw.matchAll(/<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)) {
-    try { ld.push(JSON.parse(m[1].trim())); } catch (e) { ld.push({ '@invalid': true }); }
+  // 스크립트를 순서대로 훑어 '진짜' ld+json 블록만 읽음 (다른 스크립트 안의 문자열 템플릿은 제외)
+  for (const m of raw.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (!/type\s*=\s*["']?application\/ld\+json/i.test(m[1])) continue;
+    const body = m[2].trim(); if (!body || /\$\{/.test(body)) continue;
+    try { ld.push(JSON.parse(body)); } catch (e) { ld.push({ '@invalid': true }); }
   }
   const types = new Set(); let ldInvalid = 0;
   const walk = o => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(walk); if (o['@invalid']) ldInvalid++; const t = o['@type']; (Array.isArray(t) ? t : t ? [t] : []).forEach(x => types.add(String(x))); Object.values(o).forEach(v => { if (v && typeof v === 'object') walk(v); }); };
   walk(ld);
+  // BreadcrumbList: 마지막 단계를 뺀 나머지는 item(주소)이 있어야 구글 검사에서 오류가 나지 않음
+  let bcBad = 0;
+  const walkBc = o => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(walkBc);
+    const t = o['@type']; if ((Array.isArray(t) ? t : [t]).includes('BreadcrumbList') && Array.isArray(o.itemListElement)) {
+      o.itemListElement.slice(0, -1).forEach(el => { const it = el && (el.item && (typeof el.item === 'string' ? el.item : el.item['@id'] || el.item.url)); if (!it) bcBad++; }); }
+    Object.values(o).forEach(v => { if (v && typeof v === 'object') walkBc(v); }); };
+  walkBc(ld);
   const scripts = (raw.match(/<script\b/gi) || []).length;
   const iframes = (noScript.match(/<iframe\b[^>]*>/gi) || []);
   const frameset = /<frameset\b/i.test(raw);
@@ -151,12 +163,15 @@ function parsePage(html, pageUrl) {
   const lang = attr((raw.match(/<html\b[^>]*>/i) || [''])[0], 'lang');
   return {
     url: pageUrl, title, desc: metaContent(raw, 'description') || '', h1, h2, h3, text, textLen: strip(text).length,
-    imgs: imgs.length, imgAlt, links, anchors, ldTypes: [...types], ldCount: ld.length, ldInvalid, ldRaw: JSON.stringify(ld).slice(0, 20000),
+    imgs: imgs.length, imgAlt, imgAltEmpty, links, anchors, ldTypes: [...types], ldCount: ld.length, ldInvalid, bcBad, ldRaw: JSON.stringify(ld).slice(0, 20000),
     ogTitle: metaContent(raw, 'og:title'), ogDesc: metaContent(raw, 'og:description'), ogImage: metaContent(raw, 'og:image'),
     viewport: metaContent(raw, 'viewport'), robotsMeta: robotsMeta.toLowerCase(), canonical, favicon, lang,
     scripts, iframes: iframes.map(t => attr(t, 'src') || ''), frameset,
     naverVerify: metaContent(raw, 'naver-site-verification'), googleVerify: metaContent(raw, 'google-site-verification'),
     telLinks: (noScript.match(/href\s*=\s*["']tel:/gi) || []).length,
+    ga: /gtag\s*\(|googletagmanager\.com|google-analytics\.com|G-[A-Z0-9]{6,}/.test(raw),
+    naverAnalytics: /wcs\.naver\.net|wcslog|wcs_add/i.test(raw),
+    otherAnalytics: /(t1\.daumcdn\.net\/kas|kakaoPixel|connect\.facebook\.net\/[^"']*fbevents|clarity\.ms|hotjar|beusable|acecounter|logger\.co\.kr)/i.test(raw),
     mapLinks: (raw.match(/(map\.naver\.com|naver\.me\/|place\.naver\.com|map\.kakao\.com|kko\.to|maps\.google|google\.[a-z.]+\/maps|goo\.gl\/maps|maps\.app\.goo\.gl|dapi\.kakao\.com|openapi\.map\.naver\.com|oapi\.map\.naver\.com)/gi) || []).length,
   };
 }
@@ -235,6 +250,18 @@ async function analyzeSite(input) {
   const sm = await get(sitemapAt, { timeout: 6000 });
   if (sm.ok && /<(urlset|sitemapindex)\b/i.test(sm.body)) { sitemapOk = true; sitemapUrls = [...sm.body.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map(m => decode(m[1])); }
   const llmsOk = llms.ok && !/<html/i.test(llms.body.slice(0, 500)) && strip(llms.body).length > 30;
+  const probeUA = home.viaBot ? 'Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)' : UA;
+  const AIUA = { GPTBot: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)', ClaudeBot: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)', PerplexityBot: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)' };
+  const [nf, ...aiProbe] = await Promise.all([
+    get(origin + '/zz-page-not-exist-' + Date.now().toString(36), { timeout: 6000, ua: probeUA }).catch(() => null),
+    ...Object.entries(AIUA).map(([n, ua]) => get(home.url, { timeout: 7000, ua }).then(r => ({ n, r })).catch(() => ({ n, r: null }))),
+  ]);
+  // 없는 주소: 404/410이면 정상, 200이면 '가짜 페이지(소프트 404)'
+  const nfStatus = nf && nf.status ? nf.status : null;
+  const nfOk = nfStatus === null || isChallenge(nf) ? null : (nfStatus === 404 || nfStatus === 410);
+  // AI봇으로 실제 요청: 403/401/429/503 또는 보안 확인 화면이면 방화벽 차단
+  const fwBlockedAI = aiProbe.filter(x => x.r && (x.r.status === 401 || x.r.status === 403 || x.r.status === 429 || x.r.status === 503 || isChallenge(x.r))).map(x => x.n);
+  const fwChecked = aiProbe.filter(x => x.r && x.r.status).length;
 
   // 내부 페이지 고르기 (메뉴 순서대로, 같은 사이트만)
   const hk = hostKey(finalUrl.hostname);
@@ -279,6 +306,12 @@ async function analyzeSite(input) {
     chk('검색봇 차단 여부(robots.txt)', 20, blockedSearch.length ? 0 : 1, robotsTxt ? 'robots.txt가 구글·네이버 검색봇을 막지 않습니다.' : 'robots.txt가 없어 기본적으로 모든 검색봇이 들어올 수 있습니다.', `robots.txt가 ${blockedSearch.join(', ')} 검색봇을 사이트 전체에서 막고 있습니다. 검색에 나오지 않는 직접 원인입니다.`, 'robots.txt의 "Disallow: /" 규칙을 지웁니다.'),
     chk('검색 등록 차단(noindex) 없음', 15, noindex ? 0 : 1, '페이지에 "검색 등록 금지(noindex)" 표시가 없습니다.', '페이지에 "검색 등록 금지(noindex)" 표시가 있어 검색 결과에 나오지 않습니다.', 'meta robots의 noindex를 지웁니다.'),
     chk('사이트맵(sitemap.xml)', 15, sitemapOk ? 1 : 0, `사이트맵에 ${sitemapUrls.length}개 주소가 등록되어 있어 검색봇이 페이지를 빠짐없이 찾습니다.`, '사이트맵(sitemap.xml)이 없어 검색봇이 하위 페이지를 놓칠 수 있습니다.', 'sitemap.xml을 만들고 구글 서치콘솔·네이버 서치어드바이저에 제출합니다.'),
+    chk('없는 주소 처리(404)', 10, nfOk === null ? 1 : nfOk ? 1 : 0, nfOk === null ? '없는 주소 응답은 보안 설정 때문에 확인하지 못했습니다(감점 없음).' : `없는 주소에 ${nfStatus} 응답을 보내 검색봇이 가짜 페이지를 등록하지 않습니다.`,
+      `없는 주소에도 ${nf && nf.hops && nf.hops.length ? '오류 안내 페이지로 이동시킨 뒤 ' : ''}정상 응답(${nfStatus})을 보냅니다. 검색봇이 내용 없는 가짜 페이지를 계속 등록해 사이트 평가가 떨어질 수 있습니다(소프트 404).`, '없는 주소에는 404 응답과 안내 페이지를 보여줍니다.'),
+    chk('검색엔진 소유확인', 10, H.naverVerify && H.googleVerify ? 1 : (H.naverVerify || H.googleVerify) ? 0.75 : 0.5,
+      '네이버 서치어드바이저와 구글 서치콘솔 소유확인 태그가 모두 있어 두 검색엔진에 사이트가 등록되어 있습니다.',
+      `${H.naverVerify ? '네이버 소유확인 태그는 있으나' : '네이버 서치어드바이저 소유확인 태그가 없고'} ${H.googleVerify ? '구글 태그는 있습니다.' : '구글 서치콘솔 소유확인 태그가 없습니다.'} 태그가 없으면 검색엔진에 사이트를 직접 등록하지 않았을 가능성이 큽니다(파일 방식으로 등록했다면 외부에서는 확인되지 않습니다).`,
+      '네이버 서치어드바이저·구글 서치콘솔에 사이트를 등록하고 사이트맵을 제출합니다.'),
     chk('대표 주소(canonical)', 5, H.canonical ? 1 : 0, '대표 주소(canonical)가 지정되어 중복 페이지 문제가 없습니다.', '대표 주소(canonical)가 없어 같은 페이지가 여러 주소로 나뉘어 평가될 수 있습니다.', '각 페이지에 canonical 태그를 넣습니다.'),
     chk('봇이 읽을 수 있는 구조', 10, (H.frameset || jsOnly || hashLinks > 3) ? 0 : 1, '프레임·자바스크립트 전용 구조가 아니라 검색봇이 본문을 바로 읽습니다.',
       H.frameset ? '프레임(frameset) 구조라 검색봇이 본문을 메인 주소의 내용으로 인식하지 못합니다.' : jsOnly ? '내용이 자바스크립트로만 그려져 검색봇·AI봇에게는 거의 빈 페이지로 보입니다.' : `메뉴 주소가 "#/" 형태(${hashLinks}개)라 검색봇이 각 메뉴를 별도 페이지로 인식하지 못합니다.`,
@@ -291,27 +324,41 @@ async function analyzeSite(input) {
   const uniqTitles = new Set(titled.map(p => p.title)).size;
   const uniqRatio = pages.length > 1 ? pct(uniqTitles - 1, pages.length - 1) : 1;
   const descPages = pages.filter(p => (p.desc || '').length >= 20).length;
+  const uniqDescs = new Set(pages.filter(p => (p.desc || '').length >= 20).map(p => p.desc.trim())).size;
+  const ogFull = p => ((p.ogTitle ? 1 : 0) + (p.ogDesc ? 1 : 0) + (p.ogImage ? 1 : 0)) / 3;
+  const ogAvg = pages.reduce((a, p) => a + ogFull(p), 0) / pages.length;
+  const ogTitles = pages.filter(p => p.ogTitle).map(p => p.ogTitle.trim());
+  const ogUniq = ogTitles.length > 1 ? new Set(ogTitles).size / ogTitles.length : 1;
   indicators.push(indicator('meta', '페이지 정보', '검색 결과에 보이는 제목·설명과 페이지 구조 정보가 제대로 들어 있는지', [
     chk('검색 제목(title)', 20, !tl ? 0 : (tl >= 10 && tl <= 60 ? 1 : 0.6), `메인 제목이 ${tl}자로 적당합니다: "${H.title}"`, !tl ? '메인 페이지에 검색 제목(title)이 없습니다.' : `메인 제목이 ${tl}자로 ${tl < 10 ? '너무 짧습니다' : '너무 깁니다(검색 결과에서 잘림)'}: "${H.title}"`, '"지역 + 핵심 진료 + 상호" 형태로 15~40자 제목을 씁니다.'),
     chk('검색 설명(description)', 20, !dl ? 0 : (dl >= 40 && dl <= 160 ? 1 : 0.6), `메인 설명문이 ${dl}자로 적당합니다.`, !dl ? '메인 페이지에 검색 설명문(description)이 없어 검색엔진이 본문 일부를 임의로 잘라 보여줍니다.' : `메인 설명문이 ${dl}자로 ${dl < 40 ? '너무 짧습니다' : '너무 깁니다'}.`, '핵심 진료·지역·특징을 담은 80~150자 설명문을 씁니다.'),
     chk('페이지별 고유 제목', 15, uniqRatio, `확인한 ${pages.length}개 페이지의 제목이 모두 다릅니다.`, `확인한 ${pages.length}개 페이지 중 제목이 겹치는 페이지가 많습니다(고유 제목 ${uniqTitles}개). 검색엔진이 페이지를 구분하지 못합니다.`, '진료 항목마다 "지역 + 진료명 | 상호" 형태로 제목을 따로 씁니다.'),
-    chk('페이지별 설명문', 10, pct(descPages, pages.length), '모든 페이지에 설명문이 있습니다.', `${pages.length}개 페이지 중 ${descPages}개에만 설명문이 있습니다.`, '하위 페이지에도 각각 설명문을 넣습니다.'),
+    chk('페이지별 설명문', 10, pct(descPages, pages.length) * (descPages > 1 ? Math.min(1, pct(uniqDescs, descPages) / 0.8) : 1),
+      `${pages.length}개 페이지 모두 서로 다른 설명문이 있습니다.`,
+      descPages < pages.length ? `${pages.length}개 페이지 중 ${descPages}개에만 설명문이 있습니다.${descPages > 1 && uniqDescs < descPages ? ` 그중 서로 다른 설명문은 ${uniqDescs}개뿐입니다.` : ''}` : `${pages.length}개 페이지의 설명문 중 서로 다른 것은 ${uniqDescs}개뿐입니다. 같은 설명문이 여러 페이지에 반복되면 검색엔진이 페이지를 구분하지 못합니다.`,
+      '페이지마다 내용에 맞는 설명문을 따로 씁니다.'),
     chk('대표 제목(H1)', 15, H.h1.length === 1 ? 1 : H.h1.length > 1 ? 0.5 : 0, `대표 제목(H1)이 하나로 명확합니다: "${(H.h1[0] || '').slice(0, 40)}"`, H.h1.length ? `대표 제목(H1)이 ${H.h1.length}개라 페이지 주제가 흐려집니다.` : '대표 제목(H1)이 없어 검색봇이 페이지 주제를 파악하기 어렵습니다.', '페이지마다 H1을 1개만 두고 핵심 키워드를 넣습니다.'),
-    chk('공유 미리보기(og 태그)', 10, ((H.ogTitle ? 1 : 0) + (H.ogDesc ? 1 : 0) + (H.ogImage ? 1 : 0)) / 3, '카카오톡·SNS 공유 시 제목·설명·이미지가 나옵니다.', `카카오톡·SNS 공유 미리보기 정보가 ${[!H.ogTitle && '제목', !H.ogDesc && '설명', !H.ogImage && '이미지'].filter(Boolean).join('·')} 빠져 있습니다.`, 'og:title, og:description, og:image를 넣습니다.'),
+    chk('공유 미리보기(og 태그)', 10, ogAvg * (ogUniq >= 0.8 ? 1 : 0.6), `카카오톡·SNS 공유 시 페이지마다 제목·설명·이미지가 나옵니다.`,
+      ogAvg < 0.999 ? `공유 미리보기 정보(og:title·description·image)가 ${pages.filter(p => ogFull(p) < 1).length}개 페이지에서 일부 또는 전부 빠져 있습니다${!H.ogTitle || !H.ogImage ? '(메인 포함)' : ''}.` : `모든 페이지에 공유 미리보기가 있지만 ${ogTitles.length}개 중 ${new Set(ogTitles).size}개만 서로 달라, 어느 페이지를 공유해도 같은 미리보기가 나옵니다.`,
+      '페이지마다 og:title·description·image를 따로 넣습니다.'),
+    chk('방문자 분석 도구', 10, (pages.some(p => p.ga) || pages.some(p => p.naverAnalytics)) ? 1 : pages.some(p => p.otherAnalytics) ? 0.6 : 0,
+      `방문자 분석 도구가 설치되어 있습니다(${[pages.some(p => p.ga) && '구글 애널리틱스', pages.some(p => p.naverAnalytics) && '네이버 애널리틱스'].filter(Boolean).join('·')}). 방문·문의 성과를 측정할 수 있습니다.`,
+      pages.some(p => p.otherAnalytics) ? '구글·네이버 애널리틱스가 없고 다른 분석 도구만 있어 검색 유입 성과를 정확히 알기 어렵습니다.' : '구글 애널리틱스(GA4)·네이버 애널리틱스 같은 방문자 분석 도구가 없어, 검색으로 몇 명이 들어와 문의했는지 측정할 수 없습니다.',
+      'GA4와 네이버 애널리틱스를 설치하고 문의 접수를 전환으로 설정합니다.'),
     chk('모바일 화면 설정', 5, H.viewport ? 1 : 0, '모바일 화면 설정(viewport)이 있습니다.', '모바일 화면 설정(viewport)이 없어 모바일 검색 평가에서 불리합니다.', 'viewport 메타 태그를 넣고 반응형으로 만듭니다.'),
     chk('언어·아이콘 표시', 5, ((H.lang ? 1 : 0) + (H.favicon ? 1 : 0)) / 2, '언어(lang)와 사이트 아이콘이 지정되어 있습니다.', `${[!H.lang && '언어(lang)', !H.favicon && '사이트 아이콘(favicon)'].filter(Boolean).join('·')} 표시가 없습니다.`, '<html lang="ko">와 favicon을 넣습니다.'),
   ]));
 
   // 3) 본문 콘텐츠
   const avgSub = subs.length ? subs.reduce((s, p) => s + p.textLen, 0) / subs.length : H.textLen;
-  const totImg = pages.reduce((s, p) => s + p.imgs, 0), totAlt = pages.reduce((s, p) => s + p.imgAlt, 0);
+  const totImg = pages.reduce((s, p) => s + p.imgs, 0), totAlt = pages.reduce((s, p) => s + p.imgAlt, 0), totEmpty = pages.reduce((s, p) => s + (p.imgAltEmpty || 0), 0);
   const altRatio = totImg ? totAlt / totImg : 1;
   const textPerImg = pages.reduce((s, p) => s + p.textLen, 0) / Math.max(1, totImg);
   const subHeads = H.h2.length + H.h3.length;
   indicators.push(indicator('content', '본문 콘텐츠', '검색봇·AI가 읽을 수 있는 글이 충분하고 정리되어 있는지(글이 이미지 속에만 있지 않은지)', [
     chk('메인 본문 글자 수', 30, H.textLen >= 800 ? 1 : H.textLen >= 300 ? 0.6 : H.textLen >= 100 ? 0.3 : 0, `메인 페이지에서 검색봇이 읽는 글이 ${H.textLen.toLocaleString()}자로 충분합니다.`, `메인 페이지에서 검색봇이 읽을 수 있는 글이 ${H.textLen.toLocaleString()}자뿐입니다(권장 800자 이상).`, '진료 특징·의료진·장비 소개를 글(텍스트)로 씁니다.'),
     chk('하위 페이지 글자 수', 20, avgSub >= 600 ? 1 : avgSub >= 250 ? 0.6 : avgSub >= 80 ? 0.3 : 0, `하위 페이지 평균 ${Math.round(avgSub).toLocaleString()}자의 설명 글이 있습니다.`, `하위 페이지 평균 글이 ${Math.round(avgSub).toLocaleString()}자로 적습니다(권장 600자 이상).`, '진료 페이지마다 대상·과정·기간·주의사항을 글로 씁니다.'),
-    chk('이미지 설명(alt)', 20, altRatio, totImg ? `이미지 ${totImg}개 모두 설명(alt)이 있습니다.` : '본문에 이미지가 없어 alt 문제가 없습니다.', `이미지 ${totImg}개 중 ${totAlt}개에만 설명(alt)이 있습니다. 검색봇은 alt가 없는 이미지 내용을 알 수 없습니다.`, '이미지마다 "지역 + 진료 + 내용" 설명을 alt에 넣습니다.'),
+    chk('이미지 설명(alt)', 20, altRatio, totImg ? `이미지 ${totImg}개 모두 설명(alt)이 지정되어 있습니다${totEmpty ? `(장식용 ${totEmpty}개는 빈 설명으로 올바르게 처리)` : ''}.` : '본문에 이미지가 없어 alt 문제가 없습니다.', `이미지 ${totImg}개 중 ${totImg - totAlt}개에 설명(alt)이 아예 없습니다. 검색봇은 alt가 없는 이미지 내용을 알 수 없습니다.`, '이미지마다 "지역 + 진료 + 내용" 설명을 alt에 넣습니다.'),
     chk('글과 이미지의 균형', 15, textPerImg >= 120 ? 1 : textPerImg >= 50 ? 0.6 : 0.2, '이미지에 비해 글이 충분해 내용이 이미지 속에만 있지 않습니다.', `이미지 1개당 글이 약 ${Math.round(textPerImg)}자로, 핵심 내용이 이미지 속 글자로만 되어 있을 가능성이 큽니다. 검색봇·AI는 이미지 속 글자를 읽지 못합니다.`, '통이미지 대신 글자는 텍스트로 올리고 이미지는 보조로 씁니다.'),
     chk('소제목 구조(H2·H3)', 15, subHeads >= 4 ? 1 : subHeads >= 2 ? 0.6 : 0, `메인에 소제목 ${subHeads}개로 내용이 정리되어 있습니다.`, `메인 소제목(H2·H3)이 ${subHeads}개뿐이라 내용 구조를 파악하기 어렵습니다.`, '섹션마다 H2 소제목을 붙입니다.'),
   ]));
@@ -387,6 +434,7 @@ async function analyzeSite(input) {
 
   // 7) AI 검색 최적화
   const blockedAI = AI_BOTS.filter(b => robotsBlocked(robotsTxt, b));
+  const ldBad = pages.reduce((a, p) => a + p.ldInvalid, 0), bcBadAll = pages.reduce((a, p) => a + (p.bcBad || 0), 0), ldErr = ldBad + bcBadAll;
   const faqSchema = /"FAQPage"/.test(ldAll);
   const qHeads = (headsAll.match(/[^.?!]{4,}\?/g) || []).length + ((allText.match(/(Q\.|Q\d|질문)\s/g) || []).length > 2 ? 3 : 0);
   const numFacts = (fullText.match(/\d[\d,]*\s?(년|건|명|개|케이스|case|분|일|가지|회|%|mm|대)/gi) || []).length;
@@ -394,8 +442,10 @@ async function analyzeSite(input) {
   const nameOk = name ? (has(H.title, name) || has(H.text, name)) : true;
   const bizInfo = /(사업자\s?(등록)?\s?번호|대표\s?(자|원장)?\s?[:：]?|상호)/.test(fullText);
   indicators.push(indicator('ai', 'AI 검색 최적화', 'ChatGPT·Perplexity·구글 AI 개요 등이 사이트를 읽고 답변에 인용하기 좋은 구조인지 (AEO·GEO)', [
-    chk('AI 검색봇 허용', 20, 1 - blockedAI.length / AI_BOTS.length, 'ChatGPT·Claude·Perplexity·구글 AI 수집봇을 막지 않습니다.', `robots.txt가 AI 수집봇(${blockedAI.join(', ')})을 막고 있어 AI 답변에 인용되기 어렵습니다.`, 'robots.txt에서 AI 봇 차단 규칙을 지웁니다.'),
+    chk('AI 검색봇 허용(robots.txt)', 10, 1 - blockedAI.length / AI_BOTS.length, 'robots.txt가 ChatGPT·Claude·Perplexity·구글 AI 수집봇을 막지 않습니다.', `robots.txt가 AI 수집봇(${blockedAI.join(', ')})을 막고 있어 AI 답변에 인용되기 어렵습니다.`, 'robots.txt에서 AI 봇 차단 규칙을 지웁니다.'),
+    chk('AI 검색봇 실제 접속', 10, fwChecked ? 1 - fwBlockedAI.length / Object.keys(AIUA).length : 1, fwChecked ? 'GPTBot·ClaudeBot·PerplexityBot으로 직접 접속해 보니 모두 정상으로 들어갑니다.' : 'AI봇 접속은 확인하지 못했습니다(감점 없음).', `robots.txt와 별개로 서버 보안(방화벽)이 ${fwBlockedAI.join(', ')} 접속을 막고 있습니다. 이 AI 서비스들은 사이트 내용을 읽지 못합니다.`, '호스팅·Cloudflare 보안 설정에서 AI 검색봇 차단을 해제합니다.'),
     chk('구조화 데이터(JSON-LD)', 20, H.ldCount === 0 && !subs.some(p => p.ldCount) ? 0 : (new Set(pages.flatMap(p => p.ldTypes)).size >= 3 ? 1 : 0.6), `구조화 데이터 종류: ${[...new Set(pages.flatMap(p => p.ldTypes))].slice(0, 8).join(', ')}`, H.ldCount || subs.some(p => p.ldCount) ? `구조화 데이터가 일부만 있습니다(${[...new Set(pages.flatMap(p => p.ldTypes))].join(', ') || '종류 불명'}).` : '구조화 데이터(JSON-LD)가 전혀 없습니다. AI와 검색엔진이 상호·주소·진료 정보를 확신하지 못합니다.', 'Organization·LocalBusiness·Service·FAQPage JSON-LD를 넣습니다.'),
+    chk('구조화 데이터 오류', 10, ldErr === 0 ? 1 : 0, pages.some(p => p.ldCount) ? '구조화 데이터에 문법 오류나 주소 없는 이동경로(Breadcrumb) 단계가 없습니다.' : '구조화 데이터가 없어 오류 검사 대상이 없습니다(없는 것 자체는 위 항목에서 감점).', `구조화 데이터에 오류가 있습니다(${[ldBad && `문법 오류 ${ldBad}건`, bcBadAll && `주소 없는 이동경로 단계 ${bcBadAll}건`].filter(Boolean).join(', ')}). 구글 리치 검색결과 검사에서 오류로 잡혀 해당 정보가 무시됩니다.`, '구글 리치 검색결과 테스트로 오류를 확인해 고칩니다.'),
     chk('질문·답변(FAQ) 구성', 20, faqSchema ? 1 : qHeads >= 3 ? 0.6 : 0, faqSchema ? 'FAQ 구조화 데이터가 있어 AI가 질문·답변을 바로 인용할 수 있습니다.' : '', qHeads >= 3 ? '질문형 문구는 있지만 FAQ 구조화 데이터(FAQPage)가 없습니다.' : '자주 묻는 질문(FAQ) 구성이 없습니다. AI 답변은 질문·답변 형태의 글을 가장 많이 인용합니다.', '진료별로 환자가 실제로 묻는 질문 3~5개와 답변을 쓰고 FAQPage 데이터를 넣습니다.'),
     chk('AI 안내 파일(llms.txt)', 10, llmsOk ? 1 : 0, 'AI용 안내 파일(llms.txt)이 있습니다.', 'AI용 안내 파일(llms.txt)이 없습니다(새로운 권장 사항).', '사이트 요약·페이지 목록을 담은 llms.txt를 올립니다.'),
     chk('구체적 사실 정보', 15, (numFacts >= 10 ? 0.6 : numFacts / 10 * 0.6) + (hours ? 0.4 : 0), `숫자로 된 사실 정보(${numFacts}곳)와 진료·운영 시간이 있어 AI가 인용하기 좋습니다.`, `AI가 인용할 구체적 사실이 부족합니다(숫자 정보 ${numFacts}곳${hours ? '' : ', 진료·운영 시간 없음'}).`, '경력 연수·진료 기간·장비·진료 시간처럼 확인 가능한 사실을 글로 씁니다.'),
@@ -496,6 +546,35 @@ async function analyzeBlog(input, blogId) {
   });
 }
 
+// 실제 네이버 검색 순위를 점수에 반영: 플레이스 → 지역 최적화, 웹문서(블로그) → 키워드 최적화
+function applyRank(res, input) {
+  const ex = res.exposure;
+  if (!ex || !ex.enabled || !ex.rows || !ex.rows.length) return;
+  const rows = ex.rows.filter(r => !r.error);
+  if (!rows.length) return;
+  const addTo = (key, check) => {
+    const i = res.indicators.findIndex(x => x.key === key); if (i < 0) return;
+    const old = res.indicators[i];
+    res.indicators[i] = indicator(old.key, old.name, old.desc, [...old.checks.filter(c => c.max > 1 || c.points > 0), check]);
+  };
+  const rk = v => v == null ? '순위 밖' : v + '위';
+  if (input.name) {
+    const pv = rows.map(r => r.place == null ? 0 : r.place <= 3 ? 1 : 0.7);
+    const ratio = pv.reduce((a, b) => a + b, 0) / pv.length;
+    addTo('local', chk('네이버 플레이스 순위', 40, ratio,
+      `네이버 플레이스에서 ${rows.map(r => `"${r.query}" ${rk(r.place)}`).join(', ')}로 상위에 노출됩니다.`,
+      `네이버 플레이스 순위: ${rows.map(r => `"${r.query}" ${r.place == null ? '5위 밖' : r.place + '위'}`).join(', ')}. ${rows.some(r => r.place == null) ? '5위 밖이면 지도 영역 첫 화면에 나오지 않습니다.' : '1~3위가 아니면 첫 화면 노출이 약합니다.'}`, ''));
+  }
+  const isSite = res.mode === 'site';
+  const wv = rows.map(r => { const v = isSite ? r.web : r.blog; return v == null ? 0 : v <= 10 ? 1 : v <= 20 ? 0.7 : v <= 50 ? 0.4 : 0.2; });
+  const wratio = wv.reduce((a, b) => a + b, 0) / wv.length;
+  const lab = isSite ? '웹문서' : '블로그', lim = isSite ? 50 : 100;
+  addTo('keyword', chk(`네이버 ${lab} 순위`, 30, wratio,
+    `네이버 ${lab} 검색에서 ${rows.map(r => `"${r.query}" ${rk(isSite ? r.web : r.blog)}`).join(', ')}로 10위 안에 노출됩니다.`,
+    `네이버 ${lab} 순위: ${rows.map(r => { const v = isSite ? r.web : r.blog; return `"${r.query}" ${v == null ? lim + '위 밖' : v + '위'}`; }).join(', ')}. 10위 밖은 검색 첫 화면에 보이지 않습니다.`, ''));
+  finalize(res);
+}
+
 function finalize(res) {
   const W = { crawl: 1, meta: 1, content: 1, keyword: 1.2, local: 1.2, industry: 1, ai: 1.1 };
   const tw = res.indicators.reduce((s, i) => s + (W[i.key] || 1), 0);
@@ -566,6 +645,7 @@ async function analyze(raw, env = {}) {
   result.input = input; result.analyzedAt = new Date().toISOString();
   result.industryLabel = (INDUSTRY[input.industry] || INDUSTRY.other).label;
   try { result.exposure = await naverExposure(input, result, env); } catch (e) { result.exposure = { enabled: true, error: e.message }; }
+  applyRank(result, input);
   return result;
 }
 
