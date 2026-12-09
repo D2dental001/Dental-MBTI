@@ -382,7 +382,7 @@ ${th.fonts || ''}
 </head><body class="t-${theme}${sub ? ' sub' : ''}${site.mSnap ? ' msnap' : ''}${site.kWrap ? ' kwrap' : ''}${site.baLock ? ' balock' : ''}"${site.baLock ? ` data-hps="${esc(site.name || '')}" data-kch="${esc(String(site.kakao || '').replace(/\/chat$/, '') + (site.kakao ? '/friend' : ''))}"` : ''}>
 ${html}
 ${privacyHTML(site)}
-<script>${COMMON_JS2}${th.js || ''}<\/script>
+<script>${COMMON_JS2}${th.js || ''}${mode === 'export' && typeof POPUP_JS === 'string' ? POPUP_JS : ''}<\/script>
 ${opt.tail || ''}
 </body></html>`;
 };
@@ -422,7 +422,7 @@ function seoJsonLd(content, page, o){
 function seoFiles(content){
   const site = content.site, base = String(site.siteUrl || '').trim().replace(/\/+$/, ''), out = {};
   const url = pg => base + '/' + (pg.id === 'home' ? '' : pg.slug + '.html');
-  out['robots.txt'] = 'User-agent: *\nAllow: /\n' + (base ? `\nSitemap: ${base}/sitemap.xml\n` : '');
+  out['robots.txt'] = 'User-agent: *\nAllow: /\nDisallow: /admin\n' + (base ? `\nSitemap: ${base}/sitemap.xml\n` : '');
   if (base){
     const d = new Date().toISOString().slice(0, 10);
     out['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

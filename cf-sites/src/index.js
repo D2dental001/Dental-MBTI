@@ -35,6 +35,27 @@ async function oldRedirect(env, key, path){
   return null;
 }
 
+/* 팝업: /_popups.json (오늘 보여줄 목록, 60초 캐시) · /_popimg/<id>-<ver>.<ext> (이미지, 1년 캐시) */
+async function popRoute(env, key, path, ctx){
+  const isList = path === '/_popups.json', im = path.match(/^\/_popimg\/([0-9a-f-]{36})-(\d+)\.(webp|jpg|png)$/);
+  if (!isList && !im) return null;
+  const cache = caches.default; const ck = new Request(`https://pop.cache/${key}${path}`);
+  let res = await cache.match(ck); if (res) return res;
+  const rpc = (fn, body) => fetch(`${env.SUPA_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: env.SUPA_KEY, authorization: `Bearer ${env.SUPA_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (isList){
+    let t = '[]'; try { const r = await rpc('hp_popup_public', { p_site: key }); if (r.ok) t = await r.text(); } catch(_){}
+    res = new Response(t, { headers: { 'content-type': CT.json, 'cache-control': 'public, max-age=60', ...SEC } });
+  } else {
+    const r = await rpc('hp_popup_img', { p_site: key, p_id: im[1] });
+    const d = r.ok ? await r.json() : null; const m = typeof d === 'string' && d.match(/^data:(image\/(?:webp|jpeg|png));base64,(.+)$/);
+    if (!m) return new Response('Not found', { status: 404 });
+    const bin = atob(m[2]); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    res = new Response(u8, { headers: { 'content-type': m[1], 'cache-control': 'public, max-age=31536000, immutable', ...SEC } });
+  }
+  ctx.waitUntil(cache.put(ck, res.clone()));
+  return res;
+}
+
 async function serve(env, key, path, req, preview, ctx){
   path = decodeURIComponent(path || '/').replace(/\/{2,}/g, '/');
   if (path.includes('..')) return notFound();
@@ -76,13 +97,14 @@ export default {
     const host = u.hostname.toLowerCase();
     // 미리보기: /_s/<키>/...
     const pm = u.pathname.match(/^\/_s\/([a-z0-9-]+)(\/.*)?$/);
-    if (pm){ if (!pm[2]) return Response.redirect(`${u.origin}/_s/${pm[1]}/`, 301); return serve(env, pm[1], pm[2], req, true, ctx); }
+    if (pm){ if (!pm[2]) return Response.redirect(`${u.origin}/_s/${pm[1]}/`, 301); const pr = await popRoute(env, pm[1].replace(/-preview$/, ''), pm[2], ctx); if (pr) return pr; return serve(env, pm[1], pm[2], req, true, ctx); }
     if (host.endsWith('.workers.dev')) return notFound('도메인이 연결되지 않은 주소입니다.');
     if (host.startsWith('www.')) return Response.redirect(`https://${host.slice(4)}${u.pathname}${u.search}`, 301);
     let map; try { map = await siteMap(env); } catch(e){ return new Response('일시적인 오류입니다. 잠시 후 다시 시도해 주세요.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '30' } }); }
     const key = map[host];
     if (!key) return notFound('연결된 홈페이지가 없습니다.');
     if (u.pathname === '/index.html') return Response.redirect(`https://${host}/`, 301);
+    const pr = await popRoute(env, key, u.pathname, ctx); if (pr) return pr;
     return serve(env, key, u.pathname, req, false, ctx);
   }
 };

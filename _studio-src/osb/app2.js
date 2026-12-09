@@ -1148,6 +1148,7 @@ async function pubBuild(pf){
   const fix = html => ren.reduce((s, [a, b]) => s.split(a).join(b), html);
   Object.entries(pages).forEach(([n, html]) => out.push({ name: n, body: fix(html) }));
   Object.entries(seo).forEach(([n, t]) => out.push({ name: n, body: fix(t) }));
+  if (typeof popupAdminHTML === 'function') out.push({ name: 'admin.html', body: popupAdminHTML(c.site, pubKey(pf)) });
   return { files: out, pageCount: Object.keys(pages).length, site: c.site };
 }
 
@@ -1191,6 +1192,28 @@ async function pubOpen(){
 }
 const HP_SITES_ORIGIN = 'https://hp-sites.soju0104.workers.dev';
 if ($('#btnPub')) $('#btnPub').onclick = pubOpen;
+
+/* 팝업 관리: 병원 관리자 계정 만들기·비밀번호 변경 (포털 관리자만, hp_popups.sql 필요) */
+async function popAdmOpen(){
+  if (!cur) return;
+  const key = pubKey(cur), hosts = pubHosts(cur.content.site), url = hosts.length ? `https://${hosts[0]}/admin` : `${HP_SITES_ORIGIN}/_s/${key}/admin`;
+  let curId = ''; try { const r = await sb.rpc('hp_padmin_get', { p_site: key }); if (r.error) throw r.error; curId = r.data || ''; } catch(e){ return toast('팝업 기능 준비 안 됨: hp_popups.sql 실행 여부 확인 (' + (e.message || e) + ')'); }
+  const dl = document.createElement('dialog'); dl.style.cssText = 'border:0;border-radius:12px;padding:22px;width:min(440px,94vw);font:inherit';
+  dl.innerHTML = `<h3 style="margin:0 0 6px">🪧 팝업 관리자 계정</h3><p style="margin:0 0 14px;font-size:13px;color:#666;line-height:1.6">병원 담당자가 <b>${esc(url)}</b> 에서 로그인해 팝업을 올립니다.<br>${curId ? `현재 아이디: <b>${esc(curId)}</b> — 새로 저장하면 비밀번호가 바뀌고 로그인 중인 화면은 로그아웃됩니다.` : '아직 계정이 없습니다.'}<br>※ 게시를 한 번 해야 관리자 화면이 생깁니다.</p>
+<label style="display:block;font-size:13px;margin:8px 0 4px">아이디</label><input id="paId" autocomplete="off" value="${esc(curId)}" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px">
+<label style="display:block;font-size:13px;margin:10px 0 4px">비밀번호 (6자 이상)</label><input id="paPw" type="password" autocomplete="new-password" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px">
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">관리자 화면 열기</a><button class="btn" id="paX" type="button">닫기</button><button class="btn" id="paOk" type="button" style="background:#24408e;color:#fff">저장</button></div>`;
+  document.body.appendChild(dl); dl.showModal();
+  dl.querySelector('#paX').onclick = () => { dl.close(); dl.remove(); };
+  dl.querySelector('#paOk').onclick = async () => {
+    const id = dl.querySelector('#paId').value.trim(), pw = dl.querySelector('#paPw').value;
+    if (!id || pw.length < 6) return toast('아이디와 6자 이상 비밀번호를 입력하세요');
+    const { error } = await sb.rpc('hp_padmin_set', { p_site: key, p_id: id, p_pw: pw });
+    if (error) return toast('저장 실패: ' + error.message);
+    dl.close(); dl.remove(); toast('팝업 관리자 계정 저장 완료 ✔ ' + url);
+  };
+}
+if ($('#btnPopAdm')) $('#btnPopAdm').onclick = popAdmOpen;
 
 /* =====================================================================
    병원별 데이터 수정 (공용 코드 수정 없이 그 병원 저장본만)
