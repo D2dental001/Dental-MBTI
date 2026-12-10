@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>키워드광고 관리 | 관리자</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="supabase-init.js"></script>
+<style>
+  :root{--bg:#f4f8f9;--card:#fff;--ink:#17343b;--soft:#5c747c;--line:#dbe8ec;--teal:#2f97aa;--teal-pale:#e9f8fb;--ok:#1f9d6b;--warn:#e08a1e;--bad:#d94848;--shadow:0 10px 30px rgba(23,76,90,.08)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{text-wrap:balance} p{text-wrap:pretty}
+  .top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:14px 28px}
+  .top a.back{font-size:14px;color:var(--soft);text-decoration:none;white-space:nowrap}
+  .top a.back:hover{color:var(--teal)}
+  .top h1{font-size:18px;margin:0;font-weight:700;white-space:nowrap}
+  .top .sub{margin-left:auto;font-size:13px;color:var(--soft)}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 24px 80px;display:flex;flex-direction:column;gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px 24px}
+  .card h2{margin:0 0 4px;font-size:18px}
+  .lead{margin:0 0 14px;color:var(--soft);font-size:13.5px;line-height:1.6}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;background:var(--teal);color:#fff;white-space:nowrap}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600}
+  .btn:disabled{opacity:.55;cursor:wait}
+  input{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fbfdfd;color:var(--ink);min-width:320px}
+  .msg{font-size:13.5px;color:var(--soft)} .msg.err{color:var(--bad)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+  .kpi{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .kpi span{display:block;font-size:12.5px;color:var(--soft);margin-bottom:4px;white-space:nowrap}
+  .kpi b{font-size:22px;font-variant-numeric:tabular-nums}
+  .tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px;max-height:560px}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th{position:sticky;top:0;background:#f7fbfc;font-weight:600;color:var(--soft);z-index:1}
+  td.l,th.l{text-align:left}
+  tr.grp td{background:var(--teal-pale);font-weight:700;text-align:left}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+  .pill.ok{background:#e4f6ee;color:var(--ok)} .pill.warn{background:#fdf1e0;color:var(--warn)} .pill.bad{background:#fbe6e6;color:var(--bad)} .pill.mute{background:#eef3f4;color:var(--soft)}
+  .up{color:var(--bad);font-weight:700} .down{color:var(--ok);font-weight:700}
+  .note{font-size:12.5px;color:var(--soft);line-height:1.6;margin-top:10px}
+  #gate{max-width:520px;margin:80px auto;text-align:center}
+  @media (max-width:800px){.kpis{grid-template-columns:repeat(2,1fr)} input{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="back" href="index.html">← 관리자 메뉴</a>
+  <h1>키워드광고 관리</h1>
+  <span class="sub">네이버 검색광고 · 조회 전용(1단계)</span>
+</div>
+
+<div id="gate" class="card" style="display:none"><h2>관리자 로그인이 필요합니다</h2><p class="lead">DENTAL MBTI 관리자 계정으로 로그인한 뒤 다시 열어 주세요.</p><a class="btn" href="index.html">로그인 화면으로</a></div>
+
+<div class="wrap" id="app" style="display:none">
+  <section class="card">
+    <h2>연결 상태와 최근 7일 요약</h2>
+    <p class="lead">홈페이지 서버(Cloudflare)를 거쳐 네이버 검색광고 API에 연결합니다. 입찰 기준은 <b>PC·모바일 3위, 키워드당 최대 1,000원</b>입니다.</p>
+    <div class="row"><button class="btn" id="btnLoad">불러오기</button><span class="msg" id="stMsg">불러오기를 누르면 계정 정보를 가져옵니다.</span></div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="card">
+    <h2>키워드 현황과 권장 입찰가</h2>
+    <p class="lead">현재 입찰가와 네이버가 추정한 <b>3위 평균 입찰가</b>를 비교합니다. 권장가는 3위 입찰가와 1,000원 중 낮은 금액입니다. 이 화면에서는 아직 입찰가를 바꾸지 않습니다.</p>
+    <div class="row"><button class="btn ghost" id="btnEst" disabled>3위 입찰가 조회 (실적 있는 키워드 + 상위 100개)</button><span class="msg" id="estMsg"></span></div>
+    <div class="tbl-wrap"><table id="kwTbl"><thead><tr>
+      <th class="l">키워드</th><th class="l">상태</th><th>현재 입찰가</th><th>PC 3위</th><th>모바일 3위</th><th>권장 PC</th><th>권장 모바일</th>
+      <th>노출(7일)</th><th>클릭</th><th>비용</th><th>평균순위</th><th>품질</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">'권장' 칸의 빨간 숫자는 현재보다 올려야 3위가 되는 키워드, 초록 숫자는 내려도 3위가 유지되는 키워드입니다. 3위 입찰가가 1,000원을 넘으면 1,000원으로 표시합니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>광고 클릭 기록과 의심 IP</h2>
+    <p class="lead">홈페이지가 네이버 광고로 들어온 방문을 기록합니다(최근 30일 표시, 90일 후 자동 삭제). 같은 IP가 24시간 안에 3번 이상 클릭하거나 10분 안에 2번 이상 클릭하면 '의심'으로 표시합니다. 해외·데이터센터 접속도 함께 표시합니다.</p>
+    <div class="row"><button class="btn ghost" id="btnClicks">클릭 기록 불러오기</button><span class="msg" id="clMsg"></span></div>
+    <div class="tbl-wrap"><table id="ipTbl"><thead><tr><th class="l">IP</th><th class="l">판정</th><th>클릭 수(30일)</th><th>최대(24시간)</th><th class="l">최근 클릭</th><th class="l">기기</th><th class="l">키워드</th><th class="l">국가·통신사</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">의심 IP를 네이버 '노출 제한 IP'에 등록하는 기능은 다음 단계에서 대표님 승인 후 추가합니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>연관 키워드 발굴</h2>
+    <p class="lead">키워드를 쉼표로 최대 5개까지 넣으면 네이버 연관 키워드와 월간 검색량(PC·모바일)을 보여줍니다. '기공소·기공·제작·외주'가 들어간 키워드는 원장님 대상(B2B) 키워드로 표시합니다.</p>
+    <div class="row"><input id="hints" value="무삭제라미네이트기공소,라미네이트기공소,지르코니아라미네이트,치과기공소,지르코니아기공소"><button class="btn ghost" id="btnKw">조회</button><span class="msg" id="kwMsg"></span></div>
+    <div class="tbl-wrap"><table id="relTbl"><thead><tr><th class="l">연관 키워드</th><th class="l">구분</th><th>PC 검색</th><th>모바일 검색</th><th>합계</th><th class="l">경쟁</th><th>광고 노출 깊이</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</div>
+
+<script>
+const API = 'https://www.d2dental.co.kr/api/ads/';
+const fmt = n => (n == null || n === '' || isNaN(n)) ? '–' : Number(n).toLocaleString('ko-KR');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+let state = { ov: null, stats: {}, est: {} };
+
+async function token(){
+  let { data:{ session } } = await sb.auth.getSession();
+  if (!session){ try { await sb.auth.refreshSession(); } catch(e){} ({ data:{ session } } = await sb.auth.getSession()); }
+  return session ? session.access_token : '';
+}
+async function call(route, body){
+  const r = await fetch(API + route, { method: body ? 'POST' : 'GET', headers: { 'Content-Type':'application/json', Authorization: 'Bearer ' + await token() }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({ error: '응답을 읽지 못했습니다 (' + r.status + ')' }));
+  if (!r.ok || j.error) throw new Error(j.error || ('오류 ' + r.status));
+  return j;
+}
+function busy(btn, on){ btn.disabled = on; }
+
+async function load(){
+  const btn = $('btnLoad'); busy(btn, true); $('stMsg').className = 'msg'; $('stMsg').textContent = '네이버에서 계정 정보를 가져오는 중…';
+  try {
+    const ping = await call('ping');
+    const ov = await call('overview'); state.ov = ov;
+    const ids = ov.adgroups.flatMap(g => g.keywords.map(k => k.id));
+    const st = await call('stats', { ids }); state.stats = {};
+    st.items.forEach(x => state.stats[x.id] = x);
+    const sum = st.items.reduce((a, x) => (a.imp += x.impCnt || 0, a.clk += x.clkCnt || 0, a.cost += x.salesAmt || 0, a), { imp:0, clk:0, cost:0 });
+    $('kpis').innerHTML = [
+      ['캠페인 / 광고그룹', ov.campaigns.length + ' / ' + ov.adgroups.length],
+      ['등록 키워드', fmt(ids.length)],
+      ['노출·클릭 (' + st.since.slice(5) + '~' + st.until.slice(5) + ')', fmt(sum.imp) + ' · ' + fmt(sum.clk)],
+      ['광고비 (키워드 합계)', fmt(sum.cost) + '원']
+    ].map(([a,b]) => `<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('');
+    $('stMsg').innerHTML = '✅ 연결 정상 · 전환추적 공통키 ' + (ping.wa ? '설정됨' : '<b>미설정</b>') + ' · 클릭 기록 ' + (ping.ingest ? '켜짐' : '<b>꺼짐</b>');
+    $('btnEst').disabled = false;
+    renderKw();
+  } catch(e){ $('stMsg').className = 'msg err'; $('stMsg').textContent = e.message; }
+  busy(btn, false);
+}
+
+function statusPill(k){
+  if (k.userLock) return '<span class="pill mute">OFF</span>';
+  if (k.status === 'ELIGIBLE') return '<span class="pill ok">노출가능</span>';
+  return `<span class="pill warn">${esc(k.statusReason || k.status)}</span>`;
+}
+function recCell(cur, rec, capped){
+  if (rec == null) return '–';
+  const cls = rec > cur ? 'up' : rec < cur ? 'down' : '';
+  return `<span class="${cls}">${fmt(rec)}</span>${capped ? ' <span class="pill mute">상한</span>' : ''}`;
+}
+function renderKw(){
+  const tb = $('kwTbl').querySelector('tbody'), rows = [];
+  for (const g of state.ov.adgroups){
+    const kws = [...g.keywords].sort((a,b) => ((state.stats[b.id]||{}).impCnt||0) - ((state.stats[a.id]||{}).impCnt||0));
+    rows.push(`<tr class="grp"><td colspan="12">${esc(g.name)} · 키워드 ${kws.length}개 · 모바일 가중치 ${g.mobileWeight||100}% · 확장검색 ${g.keywordPlus ? '<span class="pill warn">켜짐</span>' : '꺼짐'}${g.userLock ? ' · <span class="pill mute">그룹 OFF</span>' : ''}</td></tr>`);
+    for (const k of kws){
+      const s = state.stats[k.id] || {}, e = state.est[k.keyword] || {};
+      rows.push(`<tr><td class="l">${esc(k.keyword)}</td><td class="l">${statusPill(k)}</td><td>${fmt(k.bidAmt)}</td><td>${fmt(e.pc)}</td><td>${fmt(e.mobile)}</td>
+        <td>${recCell(k.bidAmt, e.pcRec, e.pcCapped)}</td><td>${recCell(k.bidAmt, e.mobileRec, e.mobileCapped)}</td>
+        <td>${fmt(s.impCnt)}</td><td>${fmt(s.clkCnt)}</td><td>${fmt(s.salesAmt)}</td><td>${s.avgRnk ? Number(s.avgRnk).toFixed(1) : '–'}</td><td>${k.qi ? k.qi + '/7' : '–'}</td></tr>`);
+    }
+  }
+  tb.innerHTML = rows.join('');
+}
+
+async function estimate(){
+  const btn = $('btnEst'); busy(btn, true); $('estMsg').className = 'msg'; $('estMsg').textContent = 'PC·모바일 3위 입찰가 조회 중…';
+  try {
+    const all = state.ov.adgroups.flatMap(g => g.keywords).filter(k => !k.userLock);
+    all.sort((a,b) => ((state.stats[b.id]||{}).impCnt||0) - ((state.stats[a.id]||{}).impCnt||0));
+    const list = [...new Set(all.map(k => k.keyword))].slice(0, 100);
+    const r = await call('estimate', { keywords: list, position: 3 });
+    r.items.forEach(x => state.est[x.keyword] = x);
+    $('estMsg').textContent = list.length + '개 키워드 조회 완료';
+    renderKw();
+  } catch(e){ $('estMsg').className = 'msg err'; $('estMsg').textContent = e.message; }
+  busy(btn, false);
+}
+
+const HOSTING = /amazon|google|microsoft|azure|oracle|digitalocean|ovh|hetzner|linode|vultr|alibaba|tencent|cloudflare|naver cloud|nhn|kt cloud|gabia|cafe24|leaseweb|choopa|m247|datacamp/i;
+async function clicks(){
+  const btn = $('btnClicks'); busy(btn, true); $('clMsg').className = 'msg'; $('clMsg').textContent = '불러오는 중…';
+  try {
+    const since = new Date(Date.now() - 30*864e5).toISOString();
+    const { data, error } = await sb.from('ad_clicks').select('created_at,ip,device,keyword,query,country,asorg').gte('created_at', since).order('created_at', { ascending:false }).limit(5000);
+    if (error) throw new Error(error.message.includes('does not exist') ? '클릭 기록 표가 아직 없습니다. ads_setup.sql 을 먼저 실행해 주세요.' : error.message);
+    const by = {};
+    data.forEach(r => (by[r.ip] = by[r.ip] || []).push(r));
+    const list = Object.entries(by).map(([ip, rs]) => {
+      const t = rs.map(r => new Date(r.created_at).getTime()).sort((a,b) => a-b);
+      let max24 = 0, burst = false;
+      for (let i = 0; i < t.length; i++){ let j = i; while (j < t.length && t[j] - t[i] < 864e5) j++; max24 = Math.max(max24, j - i); if (i > 0 && t[i] - t[i-1] < 10*60e3) burst = true; }
+      const foreign = rs.some(r => r.country && r.country !== 'KR'), host = rs.some(r => HOSTING.test(r.asorg || ''));
+      const flag = (max24 >= 3 || burst) ? 'bad' : (foreign || host) ? 'warn' : 'ok';
+      return { ip, rs, max24, burst, foreign, host, flag };
+    }).sort((a,b) => ({bad:0,warn:1,ok:2}[a.flag] - {bad:0,warn:1,ok:2}[b.flag]) || b.rs.length - a.rs.length);
+    const label = x => x.flag === 'bad' ? `<span class="pill bad">의심${x.burst ? ' · 10분 내 반복' : ''}</span>` : x.flag === 'warn' ? `<span class="pill warn">${x.foreign ? '해외' : '데이터센터'}</span>` : '<span class="pill ok">정상</span>';
+    $('ipTbl').querySelector('tbody').innerHTML = list.map(x => {
+      const last = x.rs[0];
+      const kws = [...new Set(x.rs.map(r => r.keyword || r.query).filter(Boolean))].slice(0,3).join(', ');
+      return `<tr><td class="l">${esc(x.ip)}</td><td class="l">${label(x)}</td><td>${x.rs.length}</td><td>${x.max24}</td><td class="l">${new Date(last.created_at).toLocaleString('ko-KR')}</td><td class="l">${esc(last.device)}</td><td class="l">${esc(kws)}</td><td class="l">${esc(last.country)} · ${esc(last.asorg)}</td></tr>`;
+    }).join('') || '<tr><td class="l" colspan="8">최근 30일 광고 클릭 기록이 없습니다.</td></tr>';
+    const bad = list.filter(x => x.flag === 'bad').length;
+    $('clMsg').textContent = `광고 클릭 ${data.length}건 · IP ${list.length}개 · 의심 ${bad}개`;
+  } catch(e){ $('clMsg').className = 'msg err'; $('clMsg').textContent = e.message; }
+  busy(btn, false);
+}
+
+const B2B = /기공|제작|외주|랩|lab/i;
+async function kwtool(){
+  const btn = $('btnKw'); busy(btn, true); $('kwMsg').className = 'msg'; $('kwMsg').textContent = '조회 중…';
+  try {
+    const hints = $('hints').value.split(',').map(s => s.trim()).filter(Boolean);
+    const r = await call('keywordtool', { hints });
+    const items = r.items.map(x => ({ ...x, total: (x.pc||0) + (x.mobile||0), b2b: B2B.test(x.keyword) }))
+      .sort((a,b) => (b.b2b - a.b2b) || b.total - a.total);
+    $('relTbl').querySelector('tbody').innerHTML = items.map(x => `<tr><td class="l">${esc(x.keyword)}</td><td class="l">${x.b2b ? '<span class="pill ok">B2B</span>' : '<span class="pill mute">일반</span>'}</td><td>${fmt(x.pc)}</td><td>${fmt(x.mobile)}</td><td>${fmt(x.total)}</td><td class="l">${esc(x.comp)}</td><td>${fmt(x.depth)}</td></tr>`).join('');
+    $('kwMsg').textContent = `${items.length}개 (B2B ${items.filter(x => x.b2b).length}개)`;
+  } catch(e){ $('kwMsg').className = 'msg err'; $('kwMsg').textContent = e.message; }
+  busy(btn, false);
+}
+
+(async () => {
+  const profile = await sbGetMyProfile().catch(() => null);
+  if (!profile || profile.role !== 'admin') { $('gate').style.display = 'block'; return; }
+  $('app').style.display = 'flex';
+  $('btnLoad').onclick = load; $('btnEst').onclick = estimate; $('btnClicks').onclick = clicks; $('btnKw').onclick = kwtool;
+})();
+</script>
+</body>
+</html>
