@@ -143,9 +143,11 @@ function recCell(cur, rec, capped){
 }
 function renderKw(){
   const tb = $('kwTbl').querySelector('tbody'), rows = [];
+  const off = state.ov.campaigns.filter(c => c.userLock || c.status === 'PAUSED').map(c => c.name);
+  if (off.length) rows.push(`<tr class="grp"><td colspan="12"><span class="pill bad">캠페인 OFF</span> ${esc(off.join(', '))} — 지금은 광고가 노출되지 않습니다</td></tr>`);
   for (const g of state.ov.adgroups){
     const kws = [...g.keywords].sort((a,b) => ((state.stats[b.id]||{}).impCnt||0) - ((state.stats[a.id]||{}).impCnt||0));
-    rows.push(`<tr class="grp"><td colspan="12">${esc(g.name)} · 키워드 ${kws.length}개 · 모바일 가중치 ${g.mobileWeight||100}% · 확장검색 ${g.keywordPlus ? '<span class="pill warn">켜짐</span>' : '꺼짐'}${g.userLock ? ' · <span class="pill mute">그룹 OFF</span>' : ''}</td></tr>`);
+    rows.push(`<tr class="grp"><td colspan="12">${esc(g.name)} · 키워드 ${kws.length}개 · 모바일 가중치 ${g.mobileWeight||100}% · 확장검색 ${g.keywordPlus === true ? '<span class="pill warn">켜짐</span>' : g.keywordPlus === false ? '꺼짐' : '광고관리 화면에서 확인'}${g.userLock ? ' · <span class="pill mute">그룹 OFF</span>' : ''}</td></tr>`);
     for (const k of kws){
       const s = state.stats[k.id] || {}, e = state.est[k.keyword] || {};
       rows.push(`<tr><td class="l">${esc(k.keyword)}</td><td class="l">${statusPill(k)}</td><td>${fmt(k.bidAmt)}</td><td>${fmt(e.pc)}</td><td>${fmt(e.mobile)}</td>
