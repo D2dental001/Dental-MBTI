@@ -483,6 +483,23 @@ async function analyzeSite(input) {
 }
 
 // ---------------------------------------------------------------------
+// 홈페이지가 없는 경우: 홈페이지 관련 지표는 0점 처리, 네이버 플레이스 순위만 평가
+// ---------------------------------------------------------------------
+function analyzeNoSite(input) {
+  const ind = INDUSTRY[input.industry] || INDUSTRY.other;
+  const zero = (label, max) => chk(label, max, 0, '', '홈페이지가 없어 이 항목은 0점으로 처리됩니다.', '');
+  const indicators = [
+    indicator('crawl', '검색봇 접근성', '검색봇이 사이트에 들어와 페이지를 읽고 등록(색인)할 수 있는지', [zero('검색봇이 읽을 수 있는 홈페이지', 100)], { strict: true }),
+    indicator('meta', '페이지 정보', '검색 결과에 보이는 제목·설명과 페이지 구조 정보가 제대로 들어 있는지', [zero('검색 제목·설명·공유 정보', 100)]),
+    indicator('content', '본문 콘텐츠', '검색봇·AI가 읽을 수 있는 글이 충분하고 정리되어 있는지', [zero('검색봇이 읽을 수 있는 본문', 100)]),
+    indicator('local', '지역 최적화', '"지역명 + 진료" 검색과 지도·플레이스 검색에 맞게 위치 정보가 갖춰져 있는지', [zero('홈페이지의 지역명·주소·전화번호·사업장 정보', 100)]),
+    indicator('industry', '업종 전문성', `${ind.label} 업종에서 기대하는 진료 정보·전문가 정보·신뢰 요소를 갖췄는지`, [zero('진료 항목별 페이지·의료진 정보', 100)]),
+    indicator('ai', 'AI 검색 최적화', 'ChatGPT·Perplexity·구글 AI 개요 등이 사이트를 읽고 답변에 인용하기 좋은 구조인지 (AEO·GEO)', [zero('AI가 읽고 인용할 수 있는 홈페이지·구조화 정보', 100)], { strict: true }),
+  ];
+  return finalize({ mode: 'site', finalUrl: '', indicators, pages: [], facts: { noSite: true } });
+}
+
+// ---------------------------------------------------------------------
 // 네이버 블로그 분석 (RSS 기반)
 // ---------------------------------------------------------------------
 function naverBlogId(u) {
@@ -590,6 +607,7 @@ function applyRank(res, input) {
     const msg = `네이버 플레이스 순위: ${list}. ` + (ratio >= 0.999 ? '모든 검색어에서 1위로 노출됩니다.' : rows.some(r => r.place == null) ? '5위 밖이면 지도 영역 첫 화면에 나오지 않아 방문·매출에 직접 영향이 큽니다.' : '1위가 아니면 상위 노출 효과가 줄어듭니다.');
     addTo('local', chk('네이버 플레이스 순위 (가장 중요)', 100, ratio, msg, msg, '플레이스 순위는 대표사진·소식·리뷰·길찾기·저장 수와 업체 정보 정확도에 좌우됩니다. 플레이스 관리가 가장 먼저입니다.'), true);
   }
+  if (res.facts && res.facts.noSite) { finalize(res); return; }
   const isSite = res.mode === 'site';
   const wv = rows.map(r => { const v = isSite ? r.web : r.blog; return v == null ? 0 : v <= 10 ? 1 : v <= 20 ? 0.7 : v <= 50 ? 0.4 : 0.2; });
   const wratio = wv.reduce((a, b) => a + b, 0) / wv.length;
@@ -623,7 +641,7 @@ async function naverExposure(input, result, env) {
   const qs = [region && indWord ? region + ' ' + indWord : '', ...keywords.slice(0, 3).map(k => [region, k].filter(Boolean).join(' '))]
     .filter(Boolean).filter((q, i, a) => a.indexOf(q) === i).slice(0, 4);
   if (!qs.length) return { enabled: true, rows: [], note: '지역명이나 키워드를 입력해야 검색 순위를 확인할 수 있습니다.' };
-  const target = result.mode === 'blog' ? { blog: result.finalUrl.split('/').pop().toLowerCase() } : { host: hostKey(new URL(result.finalUrl).hostname) };
+  const target = result.mode === 'blog' ? { blog: result.finalUrl.split('/').pop().toLowerCase() } : (result.finalUrl ? { host: hostKey(new URL(result.finalUrl).hostname) } : {});
   const api = async (kind, q, display) => {
     // NAVER API HUB(네이버 클라우드 플랫폼) — 기존 개발자센터 검색 API의 이전처
     const r = await fetch(`https://naverapihub.apigw.ntruss.com/search/v1/${kind}?query=${encodeURIComponent(q)}&display=${display}`, { headers: { 'X-NCP-APIGW-API-KEY-ID': id, 'X-NCP-APIGW-API-KEY': secret } });
@@ -651,6 +669,7 @@ async function naverExposure(input, result, env) {
 
 async function analyze(raw, env = {}) {
   let url = String(raw.url || '').trim();
+  if (raw.noSite && !url) url = 'https://홈페이지없음.invalid';
   if (!url) throw new Error('분석할 주소를 입력해 주세요.');
   if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
   try { new URL(url); } catch (e) { throw new Error('주소 형식이 올바르지 않습니다.'); }
@@ -661,7 +680,8 @@ async function analyze(raw, env = {}) {
   };
   const blogId = naverBlogId(url);
   let result;
-  if (blogId) result = await analyzeBlog(input, blogId);
+  if (raw.noSite) result = analyzeNoSite(input);
+  else if (blogId) result = await analyzeBlog(input, blogId);
   else {
     try { result = await analyzeSite(input); }
     catch (e) {
