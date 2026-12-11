@@ -333,6 +333,24 @@
       page-break-after:avoid; page-break-inside:avoid;
     }
   }
+
+  /* ----- 연차 계산기 (달력 + 연도별 현황) ----- */
+  .lc-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 6px;}
+  .lc-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+  .lc-kinds{display:flex;gap:8px;margin:4px 0 12px;}
+  .lc-kind{flex:1;padding:11px 6px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;color:#374151;}
+  .lc-kind.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);}
+  .lc-adj{display:inline-flex;align-items:center;gap:4px;}
+  .lc-adj input{width:68px;text-align:center;padding:6px 4px;border:1px solid var(--border);border-radius:8px;font-size:14px;margin:0;}
+  .lc-pm{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:17px;font-weight:700;cursor:pointer;line-height:1;padding:0;}
+  .lc-pm:hover{background:#f0f4ff;}
+  .lc-table td small{display:block;color:var(--muted);font-size:11px;margin-top:2px;white-space:normal;max-width:210px;}
+  .lc-rule{margin:4px 0 12px;font-size:13px;color:#374151;}
+  .lc-rule summary{cursor:pointer;font-weight:700;color:var(--accent);}
+  .lc-rule ul{margin:8px 0 0;padding-left:18px;line-height:1.8;}
+  .lc-day-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f0f2f7;flex-wrap:wrap;}
+  .lc-day-item:first-child{border-top:0;}
+  .lc-chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;}
 </style>
 </head>
 <body>
@@ -487,7 +505,7 @@
         </div>
       </div>
 
-      <!-- ===================== 직원 연차 내역/조정 모달 ===================== -->
+      <!-- ===================== 근로조건 모달 ===================== -->
       <div class="modal-overlay hidden" id="termsModal" onclick="if(event.target===this) closeTermsModal()">
         <div class="modal-box" style="max-width:640px;">
           <div class="modal-head"><h2 id="termsTitle">근로조건</h2><button class="modal-close" onclick="closeTermsModal()">&times;</button></div>
@@ -539,27 +557,6 @@
             <button class="btn primary" onclick="saveTerms()">저장</button>
             <button class="btn ghost" onclick="closeTermsModal()">닫기</button>
           </div>
-        </div>
-      </div>
-
-      <div class="modal-overlay hidden" id="leaveDetailModal" onclick="if(event.target===this) closeLeaveDetail()">
-        <div class="modal-box">
-          <div class="modal-head">
-            <h2 id="leaveDetailTitle"></h2>
-            <button class="modal-close" onclick="closeLeaveDetail()">&times;</button>
-          </div>
-          <label class="field">연차 기간 (입사일 기준)</label>
-          <select id="leaveDetailPeriod" onchange="renderLeaveDetail()"></select>
-          <div id="leaveDetailSummary" class="result-box"></div>
-          <div style="margin-top:14px;">
-            <label class="field">조정 일수 (+/− 입력 · 예: 이월 2, 선사용 -1)</label>
-            <input type="number" step="0.25" id="leaveAdjustDays" placeholder="0">
-            <label class="field">조정 사유 (선택)</label>
-            <input type="text" id="leaveAdjustMemo" placeholder="예: 전년도 이월분">
-            <button class="btn primary sm" onclick="saveLeaveAdjust()">조정 저장</button>
-          </div>
-          <h3 style="font-size:14px;margin:20px 0 8px;">사용 내역 <span class="small-note">(캘린더에서 입력한 연차가 여기 쌓입니다)</span></h3>
-          <div id="leaveDetailList"></div>
         </div>
       </div>
 
@@ -683,34 +680,6 @@
           <div id="designPreview"></div>
         </div>
 
-        <div class="card no-print" id="leaveReqCard">
-          <h2>📲 직원 연차 신청 링크 &amp; 승인</h2>
-          <div class="desc">신청 받을 월을 고르고 링크를 직원들에게 보내세요. 직원은 모바일에서 <b>이름·연락처</b>(직원 정보와 일치해야 입장)를 입력한 뒤 달력에서 연차/오전반차/오후반차를 선택해 신청합니다. 신청은 아래 <b>승인 대기</b>에 쌓이고, 승인하면 연차 사용으로 자동 반영됩니다.</div>
-          <div class="grid2">
-            <div><label class="field">신청 받을 월</label><input type="month" id="leaveReqMonth" onchange="renderLeaveReqLink()"></div>
-            <div><label class="field">직원에게 보낼 링크</label><input type="text" id="leaveReqLink" readonly onclick="this.select()"></div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-            <button class="btn primary sm" onclick="copyLeaveReqLink()">링크 복사</button>
-            <button class="btn ghost sm" onclick="shareLeaveReqLink()">공유하기</button>
-          </div>
-          <div class="small-note" id="leaveReqLinkMsg"></div>
-          <h3 style="margin:18px 0 8px;font-size:15px;">승인 대기 <span id="leaveReqCount" class="small-note"></span></h3>
-          <div id="leaveReqList"></div>
-        </div>
-
-        <div class="card">
-          <h2>연차 현황 (입사일 기준 · 자동 차감)</h2>
-          <div class="desc">법정 연차는 입사일로 자동 계산됩니다(입사 1년 미만은 매월 1일씩 최대 11일, 1년 이상은 15일 + 근속 2년마다 1일, 최대 25일). 홈 캘린더에서 "🌴 연차 입력"으로 등록하면 <b>사용</b>에 자동 반영되어 잔여가 차감됩니다. 이월·선사용 등은 "내역/조정"에서 +/− 일수로 수정하세요. 반차는 0.5일, 반반차는 0.25일입니다.</div>
-          <div style="overflow-x:auto;">
-          <table class="wide-table">
-            <thead><tr>
-              <th>이름</th><th>입사일</th><th>현재 연차 기간</th><th>법정 발생</th><th>조정</th><th>사용(예정 포함)</th><th>잔여</th><th></th>
-            </tr></thead>
-            <tbody id="leaveStatusBody"></tbody>
-          </table>
-          </div>
-        </div>
       </div>
 
       <!-- ===================== 면접 결과 ===================== -->
@@ -746,16 +715,98 @@
       <!-- ===================== 연차 계산기 ===================== -->
       <div id="tab-leave" class="tab-panel hidden">
         <div class="card">
-          <h2>연차수당 계산기</h2>
+          <div class="cal-head">
+            <button class="btn ghost sm" onclick="lcShiftMonth(-1)">← 이전달</button>
+            <h2 id="lcMonthLabel" style="margin:0;"></h2>
+            <button class="btn ghost sm" onclick="lcShiftMonth(1)">다음달 →</button>
+          </div>
+          <div class="desc">날짜를 누르면 <b>직원 선택 → 연차 / 오전반차 / 오후반차</b>를 골라 저장할 수 있습니다. 저장하면 아래 직원별 표의 <b>사용</b>에 바로 반영되어 <b>잔여 연차가 자동 차감</b>됩니다. (홈 캘린더와 같은 기록을 함께 씁니다)</div>
+          <div class="lc-legend"><span><i style="background:#0d9488"></i>연차</span><span><i style="background:#2f56c9"></i>오전반차</span><span><i style="background:#d9730d"></i>오후반차</span></div>
+          <div class="cal-grid" id="lcGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="cal-head">
+            <button class="btn ghost sm" onclick="lcShiftMonth(-12)">← 전년도</button>
+            <h2 id="lcYearLabel" style="margin:0;"></h2>
+            <button class="btn ghost sm" onclick="lcShiftMonth(12)">다음 연도 →</button>
+          </div>
+          <div class="desc">연차는 매년 <b>1월 1일 ~ 12월 31일</b> 기준으로 계산하며, 발생 일수는 <b>직원 관리에 저장된 입사일</b>로 자동 계산됩니다. <b>조정</b>은 <b>−</b> / <b>+</b> 버튼이나 숫자 입력(0.5 단위 가능)으로 직접 고칠 수 있습니다. (예: 전년도 이월 +2, 선사용 −1) 잔여 = 발생 + 조정 − 사용</div>
+          <details class="lc-rule">
+            <summary>연차 발생 계산 기준 보기</summary>
+            <ul>
+              <li><b>입사 첫 해</b>: 입사 후 매월 개근 시 1일씩 — 연말까지 채운 개월 수만큼 (최대 11일)</li>
+              <li><b>입사 다음 해</b>: 15일 × (입사일~12/31 재직일수 ÷ 365), 소수점 올림 (최대 15일)</li>
+              <li><b>그 다음 해부터</b>: 매년 1월 1일 15일, 근속 3년 이상은 2년마다 1일 가산 (최대 25일)</li>
+              <li>결근 등으로 달라지는 경우나 이월·선사용은 <b>조정(−/+)</b>으로 반영하세요. 회계연도 기준 운영 시 퇴직 때 입사일 기준보다 불리하지 않은지 확인이 필요하니, 정산은 노무 확인을 권장합니다.</li>
+            </ul>
+          </details>
+          <div style="overflow-x:auto;">
+          <table class="wide-table lc-table">
+            <thead><tr><th>이름</th><th>입사일</th><th>발생</th><th>조정 (−/+)</th><th>사용</th><th>잔여</th><th></th></tr></thead>
+            <tbody id="lcTableBody"></tbody>
+          </table>
+          </div>
+          <div class="small-note" id="lcTableNote"></div>
+        </div>
+
+        <div class="card">
+          <h2>연차수당 계산기 (정산용)</h2>
           <div class="notice info">실수령급여(세후)를 4대보험·소득세 근사치로 역산해 세전(통상임금)을 추정합니다. 부양가족 1인 기준 근사치이며 정확한 지급액은 세무사/노무사 확인을 권장합니다.</div>
           <label class="field">직원 선택</label>
           <select id="leaveEmpSelect" onchange="renderLeaveCalc()"></select>
           <div class="grid2">
             <div><label class="field">기준일 (연차 산정 기준)</label><input type="date" id="leaveAsOf" onchange="renderLeaveCalc()"></div>
-            <div><label class="field">이미 사용한 연차일수 (캘린더·직원 신청 기록 자동 반영, 수정 가능)</label><input type="number" id="leaveUsed" value="0" step="0.25" onchange="renderLeaveCalc({noAuto:true})"></div>
+            <div><label class="field">이미 사용한 연차일수 (연차 달력 기록 자동 반영, 수정 가능)</label><input type="number" id="leaveUsed" value="0" step="0.25" onchange="renderLeaveCalc({noAuto:true})"></div>
           </div>
           <div id="leaveResult"></div>
           <div id="leaveMonthly"></div>
+        </div>
+
+        <!-- 날짜 클릭: 직원 선택 → 연차/반차 선택 -->
+        <div class="modal-overlay hidden" id="lcDayModal" onclick="if(event.target===this) lcCloseDay()">
+          <div class="modal-box">
+            <div class="modal-head"><h2 id="lcDayTitle"></h2><button class="modal-close" onclick="lcCloseDay()">&times;</button></div>
+            <div id="lcDayList"></div>
+            <div id="lcDayForm" style="margin-top:12px;">
+              <label class="field">직원 선택</label>
+              <select id="lcEmp" onchange="lcPreview()"></select>
+              <label class="field">구분 선택</label>
+              <div class="lc-kinds" id="lcKinds">
+                <button type="button" class="lc-kind on" data-k="annual" onclick="lcSetKind('annual')">연차</button>
+                <button type="button" class="lc-kind" data-k="am" onclick="lcSetKind('am')">오전반차</button>
+                <button type="button" class="lc-kind" data-k="pm" onclick="lcSetKind('pm')">오후반차</button>
+              </div>
+              <div id="lcRangeRow">
+                <label class="field">종료일 (연차를 여러 날 쓸 때만 선택)</label>
+                <input type="date" id="lcEnd" onchange="lcPreview()">
+                <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0 12px;cursor:pointer;">
+                  <input type="checkbox" id="lcSkipWeekend" checked onchange="lcPreview()" style="width:auto;margin:0;">
+                  여러 날 입력 시 토·일요일 제외 (공휴일은 직접 확인해 주세요)
+                </label>
+              </div>
+              <label class="field">메모 (선택)</label>
+              <input type="text" id="lcMemo" placeholder="예: 가족여행">
+              <div class="small-note" id="lcPreview" style="margin-bottom:12px;"></div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn primary" id="lcSaveBtn" onclick="lcSave()">저장</button>
+                <button class="btn ghost" onclick="lcCloseDay()">닫기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 직원별 내역 -->
+        <div class="modal-overlay hidden" id="lcDetailModal" onclick="if(event.target===this) lcCloseDetail()">
+          <div class="modal-box">
+            <div class="modal-head"><h2 id="lcDetailTitle"></h2><button class="modal-close" onclick="lcCloseDetail()">&times;</button></div>
+            <div id="lcDetailSummary" class="result-box" style="margin-top:8px;"></div>
+            <label class="field" style="margin-top:14px;">조정 사유 (선택 · 예: 전년도 이월분)</label>
+            <input type="text" id="lcDetailMemo" placeholder="조정한 이유를 적어 두세요">
+            <button class="btn primary sm" style="margin-top:8px;" onclick="lcSaveMemo()">사유 저장</button>
+            <h3 style="font-size:14px;margin:20px 0 8px;">사용 내역</h3>
+            <div id="lcDetailList"></div>
+          </div>
         </div>
       </div>
 
@@ -1078,11 +1129,11 @@ document.querySelectorAll('.navitem').forEach(btn=>{
     document.getElementById('topTitle').textContent = TAB_TITLES[tab];
     if(tab==='home') renderCalendar();
     if(tab==='payroll') renderPayrollTable();
-    if(tab==='leave'){ populateEmpSelect('leaveEmpSelect'); renderLeaveCalc(); }
+    if(tab==='leave'){ populateEmpSelect('leaveEmpSelect'); lcRefresh(); renderLeaveCalc(); }
     if(tab==='severance'){ populateEmpSelect('sevEmpSelect'); renderSeverance(); }
     if(tab==='cert'){ populateEmpSelect('certEmpSelect'); renderCert(); }
     if(tab==='docs') initDocsTab();
-    if(tab==='employees'){ renderEmpTable(); renderLeaveRequests(); }
+    if(tab==='employees'){ renderEmpTable(); }
     if(tab==='interview') renderSubmissions();
     if(tab==='expense') initExpenseTab();
     if(tab==='outsource') initOutsourceTab();
@@ -1379,14 +1430,12 @@ async function deleteScheduleOccurrence(id, dateStr){
 }
 
 /* ---------------------- 연차 관리: 캘린더 입력 → 직원관리 잔여 연차 자동 차감 ----------------------
-   - 연차 기간은 "입사일 기준"입니다 (입사일 ~ 1년 후 전날, 이후 매년 입사 기념일 단위).
-   - 입사 1년 미만 기간: 매월 개근 시 1일씩 발생(최대 11일). 1년 이상: 15일 + 근속 2년마다 1일(최대 25일).
-   - 사용 기록은 hr_leave_usage(하루 1줄), 이월·선사용 등 보정은 hr_leave_adjust(기간별 +/- 일수)에 저장합니다. */
+   - 연차 기간은 매년 1월 1일 ~ 12월 31일(회계연도) 기준입니다.
+   - 사용 기록은 hr_leave_usage(하루 1줄), 이월·선사용 등 보정은 hr_leave_adjust(period_start=해당 연도 1월 1일, +/- 일수)에 저장합니다. */
 const LEAVE_KINDS = { '연차':1, '반차':0.5, '반반차':0.25 };
 const LEAVE_ICON  = { '연차':'🌴', '반차':'🌓', '반반차':'🌒' };
 const LEAVE_COLOR = '#0d9488';
 let editingLeaveId = null;
-let LEAVE_DETAIL = null; // { emp, usage, adjusts } — 직원 연차 내역 모달에서 쓰는 데이터
 
 function pad2(n){ return String(n).padStart(2,'0'); }
 function dateToYMD(dt){ return `${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${pad2(dt.getDate())}`; }
@@ -1398,34 +1447,40 @@ function escHtmlLeave(s){ return String(s||'').replace(/[&<>]/g, c=>({'&':'&amp;
 function leaveLabel(r){ return (r.kind==='반차' && r.half) ? (r.half+'반차') : r.kind; }
 function leaveEmpName(id){ const e = EMPLOYEES.find(x=>x.id===id); return e ? e.name : '(삭제된 직원)'; }
 
-// asOf 날짜가 속한 연차 기간 번호(0=입사 첫 해, 1=1년 근속 후 첫 기간, ...)
-function leavePeriodIndex(hireStr, asOfStr){
-  let k = 0;
-  while(addYearsYMD(hireStr, k+1) <= asOfStr) k++;
-  return k;
-}
-// 연차 기간 k의 요약. usageRows/adjustRows는 전체(또는 해당 직원) 기록을 넘기면 됩니다.
-function leaveSummary(emp, k, usageRows, adjustRows, asOfStr){
-  asOfStr = asOfStr || dateToYMD(new Date());
-  if(k === null || k === undefined) k = leavePeriodIndex(emp.hire_date, asOfStr);
-  const start = addYearsYMD(emp.hire_date, k);
-  const endEx = addYearsYMD(emp.hire_date, k+1);
-  let accrued;
-  if(k === 0){
-    // 1년 미만: 개근한 달마다 1일씩, 최대 11일
-    const h = parseYMD(emp.hire_date), a = parseYMD(asOfStr < endEx ? asOfStr : endEx);
-    let months = (a.getFullYear()-h.getFullYear())*12 + (a.getMonth()-h.getMonth());
-    if(a.getDate() < h.getDate()) months--;
-    accrued = Math.min(Math.max(months,0), 11);
-  } else {
-    accrued = Math.min(15 + Math.floor((k-1)/2), 25);
+// 연차는 매년 1월 1일 ~ 12월 31일(회계연도) 기준입니다.
+//  - 입사 첫 해: 입사 후 매월 개근 시 1일씩 (연말까지 채운 개월 수, 최대 11일)
+//  - 입사 다음 해: 15일 × (입사일~12/31 재직일수 ÷ 365), 소수점 올림 (최대 15일)
+//  - 그 다음 해부터: 매년 15일, 근속 3년 이상은 2년마다 1일 가산 (최대 25일)
+function leaveAccrual(emp, year){
+  if(!emp || !emp.hire_date) return { days:0, note:'입사일이 없습니다' };
+  const [hy,hm,hd] = emp.hire_date.split('-').map(Number);
+  if(year < hy) return { days:0, note:'입사 전' };
+  if(year === hy){
+    const months = Math.min(Math.max(11-(hm-1), 0), 11);
+    return { days: months, note: `입사 첫 해 · 개근 ${months}개월 (월 1일)` };
   }
+  if(year === hy+1){
+    const days = Math.round((new Date(hy,11,31) - new Date(hy,hm-1,hd))/86400000) + 1;
+    const v = Math.min(15, Math.ceil(15*days/365 - 1e-9));
+    return { days: v, note: `입사 다음 해 · 15일×${days}/365 올림` };
+  }
+  let svc = year - hy; if(!(hm===1 && hd===1)) svc--;
+  const add = Math.max(Math.floor((svc-1)/2), 0);
+  const v = Math.min(15 + add, 25);
+  return { days: v, note: add>0 ? `15일 + 근속가산 ${Math.min(add,10)}일 (근속 ${svc}년)` : '15일' };
+}
+// year의 연차 요약. usageRows/adjustRows는 전체(또는 해당 직원) 기록을 넘기면 됩니다. year를 비우면 asOf(기본 오늘)가 속한 연도.
+function leaveSummary(emp, year, usageRows, adjustRows, asOfStr){
+  asOfStr = asOfStr || dateToYMD(new Date());
+  if(year === null || year === undefined) year = Number(asOfStr.slice(0,4));
+  const start = `${year}-01-01`, endEx = `${year+1}-01-01`;
+  const acc = leaveAccrual(emp, year);
   const adj = (adjustRows||[]).find(x=>x.employee_id===emp.id && x.period_start===start);
   const adjust = adj ? Number(adj.adjust_days||0) : 0;
   const used = (usageRows||[])
     .filter(r=>r.employee_id===emp.id && r.leave_date>=start && r.leave_date<endEx)
     .reduce((sum,r)=>sum+Number(r.days||0), 0);
-  return { k, start, endEx, endIncl: prevDayYMD(endEx), accrued, adjust, adjustMemo: adj ? (adj.memo||'') : '', used, remain: accrued + adjust - used };
+  return { year, k: year, start, endEx, endIncl: `${year}-12-31`, accrued: acc.days, accruedNote: acc.note, adjust, adjustMemo: adj ? (adj.memo||'') : '', used, remain: acc.days + adjust - used };
 }
 
 /* ----- 캘린더 날짜 모달: 연차 입력 폼 ----- */
@@ -1534,11 +1589,10 @@ async function saveLeave(){
       if(okDates.length===0){ alert('선택한 날짜에는 이미 이 직원의 연차가 입력되어 있습니다.'); return; }
       // 잔여 연차 확인 (부족해도 저장은 가능하게 하되, 먼저 알려드립니다)
       const [usage, adjusts] = await Promise.all([hrListLeaveUsageByEmployee(empId), hrListLeaveAdjusts()]);
-      const k = leavePeriodIndex(emp.hire_date, okDates[0]);
-      const sum = leaveSummary(emp, k, usage, adjusts, okDates[0]);
+      const sum = leaveSummary(emp, Number(okDates[0].slice(0,4)), usage, adjusts);
       const willUse = okDates.length * days;
       if(sum.remain - willUse < 0){
-        const ok = confirm(`${emp.name} 직원의 현재 연차 기간(${sum.start} ~ ${sum.endIncl}) 잔여는 ${fmtDays(sum.remain)}일인데, ${fmtDays(willUse)}일을 입력하면 ${fmtDays(sum.remain - willUse)}일(마이너스)이 됩니다.\n그래도 저장하시겠습니까?`);
+        const ok = confirm(`${emp.name} 직원의 ${sum.year}년 연차(${sum.start} ~ ${sum.endIncl}) 잔여는 ${fmtDays(sum.remain)}일인데, ${fmtDays(willUse)}일을 입력하면 ${fmtDays(sum.remain - willUse)}일(마이너스)이 됩니다.\n그래도 저장하시겠습니까?`);
         if(!ok) return;
       }
       await hrCreateLeaveUsage(okDates.map(dt=>{ const o = { employee_id: empId, leave_date: dt, kind, days, memo }; if(half) o.half = half; return o; }));
@@ -1584,98 +1638,210 @@ async function deleteLeave(id){
 async function afterLeaveChange(){
   await renderCalendar();
   if(scheduleModalYMD) renderScheduleExistingList();
-  renderLeaveStatusTable();
-  if(LEAVE_DETAIL && !document.getElementById('leaveDetailModal').classList.contains('hidden')){
-    LEAVE_DETAIL.usage = await hrListLeaveUsageByEmployee(LEAVE_DETAIL.emp.id);
-    renderLeaveDetail();
-  }
+  if(typeof lcRefresh === 'function') await lcRefresh();
 }
 
-/* ----- 직원 관리 탭: 연차 현황 표 ----- */
-async function renderLeaveStatusTable(){
-  const tbody = document.getElementById('leaveStatusBody');
-  if(!tbody) return;
-  const active = EMPLOYEES.filter(e=>!e.retire_date);
-  if(active.length===0){ tbody.innerHTML = '<tr><td colspan="8" class="small-note">재직중인 직원이 없습니다.</td></tr>'; return; }
-  // 현재 연차 기간은 길어야 1년이므로, 최근 약 14개월치만 가져오면 충분합니다.
-  const from = new Date(); from.setDate(from.getDate()-430);
-  const [usage, adjusts] = await Promise.all([hrListLeaveUsageFrom(dateToYMD(from)), hrListLeaveAdjusts()]);
-  tbody.innerHTML = active.map(emp=>{
-    const s = leaveSummary(emp, null, usage, adjusts);
-    const remainColor = s.remain < 0 ? 'var(--warn)' : 'var(--accent2)';
-    const accruedNote = s.k===0 ? ' <span class="small-note">(1년 미만 · 최대 11일)</span>' : '';
+/* ---------------------- 연차 계산기 탭 (달력 입력 + 연도별 발생·차감·±조정) ---------------------- */
+const LC = { y: new Date().getFullYear(), m: new Date().getMonth(), usage: [], adjusts: [], dayYMD: null, kind: 'annual', detailEmpId: null };
+const LC_KINDS = {
+  annual: { label:'연차',     kind:'연차', days:1,   half:null },
+  am:     { label:'오전반차', kind:'반차', days:0.5, half:'오전' },
+  pm:     { label:'오후반차', kind:'반차', days:0.5, half:'오후' }
+};
+function lcColor(r){ if(r.kind==='연차') return '#0d9488'; if(r.kind==='반차') return r.half==='오후' ? '#d9730d' : r.half==='오전' ? '#2f56c9' : '#7c3aed'; return '#64748b'; }
+function lcActiveEmployees(year){
+  return EMPLOYEES.filter(e=>e.hire_date && e.hire_date <= `${year}-12-31` && (!e.retire_date || e.retire_date >= `${year}-01-01`));
+}
+function lcShiftMonth(delta){
+  const d = new Date(LC.y, LC.m + delta, 1);
+  LC.y = d.getFullYear(); LC.m = d.getMonth();
+  lcRefresh();
+}
+async function lcRefresh(){
+  const tab = document.getElementById('tab-leave');
+  if(!tab || tab.classList.contains('hidden')) return;
+  const y = LC.y;
+  document.getElementById('lcMonthLabel').textContent = `${y}년 ${LC.m+1}월`;
+  document.getElementById('lcYearLabel').textContent = `${y}년 연차 현황`;
+  const [usage, adjusts] = await Promise.all([hrListLeaveUsageFrom(`${y}-01-01`, `${y}-12-31`), hrListLeaveAdjusts()]);
+  if(y !== LC.y) return;                    // 불러오는 사이 다른 연도로 이동했으면 무시
+  LC.usage = usage; LC.adjusts = adjusts;
+  lcRenderGrid(); lcRenderTable();
+  if(!document.getElementById('lcDayModal').classList.contains('hidden')) lcRenderDayList();
+  if(LC.detailEmpId && !document.getElementById('lcDetailModal').classList.contains('hidden')) lcRenderDetail();
+}
+function lcRenderGrid(){
+  const y = LC.y, m = LC.m, pre = `${y}-${pad2(m+1)}-`;
+  const byDay = {};
+  LC.usage.filter(r=>r.leave_date.startsWith(pre)).forEach(r=>{ const d = Number(r.leave_date.slice(8,10)); (byDay[d] = byDay[d]||[]).push(r); });
+  const grid = document.getElementById('lcGrid'); grid.innerHTML = '';
+  ['일','월','화','수','목','금','토'].forEach(d=>{ const el = document.createElement('div'); el.className='cal-dow'; el.textContent=d; grid.appendChild(el); });
+  const firstDow = new Date(y, m, 1).getDay(), dim = new Date(y, m+1, 0).getDate(), today = new Date();
+  for(let i=0;i<firstDow;i++){ const el = document.createElement('div'); el.className='cal-cell empty'; grid.appendChild(el); }
+  for(let d=1; d<=dim; d++){
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell' + ((today.getFullYear()===y && today.getMonth()===m && today.getDate()===d) ? ' today' : '');
+    cell.onclick = ()=>lcOpenDay(d);
+    const list = byDay[d] || [];
+    let html = `<div class="cal-daynum">${d}</div>` + list.slice(0,3).map(r=>
+      `<span class="cal-sched-tag" style="background:${lcColor(r)}">${escHtmlLeave(leaveEmpName(r.employee_id).slice(0,3))}${r.kind==='반차'&&r.half?'('+r.half+')':''}</span>`).join('');
+    if(list.length > 3) html += `<span class="cal-sched-more">+${list.length-3}건 더</span>`;
+    cell.innerHTML = html;
+    grid.appendChild(cell);
+  }
+}
+function lcRenderTable(){
+  const y = LC.y, tbody = document.getElementById('lcTableBody');
+  const emps = lcActiveEmployees(y);
+  if(emps.length === 0){ tbody.innerHTML = '<tr><td colspan="7" class="small-note">이 연도에 재직한 직원이 없습니다. (직원 관리에 입사일이 저장되어 있어야 표시됩니다)</td></tr>'; document.getElementById('lcTableNote').textContent=''; return; }
+  tbody.innerHTML = emps.map(emp=>{
+    const s = leaveSummary(emp, y, LC.usage, LC.adjusts);
+    const rc = s.remain < 0 ? 'var(--warn)' : 'var(--accent2)';
     return `<tr>
-      <td>${emp.name}</td>
+      <td>${escHtmlLeave(emp.name)}${emp.retire_date ? ' <span class="small-note">(퇴사)</span>' : ''}</td>
       <td>${emp.hire_date}</td>
-      <td>${s.start} ~ ${s.endIncl}</td>
-      <td>${fmtDays(s.accrued)}일${accruedNote}</td>
-      <td>${s.adjust ? (s.adjust>0?'+':'')+fmtDays(s.adjust)+'일' : '-'}</td>
+      <td><b>${fmtDays(s.accrued)}일</b><small>${escHtmlLeave(s.accruedNote)}</small></td>
+      <td><div class="lc-adj"><button class="lc-pm" onclick="lcAdjBy('${emp.id}',-1)" aria-label="1일 감소">−</button>
+        <input type="number" step="0.5" value="${s.adjust || 0}" onchange="lcAdjSet('${emp.id}', this.value)" aria-label="조정 일수">
+        <button class="lc-pm" onclick="lcAdjBy('${emp.id}',1)" aria-label="1일 증가">+</button></div>
+        ${s.adjustMemo ? `<small>${escHtmlLeave(s.adjustMemo)}</small>` : ''}</td>
       <td>${fmtDays(s.used)}일</td>
-      <td><b style="color:${remainColor}">${fmtDays(s.remain)}일</b></td>
-      <td><button class="btn ghost sm" onclick="openLeaveDetail('${emp.id}')">내역/조정</button></td>
+      <td><b class="lc-remain" style="color:${rc}">${fmtDays(s.remain)}일</b></td>
+      <td><button class="btn ghost sm" onclick="lcOpenDetail('${emp.id}')">내역</button></td>
     </tr>`;
   }).join('');
+  document.getElementById('lcTableNote').textContent = `${y}년 1월 1일 ~ 12월 31일 기준 · 사용에는 오늘 이후로 입력한 예정 연차도 포함됩니다.`;
 }
 
-/* ----- 직원별 연차 내역/조정 모달 ----- */
-async function openLeaveDetail(empId){
-  const emp = EMPLOYEES.find(e=>e.id===empId);
-  if(!emp) return;
-  const [usage, adjusts] = await Promise.all([hrListLeaveUsageByEmployee(empId), hrListLeaveAdjusts()]);
-  LEAVE_DETAIL = { emp, usage, adjusts };
-  document.getElementById('leaveDetailTitle').textContent = `${emp.name} 연차 내역`;
-  const today = dateToYMD(new Date());
-  const curK = leavePeriodIndex(emp.hire_date, today);
-  const opts = [];
-  for(let k=curK; k>=0; k--){
-    opts.push(`<option value="${k}">${addYearsYMD(emp.hire_date,k)} ~ ${prevDayYMD(addYearsYMD(emp.hire_date,k+1))}${k===curK?' (현재)':''}</option>`);
-  }
-  document.getElementById('leaveDetailPeriod').innerHTML = opts.join('');
-  document.getElementById('leaveDetailModal').classList.remove('hidden');
-  renderLeaveDetail();
+/* ----- 조정 (−/+) ----- */
+function lcCurAdjust(empId){
+  const a = LC.adjusts.find(x=>x.employee_id===empId && x.period_start===`${LC.y}-01-01`);
+  return a ? Number(a.adjust_days||0) : 0;
 }
-function closeLeaveDetail(){
-  document.getElementById('leaveDetailModal').classList.add('hidden');
-  LEAVE_DETAIL = null;
+function lcCurMemo(empId){
+  const a = LC.adjusts.find(x=>x.employee_id===empId && x.period_start===`${LC.y}-01-01`);
+  return a ? (a.memo||'') : '';
 }
-function renderLeaveDetail(){
-  if(!LEAVE_DETAIL) return;
-  const { emp, usage, adjusts } = LEAVE_DETAIL;
-  const k = Number(document.getElementById('leaveDetailPeriod').value);
-  const s = leaveSummary(emp, k, usage, adjusts);
-  document.getElementById('leaveDetailSummary').innerHTML = `
-    <div>법정 발생 <b>${fmtDays(s.accrued)}일</b>${k===0?' (1년 미만 · 개근 월 수 기준, 최대 11일)':''} · 조정 <b>${s.adjust?(s.adjust>0?'+':'')+fmtDays(s.adjust):'0'}일</b> · 사용 <b>${fmtDays(s.used)}일</b></div>
-    <div style="margin-top:6px;">잔여: <b class="big" style="color:${s.remain<0?'var(--warn)':'var(--accent2)'}">${fmtDays(s.remain)}일</b></div>
-    ${s.adjustMemo ? `<div class="small-note">조정 사유: ${escHtmlLeave(s.adjustMemo)}</div>` : ''}`;
-  document.getElementById('leaveAdjustDays').value = s.adjust || '';
-  document.getElementById('leaveAdjustMemo').value = s.adjustMemo || '';
-  const rows = usage.filter(r=>r.leave_date>=s.start && r.leave_date<s.endEx);
-  const today = dateToYMD(new Date());
-  document.getElementById('leaveDetailList').innerHTML = rows.length===0
-    ? '<div class="sched-empty">이 기간에 사용한 연차가 없습니다.</div>'
-    : rows.map(r=>`
-      <div class="sched-item">
-        <div class="sched-item-head">
-          <span class="sched-item-title">${r.leave_date} · ${LEAVE_ICON[r.kind]||''} ${leaveLabel(r)}</span>
-          <span class="sched-item-time">${fmtDays(r.days)}일${r.leave_date>today?' · 예정':''}</span>
-        </div>
-        ${r.memo ? `<div class="sched-item-content">${escHtmlLeave(r.memo)}</div>` : ''}
-        <div class="sched-item-actions"><button class="btn danger sm" onclick="deleteLeave('${r.id}')">삭제</button></div>
-      </div>`).join('');
-}
-async function saveLeaveAdjust(){
-  if(!LEAVE_DETAIL) return;
-  const { emp } = LEAVE_DETAIL;
-  const k = Number(document.getElementById('leaveDetailPeriod').value);
-  const start = addYearsYMD(emp.hire_date, k);
-  const adjust_days = Number(document.getElementById('leaveAdjustDays').value || 0);
-  const memo = document.getElementById('leaveAdjustMemo').value.trim() || null;
+function lcAdjBy(empId, delta){ lcAdjSet(empId, Math.round((lcCurAdjust(empId) + delta)*100)/100); }
+async function lcAdjSet(empId, val, memoOverride){
+  const v = Math.round((Number(val)||0)*100)/100;
+  const memo = memoOverride !== undefined ? (memoOverride||null) : (lcCurMemo(empId) || null);
+  const start = `${LC.y}-01-01`;
   try{
-    await hrUpsertLeaveAdjust({ employee_id: emp.id, period_start: start, adjust_days, memo });
-    LEAVE_DETAIL.adjusts = await hrListLeaveAdjusts();
-    renderLeaveDetail();
-    renderLeaveStatusTable();
-  } catch(e){ alert('조정 저장 실패: '+e.message); console.error(e); }
+    await hrUpsertLeaveAdjust({ employee_id: empId, period_start: start, adjust_days: v, memo });
+    LC.adjusts = LC.adjusts.filter(x=>!(x.employee_id===empId && x.period_start===start));
+    LC.adjusts.push({ employee_id: empId, period_start: start, adjust_days: v, memo });
+    lcRenderTable();
+    if(LC.detailEmpId===empId && !document.getElementById('lcDetailModal').classList.contains('hidden')) lcRenderDetail();
+  } catch(e){ alert('조정 저장 실패: '+e.message); console.error(e); lcRenderTable(); }
+}
+
+/* ----- 날짜 클릭: 직원 선택 → 연차/반차 선택 ----- */
+function lcOpenDay(d){
+  LC.dayYMD = `${LC.y}-${pad2(LC.m+1)}-${pad2(d)}`;
+  const dow = ['일','월','화','수','목','금','토'][new Date(LC.y, LC.m, d).getDay()];
+  document.getElementById('lcDayTitle').textContent = `${LC.y}년 ${LC.m+1}월 ${d}일 (${dow})`;
+  const emps = EMPLOYEES.filter(e=>e.hire_date && e.hire_date <= LC.dayYMD && (!e.retire_date || e.retire_date >= LC.dayYMD));
+  const sel = document.getElementById('lcEmp');
+  sel.innerHTML = emps.length ? emps.map(e=>`<option value="${e.id}">${escHtmlLeave(e.name)}</option>`).join('') : '<option value="">(이 날짜에 재직 중인 직원이 없습니다)</option>';
+  document.getElementById('lcEnd').value = LC.dayYMD;
+  document.getElementById('lcMemo').value = '';
+  document.getElementById('lcSkipWeekend').checked = true;
+  lcSetKind('annual');
+  lcRenderDayList();
+  document.getElementById('lcDayModal').classList.remove('hidden');
+}
+function lcCloseDay(){ document.getElementById('lcDayModal').classList.add('hidden'); LC.dayYMD = null; }
+function lcSetKind(k){
+  LC.kind = k;
+  document.querySelectorAll('#lcKinds .lc-kind').forEach(b=>b.classList.toggle('on', b.dataset.k===k));
+  document.getElementById('lcRangeRow').classList.toggle('hidden', k!=='annual');
+  lcPreview();
+}
+function lcDates(){
+  const start = LC.dayYMD; if(!start) return [];
+  let end = document.getElementById('lcEnd').value || start;
+  if(LC.kind !== 'annual' || end < start) end = start;
+  const skip = document.getElementById('lcSkipWeekend').checked && end !== start;
+  const out = [];
+  for(let dt = parseYMD(start); dateToYMD(dt) <= end; dt.setDate(dt.getDate()+1)){
+    const w = dt.getDay(); if(skip && (w===0 || w===6)) continue;
+    out.push(dateToYMD(dt)); if(out.length > 60) break;
+  }
+  return out;
+}
+function lcPreview(){
+  const box = document.getElementById('lcPreview'); if(!box) return;
+  const per = LC_KINDS[LC.kind].days, dates = lcDates();
+  box.textContent = dates.length===0 ? '날짜를 확인해 주세요.' : `총 ${dates.length}일 × ${fmtDays(per)}일 = ${fmtDays(dates.length*per)}일이 차감됩니다.`;
+}
+function lcRenderDayList(){
+  const box = document.getElementById('lcDayList'); if(!box || !LC.dayYMD) return;
+  const rows = LC.usage.filter(r=>r.leave_date===LC.dayYMD);
+  box.innerHTML = rows.length===0 ? '<div class="small-note" style="margin:0 0 4px;">이 날짜에 입력된 연차가 없습니다.</div>'
+    : '<div style="font-size:13px;font-weight:700;margin-bottom:4px;">이 날짜의 연차</div>' + rows.map(r=>`
+      <div class="lc-day-item"><span class="lc-chip" style="background:${lcColor(r)}">${leaveLabel(r)}</span>
+        <b style="flex:1;min-width:80px;">${escHtmlLeave(leaveEmpName(r.employee_id))}</b>
+        <span class="small-note" style="margin:0;">${r.memo ? escHtmlLeave(r.memo) : ''}</span>
+        <button class="btn danger sm" onclick="lcDeleteUsage('${r.id}')">삭제</button></div>`).join('');
+}
+async function lcSave(){
+  const empId = document.getElementById('lcEmp').value;
+  if(!empId){ alert('직원을 선택해 주세요.'); return; }
+  const emp = EMPLOYEES.find(e=>e.id===empId);
+  const K = LC_KINDS[LC.kind], memo = document.getElementById('lcMemo').value.trim() || null;
+  const dates = lcDates();
+  if(dates.length===0){ alert('날짜를 확인해 주세요. (종료일은 시작일보다 같거나 뒤여야 합니다)'); return; }
+  if(dates[0] < emp.hire_date){ alert(`${emp.name} 직원의 입사일(${emp.hire_date}) 이전 날짜는 입력할 수 없습니다.`); return; }
+  const btn = document.getElementById('lcSaveBtn'); btn.disabled = true;
+  try{
+    const existing = (await hrListLeaveUsageFrom(dates[0], dates[dates.length-1])).filter(r=>r.employee_id===empId);
+    const sumBy = {}; existing.forEach(r=>{ sumBy[r.leave_date] = (sumBy[r.leave_date]||0) + Number(r.days||0); });
+    const ok = dates.filter(dt=>(sumBy[dt]||0) + K.days <= 1);
+    const skipped = dates.filter(dt=>!ok.includes(dt));
+    if(ok.length===0){ alert('선택한 날짜에는 이미 이 직원의 연차가 입력되어 있습니다.'); return; }
+    const [usage, adjusts] = await Promise.all([hrListLeaveUsageByEmployee(empId), hrListLeaveAdjusts()]);
+    const sum = leaveSummary(emp, Number(ok[0].slice(0,4)), usage, adjusts);
+    const willUse = ok.length * K.days;
+    if(sum.remain - willUse < 0 && !confirm(`${emp.name} 직원의 ${sum.year}년 잔여 연차는 ${fmtDays(sum.remain)}일인데, ${fmtDays(willUse)}일을 입력하면 ${fmtDays(sum.remain - willUse)}일(마이너스)이 됩니다.\n그래도 저장할까요?`)) return;
+    await hrCreateLeaveUsage(ok.map(dt=>{ const o = { employee_id: empId, leave_date: dt, kind: K.kind, days: K.days, memo }; if(K.half) o.half = K.half; return o; }));
+    if(skipped.length) alert(`이미 입력되어 있어 제외된 날짜: ${skipped.join(', ')}`);
+    lcCloseDay();
+    await afterLeaveChange();
+  } catch(e){
+    alert('연차 저장 실패: '+e.message); console.error(e);
+  } finally { btn.disabled = false; }
+}
+async function lcDeleteUsage(id){
+  if(!confirm('이 연차 기록을 삭제하시겠습니까? 해당 직원의 사용 일수가 되돌아갑니다.')) return;
+  try{ await hrDeleteLeaveUsage(id); await afterLeaveChange(); }
+  catch(e){ alert('삭제 실패: '+e.message); console.error(e); }
+}
+
+/* ----- 직원별 내역 ----- */
+function lcOpenDetail(empId){ LC.detailEmpId = empId; document.getElementById('lcDetailModal').classList.remove('hidden'); lcRenderDetail(); }
+function lcCloseDetail(){ document.getElementById('lcDetailModal').classList.add('hidden'); LC.detailEmpId = null; }
+function lcRenderDetail(){
+  const emp = EMPLOYEES.find(e=>e.id===LC.detailEmpId); if(!emp) return;
+  const s = leaveSummary(emp, LC.y, LC.usage, LC.adjusts);
+  document.getElementById('lcDetailTitle').textContent = `${emp.name} · ${LC.y}년 연차`;
+  document.getElementById('lcDetailSummary').innerHTML = `
+    <div>발생 <b>${fmtDays(s.accrued)}일</b> <span class="small-note">(${escHtmlLeave(s.accruedNote)})</span></div>
+    <div>조정 <b>${s.adjust ? (s.adjust>0?'+':'')+fmtDays(s.adjust) : '0'}일</b> · 사용 <b>${fmtDays(s.used)}일</b></div>
+    <div style="margin-top:4px;">잔여 <b class="big" style="color:${s.remain<0?'var(--warn)':'var(--accent2)'}">${fmtDays(s.remain)}일</b></div>`;
+  const memoEl = document.getElementById('lcDetailMemo');
+  if(document.activeElement !== memoEl) memoEl.value = s.adjustMemo || '';
+  const rows = LC.usage.filter(r=>r.employee_id===emp.id).sort((a,b)=>a.leave_date<b.leave_date?-1:1);
+  const today = dateToYMD(new Date());
+  document.getElementById('lcDetailList').innerHTML = rows.length===0 ? '<div class="sched-empty">이 연도에 사용한 연차가 없습니다.</div>'
+    : rows.map(r=>`<div class="lc-day-item"><span class="lc-chip" style="background:${lcColor(r)}">${leaveLabel(r)}</span>
+        <b style="flex:1;min-width:110px;">${r.leave_date}${r.leave_date>today?' <span class="small-note">· 예정</span>':''}</b>
+        <span class="small-note" style="margin:0;">${fmtDays(r.days)}일${r.memo ? ' · '+escHtmlLeave(r.memo) : ''}</span>
+        <button class="btn danger sm" onclick="lcDeleteUsage('${r.id}')">삭제</button></div>`).join('');
+}
+function lcSaveMemo(){
+  if(!LC.detailEmpId) return;
+  lcAdjSet(LC.detailEmpId, lcCurAdjust(LC.detailEmpId), document.getElementById('lcDetailMemo').value.trim());
 }
 
 /* ---------------------- 일정 알림 (이 화면/설치된 앱이 열려 있는 동안만 동작) ----------------------
@@ -1935,8 +2101,6 @@ function renderEmpTable(){
     }
   });
 
-  renderLeaveStatusTable();
-
   const totalRow = document.createElement('tr');
   totalRow.className = 'emp-total-row';
   totalRow.innerHTML = `
@@ -2028,36 +2192,21 @@ function estimateGrossFromNet(net){
 }
 
 /* ---------------------- 연차 계산기 ---------------------- */
-function calcAnnualLeaveEntitlement(hireDateStr, asOfStr){
-  const hire = new Date(hireDateStr);
-  const asOf = new Date(asOfStr);
-  if(asOf <= hire) return 0;
-  let years = asOf.getFullYear()-hire.getFullYear();
-  const anniv = new Date(hire); anniv.setFullYear(hire.getFullYear()+years);
-  if(anniv > asOf) years--;
-  if(years < 1){
-    let months = (asOf.getFullYear()-hire.getFullYear())*12 + (asOf.getMonth()-hire.getMonth());
-    if(asOf.getDate() < hire.getDate()) months--;
-    return Math.min(Math.max(months,0), 11);
-  }
-  return Math.min(15 + Math.floor((years-1)/2), 25);
-}
 async function renderLeaveCalc(opts){
   const emp = EMPLOYEES.find(e=>e.id===document.getElementById('leaveEmpSelect').value);
   const box = document.getElementById('leaveResult');
   if(!emp){ box.innerHTML=''; const mb = document.getElementById('leaveMonthly'); if(mb) mb.innerHTML=''; return; }
   const asOf = document.getElementById('leaveAsOf').value || new Date().toISOString().slice(0,10);
-  // 캘린더/직원 신청으로 기록된 연차 사용일수를 자동으로 불러옵니다 (직접 수정도 가능)
-  if(!(opts && opts.noAuto)){
-    try{
-      const [usage, adjusts] = await Promise.all([hrListLeaveUsageByEmployee(emp.id), hrListLeaveAdjusts()]);
-      const sm = leaveSummary(emp, null, usage, adjusts, asOf);
-      document.getElementById('leaveUsed').value = fmtDays(sm.used);
-      renderLeaveMonthly(emp, sm, usage);
-    } catch(e){ console.error(e); }
-  }
+  // 연차 달력으로 기록된 사용일수를 자동으로 불러옵니다 (직접 수정도 가능). 기준일이 속한 연도(1/1~12/31) 기준입니다.
+  let sm = null;
+  try{
+    const [usage, adjusts] = await Promise.all([hrListLeaveUsageByEmployee(emp.id), hrListLeaveAdjusts()]);
+    sm = leaveSummary(emp, null, usage, adjusts, asOf);
+    if(!(opts && opts.noAuto)) document.getElementById('leaveUsed').value = fmtDays(sm.used);
+    renderLeaveMonthly(emp, sm, usage);
+  } catch(e){ console.error(e); }
   const used = Number(document.getElementById('leaveUsed').value||0);
-  const entitlement = calcAnnualLeaveEntitlement(emp.hire_date, asOf);
+  const entitlement = sm ? sm.accrued + sm.adjust : leaveAccrual(emp, Number(asOf.slice(0,4))).days;
   const unused = Math.max(entitlement-used, 0);
   const est = estimateGrossFromNet(emp.salary);
   const hourlyWage = est.gross/209;
@@ -2065,100 +2214,12 @@ async function renderLeaveCalc(opts){
   const allowance = Math.round(dailyWage*unused);
   box.innerHTML = `
     <div class="result-box">
-      <div>발생 연차일수(근속 기준): <b>${entitlement}일</b> · 이미 사용: ${used}일 · 미사용: <b>${unused}일</b></div>
+      <div>${asOf.slice(0,4)}년 발생 연차일수(조정 포함): <b>${fmtDays(entitlement)}일</b> · 이미 사용: ${fmtDays(used)}일 · 미사용: <b>${fmtDays(unused)}일</b></div>
       <div>추정 세전(통상임금) 월급여: ${fmtWon(est.gross)} (역산 근사치)</div>
       <div>통상시급: ${fmtWon(Math.round(hourlyWage))} · 통상일급(8시간): ${fmtWon(Math.round(dailyWage))}</div>
       <div style="margin-top:8px;">예상 연차수당 합계: <b class="big">${fmtWon(allowance)}</b></div>
     </div>`;
 }
-
-
-/* ---------------------- 직원 연차 신청 링크 / 승인 대기 ---------------------- */
-let LEAVE_REQS = [];
-function leaveReqKindLabel(k){ return k; }
-function renderLeaveReqLink(){
-  const mEl = document.getElementById('leaveReqMonth');
-  if(!mEl.value){ const n = new Date(); mEl.value = n.getFullYear()+'-'+pad2(n.getMonth()+1); }
-  const el = document.getElementById('leaveReqLink');
-  if(!COMPANY || !COMPANY.share_token){ el.value = ''; document.getElementById('leaveReqLinkMsg').textContent = '먼저 "회사 설정 & QR"에서 회사 정보를 저장해 주세요.'; return; }
-  const base = location.href.replace(/hr-dashboard\.html.*$/, 'leave-request.html');
-  el.value = base + '?token=' + COMPANY.share_token + '&m=' + mEl.value;
-  document.getElementById('leaveReqLinkMsg').textContent = '';
-}
-async function copyLeaveReqLink(){
-  const el = document.getElementById('leaveReqLink');
-  if(!el.value){ renderLeaveReqLink(); if(!el.value) return; }
-  try{ await navigator.clipboard.writeText(el.value); document.getElementById('leaveReqLinkMsg').textContent = '링크가 복사되었습니다. 단톡방에 붙여넣어 보내세요.'; }
-  catch(e){ el.select(); document.execCommand && document.execCommand('copy'); document.getElementById('leaveReqLinkMsg').textContent = '링크를 복사했습니다.'; }
-}
-async function shareLeaveReqLink(){
-  const el = document.getElementById('leaveReqLink');
-  if(!el.value) return;
-  const m = document.getElementById('leaveReqMonth').value;
-  if(navigator.share){ try{ await navigator.share({ title: m+' 연차 신청', text: m+' 연차 신청 링크입니다.', url: el.value }); }catch(e){} }
-  else copyLeaveReqLink();
-}
-async function renderLeaveRequests(){
-  renderLeaveReqLink();
-  const box = document.getElementById('leaveReqList'); if(!box) return;
-  try{
-    LEAVE_REQS = await hrListLeaveRequests('pending');
-  }catch(e){
-    box.innerHTML = '<div class="small-note">연차 신청 목록을 불러오지 못했습니다. 연차 신청용 SQL(hr_leave_portal.sql)을 Supabase에서 아직 실행하지 않았다면 먼저 실행해 주세요.</div>';
-    document.getElementById('leaveReqCount').textContent = ''; console.error(e); return;
-  }
-  document.getElementById('leaveReqCount').textContent = LEAVE_REQS.length ? `(${LEAVE_REQS.length}건)` : '';
-  if(LEAVE_REQS.length===0){ box.innerHTML = '<div class="small-note">승인 대기 중인 신청이 없습니다.</div>'; return; }
-  const from = new Date(); from.setDate(from.getDate()-430);
-  const [usage, adjusts] = await Promise.all([hrListLeaveUsageFrom(dateToYMD(from)), hrListLeaveAdjusts()]);
-  const byEmp = {};
-  LEAVE_REQS.forEach(r=>{ (byEmp[r.employee_id] = byEmp[r.employee_id] || []).push(r); });
-  const DOWK = ['일','월','화','수','목','금','토'];
-  box.innerHTML = '<div style="margin-bottom:10px;"><button class="btn primary sm" onclick="decideLeaveRequests(LEAVE_REQS.map(r=>r.id),true)">전체 승인</button></div>' +
-    Object.keys(byEmp).map(eid=>{
-      const emp = EMPLOYEES.find(e=>e.id===eid);
-      const rows = byEmp[eid].sort((a,b)=>a.leave_date<b.leave_date?-1:1);
-      const asOf = rows[0].leave_date;
-      let remain = '';
-      if(emp){ const s = leaveSummary(emp, null, usage, adjusts, asOf); remain = ` · 잔여 <b style="color:${s.remain<0?'var(--warn)':'var(--accent2)'}">${fmtDays(s.remain)}일</b>`; }
-      const need = rows.reduce((sum,r)=>sum+(r.kind==='연차'?1:0.5),0);
-      return `<div class="sched-item" style="margin-bottom:10px;">
-        <div class="sched-item-head"><span class="sched-item-title">${escHtmlLeave(emp?emp.name:'(삭제된 직원)')}</span>
-          <span class="sched-item-time">신청 ${fmtDays(need)}일${remain}</span></div>
-        ${rows.map(r=>{ const d=parseYMD(r.leave_date); return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f0f2f7;flex-wrap:wrap;">
-          <span style="flex:1;min-width:150px;">${d.getMonth()+1}/${d.getDate()}(${DOWK[d.getDay()]}) · <b>${r.kind}</b></span>
-          <button class="btn primary sm" onclick="decideLeaveRequests(['${r.id}'],true)">승인</button>
-          <button class="btn danger sm" onclick="decideLeaveRequests(['${r.id}'],false)">반려</button></div>`; }).join('')}
-      </div>`;
-    }).join('');
-}
-async function decideLeaveRequests(ids, approve){
-  const rows = LEAVE_REQS.filter(r=>ids.includes(r.id));
-  if(rows.length===0) return;
-  if(!approve && !confirm('이 신청을 반려할까요? 직원 화면에는 "반려"로 표시됩니다.')) return;
-  try{
-    const done = [], skipped = [];
-    if(approve){
-      for(const r of rows){
-        const days = r.kind==='연차' ? 1 : 0.5;
-        const sameDay = (await hrListLeaveUsageFrom(r.leave_date, r.leave_date)).filter(u=>u.employee_id===r.employee_id)
-          .reduce((s,u)=>s+Number(u.days||0),0);
-        if(sameDay + days > 1){ skipped.push(`${leaveEmpName(r.employee_id)} ${r.leave_date}`); continue; }
-        const row = { employee_id: r.employee_id, leave_date: r.leave_date, kind: r.kind==='연차'?'연차':'반차', days, memo: '직원 신청(승인)' };
-        if(r.kind!=='연차') row.half = r.kind==='오전반차' ? '오전' : '오후';
-        await hrCreateLeaveUsage([row]);
-        done.push(r.id);
-      }
-      if(done.length) await hrDecideLeaveRequests(done, 'approved');
-      if(skipped.length) alert('이미 같은 날 연차가 입력되어 있어 승인하지 않은 신청:\n'+skipped.join('\n')+'\n(필요하면 반려 처리해 주세요)');
-      await afterLeaveChange();
-    } else {
-      await hrDecideLeaveRequests(rows.map(r=>r.id), 'rejected');
-    }
-    await renderLeaveRequests();
-  } catch(e){ alert('처리 실패: '+e.message); console.error(e); }
-}
-
 
 /* ---------------------- 연차 계산기: 월별 사용 내역 ---------------------- */
 function leaveChipHtml(r){
@@ -3558,7 +3619,7 @@ async function promoHtml(emp){
   const C = COMPANY||{};
   const head = `<table class="ft" style="margin-bottom:6mm;">
       <tr><th>수 신</th><td>${dE(emp.name)} (${dE(emp.department||'-')} / ${dE(emp.position||'-')})</td><th>통지일</th><td>${dE(dKD(date))}</td></tr>
-      <tr><th>연차 기간</th><td colspan="3">${dE(dKD(s.start))} ~ ${dE(dKD(s.endIncl))} (입사일 기준)</td></tr>
+      <tr><th>연차 기간</th><td colspan="3">${dE(dKD(s.start))} ~ ${dE(dKD(s.endIncl))} (회계연도 기준)</td></tr>
       <tr><th>발생 연차</th><td>${fmtDays(s.accrued + s.adjust)}일</td><th>사용 연차</th><td>${fmtDays(s.used)}일</td></tr>
       <tr><th>미사용 연차</th><td colspan="3"><b>${fmtDays(remain)}일</b></td></tr></table>`;
   let body, title;
