@@ -199,11 +199,14 @@ function robotsBlocked(txt, agent) {
 // ---------------------------------------------------------------------
 // 채점 도구: 항목(check)마다 배점을 주고 0~100점으로 환산
 // ---------------------------------------------------------------------
-function indicator(key, name, desc, checks) {
+// opts.strict: 만점에 가깝게 나오지 않도록 감점이 하나라도 있으면 더 깎는 엄격 채점(ratio^1.7)
+// opts.sub: 참고 항목(종합 점수에서 제외, 맨 뒤에 표시)
+function indicator(key, name, desc, checks, opts = {}) {
   const max = checks.reduce((s, c) => s + c.max, 0) || 1;
   const got = checks.reduce((s, c) => s + c.points, 0);
-  const score = Math.round(got / max * 100);
-  return { key, name, desc, score, grade: score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 50 ? 'C' : 'D', checks };
+  const ratio = Math.max(0, Math.min(1, got / max));
+  const score = Math.round((opts.strict ? Math.pow(ratio, 1.7) : ratio) * 100);
+  return { key, name, desc, score, grade: score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 50 ? 'C' : 'D', checks, strict: !!opts.strict, sub: !!opts.sub };
 }
 // ratio: 0~1 → 배점, ok 판정 (1 이면 통과, 0.5 이상 부분)
 function chk(label, max, ratio, good, bad, tip) {
@@ -298,25 +301,27 @@ async function analyzeSite(input) {
   const jsOnly = H.textLen < 150 && H.scripts >= 3;
   indicators.push(indicator('crawl', '검색봇 접근성', '검색봇이 사이트에 들어와 페이지를 읽고 등록(색인)할 수 있는지', [
     chk('정상 응답', 15, home.status === 200 ? 1 : 0, `메인 주소가 정상(200)으로 열립니다.`, `메인 주소가 ${home.status} 응답을 보냅니다.`, '서버 설정을 확인해 200 응답이 나오게 합니다.'),
-    chk('보안 연결(HTTPS)', 10, finalUrl.protocol === 'https:' ? (httpRedirect === false ? 0.6 : 1) : 0,
+    chk('보안 연결(HTTPS)', 10, finalUrl.protocol === 'https:' ? (httpRedirect === false ? 0.3 : 1) : 0,
       'https 보안 주소를 쓰고, http로 들어와도 https로 자동 이동합니다.',
       finalUrl.protocol === 'https:' ? 'https는 쓰지만 http 주소로 들어오면 https로 넘어가지 않습니다.' : '보안 연결(https)을 쓰지 않아 브라우저에 "주의 요함"이 뜨고 검색 평가에서 불리합니다.',
       'SSL 인증서를 적용하고 http → https 자동 이동을 설정합니다.'),
-    chk('응답 속도', 10, home.ms <= 1500 ? 1 : home.ms <= 3000 ? 0.6 : 0.2, `메인 페이지가 ${home.ms < 100 ? '0.1초 이내에' : (home.ms / 1000).toFixed(1) + '초 만에'} 응답합니다.`, `메인 페이지 응답에 ${(home.ms / 1000).toFixed(1)}초가 걸립니다(권장 1.5초 이내).`, '이미지 용량을 줄이고 호스팅 속도를 점검합니다.'),
+    chk('응답 속도', 15, home.ms <= 1000 ? 1 : home.ms <= 1500 ? 0.8 : home.ms <= 2500 ? 0.5 : home.ms <= 3500 ? 0.25 : 0, `메인 페이지가 ${home.ms < 100 ? '0.1초 이내에' : (home.ms / 1000).toFixed(1) + '초 만에'} 응답합니다.`, `메인 페이지 응답에 ${(home.ms / 1000).toFixed(1)}초가 걸립니다(권장 1.5초 이내).`, '이미지 용량을 줄이고 호스팅 속도를 점검합니다.'),
     chk('검색봇 차단 여부(robots.txt)', 20, blockedSearch.length ? 0 : 1, robotsTxt ? 'robots.txt가 구글·네이버 검색봇을 막지 않습니다.' : 'robots.txt가 없어 기본적으로 모든 검색봇이 들어올 수 있습니다.', `robots.txt가 ${blockedSearch.join(', ')} 검색봇을 사이트 전체에서 막고 있습니다. 검색에 나오지 않는 직접 원인입니다.`, 'robots.txt의 "Disallow: /" 규칙을 지웁니다.'),
     chk('검색 등록 차단(noindex) 없음', 15, noindex ? 0 : 1, '페이지에 "검색 등록 금지(noindex)" 표시가 없습니다.', '페이지에 "검색 등록 금지(noindex)" 표시가 있어 검색 결과에 나오지 않습니다.', 'meta robots의 noindex를 지웁니다.'),
+    chk('robots.txt에 사이트맵 안내', 5, smDeclared.length ? 1 : 0, 'robots.txt에 사이트맵 주소가 안내되어 있어 검색봇이 바로 찾습니다.', 'robots.txt에 사이트맵 주소(Sitemap:) 안내가 없습니다. 검색봇이 사이트맵을 스스로 찾아야 합니다.', 'robots.txt 맨 아래에 "Sitemap: 사이트맵주소" 한 줄을 넣습니다.'),
+    chk('하위 페이지 noindex 없음', 10, pages.slice(1).some(p => /noindex/.test(p.robotsMeta)) ? 0 : 1, '확인한 하위 페이지에도 "검색 등록 금지(noindex)" 표시가 없습니다.', '하위 페이지 일부에 "검색 등록 금지(noindex)" 표시가 있어 그 페이지는 검색에 나오지 않습니다.', '검색에 노출할 페이지의 meta robots noindex를 지웁니다.'),
     chk('사이트맵(sitemap.xml)', 15, sitemapOk ? 1 : 0, `사이트맵에 ${sitemapUrls.length}개 주소가 등록되어 있어 검색봇이 페이지를 빠짐없이 찾습니다.`, '사이트맵(sitemap.xml)이 없어 검색봇이 하위 페이지를 놓칠 수 있습니다.', 'sitemap.xml을 만들고 구글 서치콘솔·네이버 서치어드바이저에 제출합니다.'),
     chk('없는 주소 처리(404)', 10, nfOk === null ? 1 : nfOk ? 1 : 0, nfOk === null ? '없는 주소 응답은 보안 설정 때문에 확인하지 못했습니다(감점 없음).' : `없는 주소에 ${nfStatus} 응답을 보내 검색봇이 가짜 페이지를 등록하지 않습니다.`,
       `없는 주소에도 ${nf && nf.hops && nf.hops.length ? '오류 안내 페이지로 이동시킨 뒤 ' : ''}정상 응답(${nfStatus})을 보냅니다. 검색봇이 내용 없는 가짜 페이지를 계속 등록해 사이트 평가가 떨어질 수 있습니다(소프트 404).`, '없는 주소에는 404 응답과 안내 페이지를 보여줍니다.'),
-    chk('검색엔진 소유확인', 10, H.naverVerify && H.googleVerify ? 1 : (H.naverVerify || H.googleVerify) ? 0.75 : 0.5,
+    chk('검색엔진 소유확인', 15, H.naverVerify && H.googleVerify ? 1 : (H.naverVerify || H.googleVerify) ? 0.6 : 0.25,
       '네이버 서치어드바이저와 구글 서치콘솔 소유확인 태그가 모두 있어 두 검색엔진에 사이트가 등록되어 있습니다.',
       `${H.naverVerify ? '네이버 소유확인 태그는 있으나' : '네이버 서치어드바이저 소유확인 태그가 없고'} ${H.googleVerify ? '구글 태그는 있습니다.' : '구글 서치콘솔 소유확인 태그가 없습니다.'} 태그가 없으면 검색엔진에 사이트를 직접 등록하지 않았을 가능성이 큽니다(파일 방식으로 등록했다면 외부에서는 확인되지 않습니다).`,
       '네이버 서치어드바이저·구글 서치콘솔에 사이트를 등록하고 사이트맵을 제출합니다.'),
-    chk('대표 주소(canonical)', 5, H.canonical ? 1 : 0, '대표 주소(canonical)가 지정되어 중복 페이지 문제가 없습니다.', '대표 주소(canonical)가 없어 같은 페이지가 여러 주소로 나뉘어 평가될 수 있습니다.', '각 페이지에 canonical 태그를 넣습니다.'),
+    chk('대표 주소(canonical)', 10, H.canonical ? pages.filter(p => p.canonical).length / pages.length : 0, '메인과 확인한 모든 페이지에 대표 주소(canonical)가 지정되어 중복 페이지 문제가 없습니다.', !H.canonical ? '대표 주소(canonical)가 없어 같은 페이지가 여러 주소로 나뉘어 평가될 수 있습니다.' : `확인한 ${pages.length}개 페이지 중 ${pages.filter(p => !p.canonical).length}개에 대표 주소(canonical)가 없습니다.`, '각 페이지에 canonical 태그를 넣습니다.'),
     chk('봇이 읽을 수 있는 구조', 10, (H.frameset || jsOnly || hashLinks > 3) ? 0 : 1, '프레임·자바스크립트 전용 구조가 아니라 검색봇이 본문을 바로 읽습니다.',
       H.frameset ? '프레임(frameset) 구조라 검색봇이 본문을 메인 주소의 내용으로 인식하지 못합니다.' : jsOnly ? '내용이 자바스크립트로만 그려져 검색봇·AI봇에게는 거의 빈 페이지로 보입니다.' : `메뉴 주소가 "#/" 형태(${hashLinks}개)라 검색봇이 각 메뉴를 별도 페이지로 인식하지 못합니다.`,
       '페이지마다 고유 주소를 두고, 서버에서 본문이 담긴 HTML을 내려주게 합니다.'),
-  ]));
+  ], { strict: true }));
 
   // 2) 페이지 정보 (메타)
   const tl = H.title.length, dl = (H.desc || '').length;
@@ -383,7 +388,8 @@ async function analyzeSite(input) {
       chk('키워드 전용 페이지', 20, avg(x => x.dedicated ? 1 : x.siteN >= 3 ? 0.4 : 0), `키워드마다 전용 페이지가 있습니다(${per.map(x => x.dedicated ? x.k + ': ' + new URL(x.dedicated.url).pathname : '').filter(Boolean).join(', ')}).`, `${list(x => !x.dedicated)} 키워드를 제목으로 둔 전용 페이지를 찾지 못했습니다. 검색엔진은 주제별 전용 페이지를 우선 보여줍니다.`, '키워드마다 별도 진료 페이지를 만들고 제목·H1에 키워드를 넣습니다.'),
     );
   } else kwChecks.push(chk('분석 키워드 입력', 1, 0, '', '분석할 키워드를 입력하지 않았습니다.', '노출을 원하는 키워드를 입력하고 다시 분석합니다.'));
-  indicators.push(indicator('keyword', '키워드 최적화', '노출을 원하는 키워드가 제목·설명·본문·전용 페이지에 제대로 들어가 있는지', kwChecks));
+  // 키워드는 입력했을 때만 '참고 항목'으로 평가(종합 점수 제외, 맨 뒤에 표시)
+  if (keywords.length) indicators.push(indicator('keyword', '키워드 최적화 (참고)', '입력한 키워드가 제목·설명·본문·전용 페이지에 제대로 들어가 있는지 · 종합 점수에는 반영되지 않습니다', kwChecks, { sub: true }));
 
   // 5) 지역 최적화
   const addrRe = /(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|충청|전북|전남|전라|경북|경남|경상|제주)[^\n]{0,25}?(시|군|구)\s?[^\n]{0,25}?(로|길)\s?\d+/;
@@ -399,7 +405,7 @@ async function analyzeSite(input) {
     regChecks.push(
       chk('제목에 지역명', 20, has(H.title, region) ? 1 : pages.some(p => has(p.title, region)) ? 0.5 : 0, `메인 제목에 "${region}"이(가) 들어 있습니다.`, `메인 제목에 "${region}"이(가) 없습니다. "${region} + 진료명" 검색에서 불리합니다.`, `메인 제목을 "${region} ${keywords[0] || '진료명'} | 상호" 형태로 바꿉니다.`),
       chk('설명문·본문에 지역명', 15, (has(H.desc, region) ? 0.5 : 0) + (count(fullText, region) >= 3 ? 0.5 : count(fullText, region) >= 1 ? 0.25 : 0), `설명문과 본문에 "${region}"이(가) 충분히 나옵니다.`, `설명문·본문에 "${region}" 언급이 부족합니다(본문 ${count(fullText, region)}회).`, '오시는 길·소개 글에 지역명과 주변 랜드마크를 씁니다.'),
-      chk('지역+키워드 조합 문구', 15, keywords.length ? combo.length / keywords.length : 0, `"${region} ${combo[0] || ''}"처럼 지역과 키워드를 붙인 문구가 있습니다.`, keywords.length ? `"${region} ${keywords.find(k => !combo.includes(k))}"처럼 지역명과 키워드를 붙인 문구가 없습니다. 사람들이 실제로 검색하는 형태입니다.` : '키워드가 없어 조합 문구를 확인하지 못했습니다.', `"${region} ${keywords[0] || '진료명'}" 문구를 제목·본문에 넣습니다.`),
+    ...(keywords.length ? [chk('지역+키워드 조합 문구', 15, keywords.length ? combo.length / keywords.length : 0, `"${region} ${combo[0] || ''}"처럼 지역과 키워드를 붙인 문구가 있습니다.`, keywords.length ? `"${region} ${keywords.find(k => !combo.includes(k))}"처럼 지역명과 키워드를 붙인 문구가 없습니다. 사람들이 실제로 검색하는 형태입니다.` : '키워드가 없어 조합 문구를 확인하지 못했습니다.', `"${region} ${keywords[0] || '진료명'}" 문구를 제목·본문에 넣습니다.`)] : []),
     );
   } else regChecks.push(chk('지역명 입력', 1, 0, '', '지역명을 입력하지 않아 지역 노출을 평가하지 못했습니다.', '지역명(예: 신촌, 강남역)을 입력하고 다시 분석합니다.'));
   regChecks.push(
@@ -441,16 +447,33 @@ async function analyzeSite(input) {
   const hours = /(진료\s?시간|운영\s?시간|영업\s?시간|평일|토요일|점심\s?시간|휴진|공휴일)/.test(fullText);
   const nameOk = name ? (has(H.title, name) || has(H.text, name)) : true;
   const bizInfo = /(사업자\s?(등록)?\s?번호|대표\s?(자|원장)?\s?[:：]?|상호)/.test(fullText);
+  const ldTypesAll = new Set(pages.flatMap(p => p.ldTypes));
+  const anyT = arr => arr.some(t => ldTypesAll.has(t));
+  const schemaScore = (anyT(['Organization', 'LocalBusiness', 'Dentist', 'MedicalClinic', 'MedicalBusiness', 'MedicalOrganization', 'Physician', 'Hospital', 'ProfessionalService', 'Corporation']) ? 0.3 : 0)
+    + (anyT(['PostalAddress', 'OpeningHoursSpecification', 'GeoCoordinates']) ? 0.1 : 0)
+    + (anyT(['FAQPage']) ? 0.2 : 0)
+    + (anyT(['Person', 'Physician']) ? 0.15 : 0)
+    + (anyT(['Service', 'MedicalProcedure', 'MedicalWebPage', 'Article', 'NewsArticle', 'BlogPosting', 'Product', 'Offer']) ? 0.1 : 0)
+    + (anyT(['WebSite', 'WebPage', 'BreadcrumbList']) ? 0.15 : 0);
+  const ldPageRatio = pages.filter(p => p.ldCount > 0).length / pages.length;
+  const faqPages = pages.filter(p => /"FAQPage"/.test(p.ldRaw)).length, faqShare = faqPages / pages.length;
+  const faqRatio = faqShare >= 0.5 ? 1 : faqShare > 0 ? 0.4 + faqShare * 1.2 : qHeads >= 3 ? 0.25 : 0;
+  const factRatio = Math.min(1, numFacts / 50) * 0.6 + (hours ? 0.4 : 0);
   indicators.push(indicator('ai', 'AI 검색 최적화', 'ChatGPT·Perplexity·구글 AI 개요 등이 사이트를 읽고 답변에 인용하기 좋은 구조인지 (AEO·GEO)', [
-    chk('AI 검색봇 허용(robots.txt)', 10, 1 - blockedAI.length / AI_BOTS.length, 'robots.txt가 ChatGPT·Claude·Perplexity·구글 AI 수집봇을 막지 않습니다.', `robots.txt가 AI 수집봇(${blockedAI.join(', ')})을 막고 있어 AI 답변에 인용되기 어렵습니다.`, 'robots.txt에서 AI 봇 차단 규칙을 지웁니다.'),
-    chk('AI 검색봇 실제 접속', 10, fwChecked ? 1 - fwBlockedAI.length / Object.keys(AIUA).length : 1, fwChecked ? 'GPTBot·ClaudeBot·PerplexityBot으로 직접 접속해 보니 모두 정상으로 들어갑니다.' : 'AI봇 접속은 확인하지 못했습니다(감점 없음).', `robots.txt와 별개로 서버 보안(방화벽)이 ${fwBlockedAI.join(', ')} 접속을 막고 있습니다. 이 AI 서비스들은 사이트 내용을 읽지 못합니다.`, '호스팅·Cloudflare 보안 설정에서 AI 검색봇 차단을 해제합니다.'),
-    chk('구조화 데이터(JSON-LD)', 20, H.ldCount === 0 && !subs.some(p => p.ldCount) ? 0 : (new Set(pages.flatMap(p => p.ldTypes)).size >= 3 ? 1 : 0.6), `구조화 데이터 종류: ${[...new Set(pages.flatMap(p => p.ldTypes))].slice(0, 8).join(', ')}`, H.ldCount || subs.some(p => p.ldCount) ? `구조화 데이터가 일부만 있습니다(${[...new Set(pages.flatMap(p => p.ldTypes))].join(', ') || '종류 불명'}).` : '구조화 데이터(JSON-LD)가 전혀 없습니다. AI와 검색엔진이 상호·주소·진료 정보를 확신하지 못합니다.', 'Organization·LocalBusiness·Service·FAQPage JSON-LD를 넣습니다.'),
-    chk('구조화 데이터 오류', 10, ldErr === 0 ? 1 : 0, pages.some(p => p.ldCount) ? '구조화 데이터에 문법 오류나 주소 없는 이동경로(Breadcrumb) 단계가 없습니다.' : '구조화 데이터가 없어 오류 검사 대상이 없습니다(없는 것 자체는 위 항목에서 감점).', `구조화 데이터에 오류가 있습니다(${[ldBad && `문법 오류 ${ldBad}건`, bcBadAll && `주소 없는 이동경로 단계 ${bcBadAll}건`].filter(Boolean).join(', ')}). 구글 리치 검색결과 검사에서 오류로 잡혀 해당 정보가 무시됩니다.`, '구글 리치 검색결과 테스트로 오류를 확인해 고칩니다.'),
-    chk('질문·답변(FAQ) 구성', 20, faqSchema ? 1 : qHeads >= 3 ? 0.6 : 0, faqSchema ? 'FAQ 구조화 데이터가 있어 AI가 질문·답변을 바로 인용할 수 있습니다.' : '', qHeads >= 3 ? '질문형 문구는 있지만 FAQ 구조화 데이터(FAQPage)가 없습니다.' : '자주 묻는 질문(FAQ) 구성이 없습니다. AI 답변은 질문·답변 형태의 글을 가장 많이 인용합니다.', '진료별로 환자가 실제로 묻는 질문 3~5개와 답변을 쓰고 FAQPage 데이터를 넣습니다.'),
-    chk('AI 안내 파일(llms.txt)', 10, llmsOk ? 1 : 0, 'AI용 안내 파일(llms.txt)이 있습니다.', 'AI용 안내 파일(llms.txt)이 없습니다(새로운 권장 사항).', '사이트 요약·페이지 목록을 담은 llms.txt를 올립니다.'),
-    chk('구체적 사실 정보', 15, (numFacts >= 10 ? 0.6 : numFacts / 10 * 0.6) + (hours ? 0.4 : 0), `숫자로 된 사실 정보(${numFacts}곳)와 진료·운영 시간이 있어 AI가 인용하기 좋습니다.`, `AI가 인용할 구체적 사실이 부족합니다(숫자 정보 ${numFacts}곳${hours ? '' : ', 진료·운영 시간 없음'}).`, '경력 연수·진료 기간·장비·진료 시간처럼 확인 가능한 사실을 글로 씁니다.'),
-    chk('기관 정보 명확성', 15, (nameOk ? 0.6 : 0) + (bizInfo ? 0.4 : 0), '상호와 사업자·대표자 정보가 명확해 AI가 같은 기관으로 인식합니다.', `${!nameOk ? `상호 "${name}"이(가) 메인 제목·본문에 없습니다. ` : ''}${!bizInfo ? '사업자·대표자 정보를 찾지 못했습니다.' : ''}`, '하단에 상호·대표자·사업자번호·주소를 글자로 씁니다.'),
-  ]));
+    chk('AI 검색봇 허용(robots.txt)', 15, 1 - blockedAI.length / AI_BOTS.length, 'robots.txt가 ChatGPT·Claude·Perplexity·구글 AI 수집봇을 막지 않습니다.', `robots.txt가 AI 수집봇(${blockedAI.join(', ')})을 막고 있어 AI 답변에 인용되기 어렵습니다.`, 'robots.txt에서 AI 봇 차단 규칙을 지웁니다.'),
+    chk('AI 검색봇 실제 접속', 15, fwChecked ? 1 - fwBlockedAI.length / Object.keys(AIUA).length : 1, fwChecked ? 'GPTBot·ClaudeBot·PerplexityBot으로 직접 접속해 보니 모두 정상으로 들어갑니다.' : 'AI봇 접속은 확인하지 못했습니다(감점 없음).', `robots.txt와 별개로 서버 보안(방화벽)이 ${fwBlockedAI.join(', ')} 접속을 막고 있습니다. 이 AI 서비스들은 사이트 내용을 읽지 못합니다.`, '호스팅·Cloudflare 보안 설정에서 AI 검색봇 차단을 해제합니다.'),
+    chk('구조화 데이터(JSON-LD) 구성', 25, schemaScore, `구조화 데이터가 기관·주소·FAQ·인물·페이지 정보까지 고르게 갖춰져 있습니다(${[...ldTypesAll].slice(0, 8).join(', ')}).`,
+      ldTypesAll.size ? `구조화 데이터 구성이 부족합니다(${[...ldTypesAll].slice(0, 8).join(', ')}). 기관(Organization/LocalBusiness)·주소·FAQPage·의료진(Person)·페이지(WebSite/WebPage) 정보까지 있어야 AI가 확신하고 인용합니다.` : '구조화 데이터(JSON-LD)가 전혀 없습니다. AI와 검색엔진이 상호·주소·진료 정보를 확신하지 못합니다.',
+      'Organization·LocalBusiness·Person·FAQPage·WebSite JSON-LD를 넣습니다.'),
+    chk('하위 페이지 구조화 데이터', 10, Math.min(1, ldPageRatio / 0.9), '확인한 페이지 대부분에 구조화 데이터가 들어 있습니다.', `확인한 ${pages.length}개 페이지 중 ${pages.filter(p => p.ldCount > 0).length}개에만 구조화 데이터가 있습니다. 메인뿐 아니라 진료 페이지에도 있어야 AI가 진료별로 인용합니다.`, '진료 페이지마다 Service·FAQPage·BreadcrumbList 데이터를 넣습니다.'),
+    chk('구조화 데이터 오류', 10, ldErr === 0 && pages.some(p => p.ldCount) ? 1 : 0, '구조화 데이터에 문법 오류나 주소 없는 이동경로(Breadcrumb) 단계가 없습니다.', ldErr ? `구조화 데이터에 오류가 있습니다(${[ldBad && `문법 오류 ${ldBad}건`, bcBadAll && `주소 없는 이동경로 단계 ${bcBadAll}건`].filter(Boolean).join(', ')}). 구글 리치 검색결과 검사에서 오류로 잡혀 해당 정보가 무시됩니다.` : '구조화 데이터가 없어 오류 검사를 통과할 수 없습니다.', '구글 리치 검색결과 테스트로 오류를 확인해 고칩니다.'),
+    chk('질문·답변(FAQ) 구성', 20, faqRatio, `FAQ 구조화 데이터가 확인한 ${pages.length}개 중 ${faqPages}개 페이지에 있어 AI가 질문·답변을 바로 인용할 수 있습니다.`, faqPages ? `FAQ 구조화 데이터가 ${pages.length}개 페이지 중 ${faqPages}개에만 있습니다(50% 이상 권장).` : qHeads >= 3 ? '질문형 문구는 있지만 FAQ 구조화 데이터(FAQPage)가 없습니다.' : '자주 묻는 질문(FAQ) 구성이 없습니다. AI 답변은 질문·답변 형태의 글을 가장 많이 인용합니다.', '진료별로 환자가 실제로 묻는 질문 3~5개와 답변을 쓰고 FAQPage 데이터를 넣습니다.'),
+    chk('기관 연결 정보(sameAs)', 10, /"sameAs"/.test(ldAll) ? 1 : 0, '구조화 데이터에 공식 SNS·플레이스·지도 주소(sameAs)가 연결되어 있어 AI가 같은 기관임을 확신합니다.', '구조화 데이터에 공식 SNS·네이버 플레이스·지도 주소(sameAs) 연결이 없습니다. AI가 이 사이트와 플레이스·SNS를 같은 기관으로 묶어 인식하기 어렵습니다.', 'Organization/LocalBusiness JSON-LD에 sameAs로 네이버 플레이스·블로그·인스타 주소를 넣습니다.'),
+    chk('콘텐츠 최신 날짜 정보', 5, /"(dateModified|datePublished)"/.test(ldAll) || pages.some(p => /article:(modified|published)_time/.test(p.ldRaw)) ? 1 : 0, '구조화 데이터에 작성·수정 날짜가 있어 AI가 최신 정보로 인용합니다.', '구조화 데이터에 작성·수정 날짜(datePublished/dateModified)가 없어 AI가 정보의 최신성을 판단하기 어렵습니다.', '글·진료 페이지에 datePublished·dateModified를 넣습니다.'),
+    chk('AI 안내 파일(llms.txt)', 5, llmsOk ? 1 : 0, 'AI용 안내 파일(llms.txt)이 있습니다.', 'AI용 안내 파일(llms.txt)이 없습니다(새로운 권장 사항).', '사이트 요약·페이지 목록을 담은 llms.txt를 올립니다.'),
+    chk('구체적 사실 정보', 15, factRatio, `숫자로 된 사실 정보(${numFacts}곳)와 진료·운영 시간이 있어 AI가 인용하기 좋습니다.`, `AI가 인용할 구체적 사실이 부족합니다(숫자 정보 ${numFacts}곳${numFacts >= 50 ? '' : ', 50곳 이상 권장'}${hours ? '' : ', 진료·운영 시간 없음'}).`, '경력 연수·진료 기간·장비·진료 시간처럼 확인 가능한 사실을 글로 씁니다.'),
+    chk('기관 정보 명확성', 10, (nameOk ? 0.6 : 0) + (bizInfo ? 0.4 : 0), '상호와 사업자·대표자 정보가 명확해 AI가 같은 기관으로 인식합니다.', `${!nameOk ? `상호 "${name}"이(가) 메인 제목·본문에 없습니다. ` : ''}${!bizInfo ? '사업자·대표자 정보를 찾지 못했습니다.' : ''}`, '하단에 상호·대표자·사업자번호·주소를 글자로 씁니다.'),
+  ], { strict: true }));
 
   return finalize({
     mode: 'site', finalUrl: home.url, indicators,
@@ -519,7 +542,7 @@ async function analyzeBlog(input, blogId) {
     chk('최근 글 키워드 반영', 25, recent10.length ? Math.min(1, recent10.filter(x => keywords.some(k => has(x.title + x.tags, k))).length / 4) : 0, '최근 10개 글에 키워드가 충분히 반영되어 있습니다.', `최근 10개 글 중 ${recent10.filter(x => keywords.some(k => has(x.title + x.tags, k))).length}개만 키워드를 다룹니다.`, '최근 글부터 키워드 주제를 늘립니다.'),
   ] : [chk('분석 키워드 입력', 1, 0, '', '분석할 키워드를 입력하지 않았습니다.', '키워드를 입력하고 다시 분석합니다.')];
   const keyWordList = keywords.map(k => `"${k}"`).join(', ');
-  indicators.push(indicator('keyword', '키워드 최적화', `노출을 원하는 키워드(${keyWordList || '미입력'})를 글 제목·태그에 쓰는지`, kwChecks));
+  if (keywords.length) indicators.push(indicator('keyword', '키워드 최적화 (참고)', `입력한 키워드(${keyWordList})를 글 제목·태그에 쓰는지 · 종합 점수에는 반영되지 않습니다`, kwChecks, { sub: true }));
   const regChecks = region ? [
     chk('글 제목에 지역명', 40, Math.min(1, share(x => has(x.title, region)) / 0.3), `글 제목의 ${Math.round(share(x => has(x.title, region)) * 100)}%에 "${region}"이(가) 있습니다.`, `"${region}"이(가) 들어간 글 제목이 ${Math.round(share(x => has(x.title, region)) * 100)}%뿐입니다(30% 이상 권장).`, `제목을 "${region} ${keywords[0] || '진료명'} …" 형태로 씁니다.`),
     chk('지역+키워드 조합 제목', 35, keywords.length ? Math.min(1, share(x => keywords.some(k => new RegExp(esc(strip(region)) + '.{0,12}' + esc(strip(k)), 'i').test(strip(x.title)))) / 0.2) : 0, '"지역+키워드" 조합 제목이 충분합니다.', `"${region} ${keywords[0] || ''}" 같은 조합 제목이 부족합니다. 지역 검색에서 블로그가 노출되는 핵심 형태입니다.`, '지역+키워드 조합 제목 비율을 20% 이상으로 늘립니다.'),
@@ -552,18 +575,20 @@ function applyRank(res, input) {
   if (!ex || !ex.enabled || !ex.rows || !ex.rows.length) return;
   const rows = ex.rows.filter(r => !r.error);
   if (!rows.length) return;
-  const addTo = (key, check) => {
+  const addTo = (key, check, front) => {
     const i = res.indicators.findIndex(x => x.key === key); if (i < 0) return;
     const old = res.indicators[i];
-    res.indicators[i] = indicator(old.key, old.name, old.desc, [...old.checks.filter(c => c.max > 1 || c.points > 0), check]);
+    const kept = old.checks.filter(c => c.max > 1 || c.points > 0);
+    res.indicators[i] = indicator(old.key, old.name, old.desc, front ? [check, ...kept] : [...kept, check], { strict: old.strict, sub: old.sub });
   };
   const rk = v => v == null ? '순위 밖' : v + '위';
   if (input.name) {
-    const pv = rows.map(r => r.place == null ? 0 : r.place <= 3 ? 1 : 0.7);
-    const ratio = pv.reduce((a, b) => a + b, 0) / pv.length;
-    addTo('local', chk('네이버 플레이스 순위', 40, ratio,
-      `네이버 플레이스에서 ${rows.map(r => `"${r.query}" ${rk(r.place)}`).join(', ')}로 상위에 노출됩니다.`,
-      `네이버 플레이스 순위: ${rows.map(r => `"${r.query}" ${r.place == null ? '5위 밖' : r.place + '위'}`).join(', ')}. ${rows.some(r => r.place == null) ? '5위 밖이면 지도 영역 첫 화면에 나오지 않습니다.' : '1~3위가 아니면 첫 화면 노출이 약합니다.'}`, ''));
+    // 네이버 플레이스 순위: 지역 최적화에서 가장 큰 배점(100점). 1위 만점, 순위가 내려갈수록 크게 깎임
+    const pr = v => v == null ? 0 : v === 1 ? 1 : v === 2 ? 0.9 : v === 3 ? 0.8 : v === 4 ? 0.55 : 0.45;
+    const ratio = rows.map(r => pr(r.place)).reduce((a, b) => a + b, 0) / rows.length;
+    const list = rows.map(r => `"${r.query}" ${r.place == null ? '5위 밖' : r.place + '위'}`).join(', ');
+    const msg = `네이버 플레이스 순위: ${list}. ` + (ratio >= 0.999 ? '모든 검색어에서 1위로 노출됩니다.' : rows.some(r => r.place == null) ? '5위 밖이면 지도 영역 첫 화면에 나오지 않아 방문·매출에 직접 영향이 큽니다.' : '1위가 아니면 상위 노출 효과가 줄어듭니다.');
+    addTo('local', chk('네이버 플레이스 순위 (가장 중요)', 100, ratio, msg, msg, '플레이스 순위는 대표사진·소식·리뷰·길찾기·저장 수와 업체 정보 정확도에 좌우됩니다. 플레이스 관리가 가장 먼저입니다.'), true);
   }
   const isSite = res.mode === 'site';
   const wv = rows.map(r => { const v = isSite ? r.web : r.blog; return v == null ? 0 : v <= 10 ? 1 : v <= 20 ? 0.7 : v <= 50 ? 0.4 : 0.2; });
@@ -576,9 +601,12 @@ function applyRank(res, input) {
 }
 
 function finalize(res) {
-  const W = { crawl: 1, meta: 1, content: 1, keyword: 1.2, local: 1.2, industry: 1, ai: 1.1 };
-  const tw = res.indicators.reduce((s, i) => s + (W[i.key] || 1), 0);
-  res.total = Math.round(res.indicators.reduce((s, i) => s + i.score * (W[i.key] || 1), 0) / tw);
+  // 종합 점수 가중치: 지역(플레이스 순위 포함)과 AI·검색봇은 크게, 참고(sub) 항목은 제외
+  const W = { crawl: 1.2, meta: 1, content: 1, local: 1.5, industry: 1, ai: 1.3 };
+  res.indicators.sort((a, b) => (a.sub ? 1 : 0) - (b.sub ? 1 : 0));
+  const scored = res.indicators.filter(i => !i.sub);
+  const tw = scored.reduce((s, i) => s + (W[i.key] || 1), 0);
+  res.total = Math.round(scored.reduce((s, i) => s + i.score * (W[i.key] || 1), 0) / tw);
   res.grade = res.total >= 85 ? 'A' : res.total >= 70 ? 'B' : res.total >= 50 ? 'C' : 'D';
   return res;
 }
@@ -649,4 +677,4 @@ async function analyze(raw, env = {}) {
   return result;
 }
 
-module.exports = { analyze, INDUSTRY, robotsBlocked, parsePage, naverBlogId };
+module.exports = { applyRank, analyze, INDUSTRY, robotsBlocked, parsePage, naverBlogId };
