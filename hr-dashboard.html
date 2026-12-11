@@ -771,6 +771,13 @@
         </div>
 
         <div class="card no-print">
+          <h2>급여대장 엑셀에서 급여 구성 가져오기</h2>
+          <div class="desc">노무사에게 받은 <b>급여대장 엑셀("대장" 시트)</b>을 올리면, 직원별 <b>급여 구성·고정 연장/휴일 시간·가족수·국민연금</b>이 직원 정보로 들어가 명세서가 바로 채워집니다. (처음 한 번만 하면 됩니다)</div>
+          <input type="file" accept=".xlsx,.xls" onchange="psImportFile(this)">
+          <div id="psImpResult"></div>
+        </div>
+
+        <div class="card no-print">
           <h2>신규·변경 직원 급여 설계 (실수령액 → 세전 역산)</h2>
           <div class="desc">합의한 <b>실수령액</b>을 입력하면 세전 월급여와 급여 구성(기본급·고정연장·휴일·연차수당·식대)을 역산합니다. 통상시급이 <b>최저임금</b> 아래로 내려가면 고정연장 시간을 줄여 최저임금에 맞춥니다.</div>
           <div class="grid2">

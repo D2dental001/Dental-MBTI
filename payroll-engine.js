@@ -62,7 +62,19 @@ function calcPayroll(emp, ym, inp, taxFn){
   const fixedSum = items.reduce((s,x)=>s+n(x.amount),0) || n(emp.monthly_pay);
   const otSum = items.filter(x=>plIsOtItem(x.name)).reduce((s,x)=>s+n(x.amount),0);
   const baseHours = n(inp.baseHours) > 0 ? n(inp.baseHours) : R.monthlyHours;   // 월 소정근로시간(단시간 근로자는 209보다 작음)
-  const hourly = fixedSum > 0 ? Math.ceil((fixedSum - otSum) / baseHours - 1e-9) : 0;
+  // 통상시급: 설계 시 고정시간이 저장돼 있으면 "월급여 ÷ (소정시간 + 가산 환산시간)"을 반올림(노무사 계산과 동일),
+  // 없으면 (월급여 − 고정수당·연차수당) ÷ 소정시간을 올림합니다.
+  let hourly = 0;
+  const fo = emp.fixed_ot;
+  if(fixedSum > 0 && fo && fo.ext !== undefined){
+    const h0 = (fixedSum - otSum) / baseHours;
+    const leaveAmt = items.filter(x=>/연차수당/.test(String(x.name))).reduce((sum,x)=>sum+n(x.amount),0);
+    const leaveH = leaveAmt > 0 && h0 > 0 ? Math.round(leaveAmt / h0 * 2) / 2 : 0;
+    const mult = baseHours + R.multi.ext*n(fo.ext) + R.multi.night*n(fo.night) + R.multi.hol*n(fo.hol) + R.multi.holext*n(fo.holext) + leaveH;
+    hourly = Math.round(fixedSum / mult);
+  } else if(fixedSum > 0){
+    hourly = Math.ceil((fixedSum - otSum) / baseHours - 1e-9);
+  }
   const di = plDaysInfo(emp, ym), factor = di.total ? di.days / di.total : 0;
 
   const pays = [];   // {name, amount, free}

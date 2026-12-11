@@ -289,3 +289,108 @@ function psDesign(){
     <div style="margin-top:6px;">공제 합계 ${psW(r.result.dedTotal)}원 → 실수령 <b>${psW(r.result.net)}원</b></div>${minNote}
     <div class="small-note" style="margin-top:6px;">이 항목들을 직원 관리의 "근로조건·급여 구성항목"에 입력하면 매월 자동 반영됩니다.</div></div>`;
 }
+
+/* =====================================================================
+ * 급여대장 엑셀(노무사 양식 "대장" 시트)에서 직원별 급여 구성 가져오기
+ *  - 급여 구성(기본급·고정수당), 고정 연장/야간/휴일 시간, 소정근로시간,
+ *    소득세 공제 가족수·자녀수, 국민연금 고지액을 읽어 직원 정보에 반영합니다.
+ *  - 반영하면 그 달 급여도 같이 저장되어, 다음 달에 가족수·국민연금이 이어집니다.
+ * ===================================================================== */
+let PS_IMP = null;
+function psColLetters(from, to){
+  const toN = s => s.split('').reduce((n,c)=>n*26+c.charCodeAt(0)-64, 0);
+  const toS = n => { let s=''; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; };
+  const out = []; for(let i=toN(from); i<=toN(to); i++) out.push(toS(i)); return out;
+}
+function psSerialToYmd(v){
+  if(v === null || v === undefined || v === '') return null;
+  if(typeof v === 'number' && v > 20000){ const d = XLSX.SSF.parse_date_code(v); return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`; }
+  if(typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0,10);
+  return null;
+}
+async function psImportFile(input){
+  const f = input.files && input.files[0]; if(!f) return;
+  const box = document.getElementById('psImpResult');
+  try{
+    const wb = XLSX.read(await f.arrayBuffer(), { type:'array' });
+    const ws = wb.Sheets['대장'] || wb.Sheets[wb.SheetNames[0]];
+    const v = a => { const c = ws[a]; return c ? c.v : null; };
+    const num = a => Number(v(a)) || 0;
+    if(!String(v('B4')||'').includes('이름')) throw new Error('노무사 급여대장 양식("대장" 시트, B4 = 이름)이 아닙니다.');
+    const ym = (psSerialToYmd(v('X1')) || psSerialToYmd(v('E2')) || '').slice(0,7);
+    if(!ym) throw new Error('급여 귀속월(X1 칸)을 읽지 못했습니다.');
+    const itemCols = [...psColLetters('X','AJ'), ...psColLetters('AX','AZ')]
+      .map(c=>[c, String(v(c+'5')||'').replace(/\s+/g,'')]).filter(([c,n])=>n && !n.includes('지급합계'));
+    const rows = [];
+    for(let r=6; r<=60; r++){
+      const name = String(v('B'+r)||'').trim();
+      if(!name || /^총|명$/.test(name)) { if(/^총/.test(name)) break; if(!name) continue; }
+      if(!v('D'+r)) continue;
+      const items = itemCols.map(([c,n])=>({ name:n, amount: Math.round(num(c+r)) })).filter(x=>x.amount > 0);
+      const prorated = String(v('V'+r)||'').toLowerCase() === 'y';
+      rows.push({
+        name, prorated, days: num('W'+r),
+        hire: psSerialToYmd(v('D'+r)), retire: (typeof v('E'+r)==='number' && v('E'+r) > 20000) ? psSerialToYmd(v('E'+r)) : null,
+        items, monthly: Math.round(num('T'+r)), annual: Math.round(num('S'+r)),
+        ot: { ext:num('I'+r), night:num('J'+r), hol:num('K'+r), holext:num('L'+r) },
+        baseHours: num('H'+r) || 209, deps: num('CB'+r) || 1, children: num('CC'+r), pension: num('BE'+r),
+        led: { gross:num('BA'+r), tax:num('BC'+r), local:num('BD'+r), pen:num('BE'+r), health:num('BF'+r), long:num('BG'+r), emp:num('BH'+r), ded:num('BY'+r), net:num('BZ'+r), hourly:num('U'+r) }
+      });
+    }
+    // 직원 이름으로 연결
+    const [y,m] = ym.split('-').map(Number), totalDays = new Date(y, m, 0).getDate();
+    rows.forEach(r=>{
+      r.emp = EMPLOYEES.find(e=>e.name === r.name) || null;
+      if(r.prorated && r.days > 0){ // 일할 계산된 달이면 한 달 치로 환산
+        r.items = r.items.map(x=>({ ...x, amount: Math.round(x.amount * totalDays / r.days) }));
+        r.monthly = Math.round(r.monthly * totalDays / r.days); r.annual = r.monthly * 12;
+      }
+      r.skip = !r.emp ? '직원 관리에 없음' : (r.items.length===0 ? '급여 항목 없음' : '');
+    });
+    PS_IMP = { ym, rows };
+    psRenderImport();
+  } catch(e){ box.innerHTML = `<div class="notice info">읽지 못했습니다: ${psE(e.message)}</div>`; console.error(e); }
+  input.value = '';
+}
+function psRenderImport(){
+  const { ym, rows } = PS_IMP, box = document.getElementById('psImpResult');
+  const ok = rows.filter(r=>!r.skip);
+  box.innerHTML = `<div class="small-note" style="margin:8px 0;">${ym.replace('-','년 ')}월 급여대장 · 반영 가능 ${ok.length}명 / 건너뜀 ${rows.length-ok.length}명</div>
+    <div style="overflow-x:auto;"><table class="wide-table"><thead><tr><th>이름</th><th>월 급여(세전)</th><th>급여 구성</th><th>고정 연장/야간/휴일/휴일연장</th><th>소정시간</th><th>가족·자녀</th><th>국민연금</th><th>상태</th></tr></thead><tbody>${
+    rows.map(r=>`<tr><td>${psE(r.name)}</td><td style="text-align:right;">${psW(r.monthly)}</td>
+      <td style="font-size:12px;">${r.items.map(x=>psE(x.name)+' '+psW(x.amount)).join('<br>')}</td>
+      <td>${r.ot.ext}/${r.ot.night}/${r.ot.hol}/${r.ot.holext}</td><td>${r.baseHours}</td><td>${r.deps}·${r.children}</td><td style="text-align:right;">${psW(r.pension)}</td>
+      <td>${r.skip ? `<span class="pill caution">${psE(r.skip)}</span>` : '<span class="pill pass">반영</span>'}</td></tr>`).join('')}</tbody></table></div>
+    <button class="btn primary" style="margin-top:10px;" onclick="psImportApply()" ${ok.length?'':'disabled'}>직원 정보에 반영하고 ${ym.replace('-','년 ')}월 급여 저장</button>
+    <div class="small-note" style="margin-top:6px;">반영하면 직원 관리의 급여 구성·고정시간이 위 값으로 바뀝니다(실수령액 등 다른 정보는 그대로). 입·퇴사로 일할 계산된 직원은 한 달 치로 환산해 저장하고, 그 달 세금·보험은 급여대장 금액을 그대로 옮깁니다.</div>`;
+}
+async function psImportApply(){
+  if(!PS_IMP) return;
+  const { ym, rows } = PS_IMP, ok = rows.filter(r=>!r.skip);
+  if(!confirm(`${ok.length}명의 급여 구성을 직원 정보에 반영할까요? (기존 급여 구성은 덮어씁니다)`)) return;
+  try{
+    const payRows = [];
+    for(const r of ok){
+      const saved = await hrSaveEmployee({ id:r.emp.id, monthly_pay:r.monthly, annual_salary:r.annual || r.monthly*12, fixed_ot:r.ot, pay_items:r.items });
+      Object.assign(r.emp, saved);
+      const inputs = { deps:r.deps, children:r.children, baseHours:r.baseHours, ovPension:r.pension };   // 공단 고지액(0원 포함)을 그대로 사용
+      const di = plDaysInfo(r.emp, ym);
+      if(r.prorated || di.days < di.totalDays){   // 입·퇴사 일할 달: 세금·보험은 급여대장 금액 그대로
+        Object.assign(inputs, { ovTax:r.led.tax, ovLocal:r.led.local, ovPension:r.led.pen, ovHealth:r.led.health, ovLong:r.led.long, ovEmp:r.led.emp });
+      }
+      let res = calcPayroll(r.emp, ym, inputs, psTax);
+      const dPay = Math.round(r.led.gross - res.grossTotal);       // 변동수당·정산 등 급여대장과의 차이는 기타 항목으로 맞춤
+      if(Math.abs(dPay) > 11) inputs.otherPay = dPay;
+      res = calcPayroll(r.emp, ym, inputs, psTax);
+      const dDed = Math.round(r.led.ded - res.dedTotal);
+      if(Math.abs(dDed) > 11) inputs.otherDed = dDed;
+      res = calcPayroll(r.emp, ym, inputs, psTax);
+      payRows.push({ employee_id:r.emp.id, ym, pay_date: psDefaultPayDate(ym), inputs, result:{ ...res, savedAt:new Date().toISOString() } });
+    }
+    await hrUpsertPayroll(payRows);
+    document.getElementById('psImpResult').innerHTML = `<div class="notice info">${ok.length}명 반영 완료. 아래 목록에서 ${ym.replace('-','년 ')}월 명세서를 확인하세요.</div>`;
+    PS_IMP = null;
+    if(document.getElementById('psMonth').value !== ym) document.getElementById('psMonth').value = ym;
+    await psLoad();
+  } catch(e){ alert('반영 실패: '+e.message); console.error(e); }
+}
