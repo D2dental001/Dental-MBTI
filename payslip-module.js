@@ -52,7 +52,8 @@ function psRenderTable(){
   const results = [];
   box.innerHTML = ids.map(id=>{
     const r = PS.rows[id], res = psCalc(id); results.push(res);
-    const warn = res.warnings.length ? `<span class="ps-warn" title="${psE(res.warnings.join('\n'))}">⚠ ${res.warnings.length}</span>` : '<span class="small-note">-</span>';
+    const needSetup = psNeedsSetup(r.emp);
+    const warn = needSetup ? '<span class="ps-warn">급여구성 없음</span>' : res.warnings.length ? `<span class="ps-warn" title="${psE(res.warnings.join('\n'))}">⚠ ${res.warnings.length}</span>` : '<span class="small-note">-</span>';
     return `<tr>
       <td><b>${psE(r.emp.name)}</b> <span class="small-note">${psE(r.emp.position||'')}</span></td>
       <td>${res.days}/${res.totalDays}일</td>
@@ -96,7 +97,57 @@ function psOpen(id){
   document.getElementById('psOverrides').innerHTML = PS_OVERRIDES.map(([k,label])=>
     `<label class="field">${label}<input type="number" step="any" data-k="${k}" value="${inp[k] ?? ''}" placeholder="비우면 자동" oninput="psPreview()"></label>`).join('');
   document.getElementById('psModal').classList.remove('hidden');
+  psRenderSetup();
   psPreview();
+}
+/* ----- 급여 구성(설계명부)이 없는 직원: 실수령액으로 역산해 직원 정보에 저장 ----- */
+function psNeedsSetup(emp){
+  const items = Array.isArray(emp.pay_items) ? emp.pay_items.filter(x=>x && Number(x.amount)>0) : [];
+  return items.length === 0 && !(Number(emp.monthly_pay) > 0);
+}
+let PS_SETUP = null;
+function psRenderSetup(){
+  const box = document.getElementById('psSetup'); PS_SETUP = null;
+  const r = PS.rows[PS.editId], emp = r.emp;
+  if(!psNeedsSetup(emp)){ box.innerHTML = ''; return; }
+  const o = emp.fixed_ot || {};
+  const has = (typeof HR_TAX_TABLE !== 'undefined' && HR_TAX_TABLE);
+  box.innerHTML = `<div class="notice info" style="margin-bottom:10px;"><b>이 직원은 급여 구성(기본급·고정수당)이 저장되어 있지 않아 명세서가 0원으로 나옵니다.</b><br>
+    직원 관리의 근로조건에서 설계명부를 올리거나, 아래에서 합의한 <b>실수령액</b>으로 급여 구성을 역산해 직원 정보에 저장하세요.
+    <div class="ps-fields" style="margin-top:8px;">
+      <label class="field">실수령액(원)<input type="number" id="pssNet" value="${Number(emp.salary)||''}"></label>
+      <label class="field">식대(비과세, 원)<input type="number" id="pssMeal" value="200000"></label>
+      <label class="field">고정연장(시간)<input type="number" step="any" id="pssExt" value="${o.ext ?? 43.45}"></label>
+      <label class="field">고정휴일(시간)<input type="number" step="any" id="pssHol" value="${o.hol ?? 8}"></label>
+      <label class="field">고정야간(시간)<input type="number" step="any" id="pssNight" value="${o.night ?? 0}"></label>
+      <label class="field">연차수당(시간)<input type="number" step="any" id="pssLeave" value="10"></label>
+    </div>
+    <button class="btn primary sm" style="margin-top:8px;" onclick="psSetupRun()" ${has?'':'disabled'}>역산하기</button>
+    <div id="pssResult" style="margin-top:8px;"></div></div>`;
+}
+function psSetupRun(){
+  const g = id => psNum(document.getElementById(id).value);
+  const r = PS.rows[PS.editId], inp = r.inputs || {};
+  const net = g('pssNet'); if(!net){ alert('실수령액을 입력해 주세요.'); return; }
+  const d = plDesignFromNet(net, { ext:g('pssExt'), hol:g('pssHol'), night:g('pssNight'), leaveH:g('pssLeave'), meal:g('pssMeal'),
+    deps: inp.deps || 1, children: inp.children || 0, pension: inp.ovPension, ym: PS.ym }, psTax);
+  const out = document.getElementById('pssResult');
+  if(!d){ out.innerHTML = '<div class="small-note">계산하지 못했습니다.</div>'; return; }
+  PS_SETUP = d;
+  out.innerHTML = `세전 월급여 <b>${psW(d.monthly)}원</b> · 통상시급 ${psW(d.hourly)}원<br>${d.items.map(x=>psE(x.name)+' '+psW(x.amount)+'원').join(' · ')}
+    <div class="small-note">국민연금은 추정값(공단 고지액을 입력하면 더 정확). 공제대상 가족 수는 아래 입력값을 씁니다.</div>
+    <button class="btn green sm" style="margin-top:6px;" onclick="psSetupSave()">이 구성을 직원 정보에 저장</button>`;
+}
+async function psSetupSave(){
+  if(!PS_SETUP) return;
+  const id = PS.editId, r = PS.rows[id], d = PS_SETUP, h = d.hours;
+  try{
+    const saved = await hrSaveEmployee({ id, monthly_pay:d.monthly, annual_salary:d.monthly*12,
+      fixed_ot:{ ext:Math.round(h.ext*10000)/10000, night:h.night, hol:h.hol, holext:h.holext }, pay_items:d.items });
+    r.emp = { ...r.emp, ...saved };
+    const i = EMPLOYEES.findIndex(e=>e.id===id); if(i>=0) EMPLOYEES[i] = { ...EMPLOYEES[i], ...saved };
+    psRenderSetup(); psPreview(); psRenderTable();
+  } catch(e){ alert('직원 정보 저장 실패: '+e.message); console.error(e); }
 }
 function psClose(){ document.getElementById('psModal').classList.add('hidden'); PS.editId = null; }
 function psReadInputs(){
