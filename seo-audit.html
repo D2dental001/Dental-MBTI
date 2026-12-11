@@ -68,6 +68,7 @@
   .ind{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:#fff}
   .ind .h{display:flex;align-items:center;gap:10px}
   .ind .h .no{font-size:12px;color:var(--soft);font-weight:700}
+  .ind.sub{background:#fafcfd;border-style:dashed}
   .ind .h h3{margin:0;font-size:17px}
   .ind .h .sc{margin-left:auto;font-size:26px;font-weight:800}
   .ind .d{margin:6px 0 10px;font-size:13px;color:var(--soft);line-height:1.55}
@@ -163,7 +164,7 @@
 <div class="wrap">
   <section class="card form">
     <h2>무엇을 분석할까요?</h2>
-    <p class="lead">고객사 홈페이지나 네이버 블로그 주소, 노출을 원하는 지역·키워드를 넣으면 검색봇과 AI가 보는 그대로 읽어서 7개 지표로 점수를 매깁니다.</p>
+    <p class="lead">고객사 홈페이지나 네이버 블로그 주소, 노출을 원하는 지역·키워드를 넣으면 검색봇과 AI가 보는 그대로 읽어서 6개 지표로 점수를 매깁니다. 키워드는 입력했을 때만 참고 항목으로 따로 평가합니다.</p>
     <div class="grid">
       <div class="full"><label for="f-url">홈페이지 또는 네이버 블로그 주소</label><input id="f-url" placeholder="예: www.dental.co.kr 또는 blog.naver.com/아이디" autocomplete="off"></div>
       <div><label for="f-name">상호명 <small>(선택)</small></label><input id="f-name" placeholder="예: e-스타치과"></div>
@@ -173,7 +174,7 @@
           <option value="ortho">정형외과·통증의학과</option><option value="eye">안과</option><option value="clinic">내과·일반 의원</option><option value="lab">치과기공소</option><option value="other">기타 업종</option>
         </select></div>
       <div><label for="f-region">지역명</label><input id="f-region" placeholder="예: 신촌"></div>
-      <div><label for="f-kw">키워드 <small>(쉼표로 구분, 최대 5개)</small></label><input id="f-kw" placeholder="예: 라미네이트, 임플란트"></div>
+      <div><label for="f-kw">키워드 <small>(선택 · 쉼표로 구분, 최대 5개 · 입력하면 종합 점수와 별도로 맨 뒤에 평가)</small></label><input id="f-kw" placeholder="예: 라미네이트, 임플란트"></div>
     </div>
     <div class="actions">
       <button class="btn" id="go">분석 시작</button>
@@ -246,7 +247,7 @@ function radar(inds){
   inds.forEach((d,i) => { const [x,y] = pt(i,R*d.score/100); g += `<circle cx="${x}" cy="${y}" r="3.5" fill="${GC(d.grade)}"/>`;
     const [lx,ly] = pt(i,R+24); const anchor = Math.abs(lx-cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end';
     g += `<text x="${lx}" y="${ly}" text-anchor="${anchor}" dominant-baseline="middle" font-size="11.5" fill="#17343b" font-weight="600">${esc(d.name)}</text><text x="${lx}" y="${ly+14}" text-anchor="${anchor}" dominant-baseline="middle" font-size="11" fill="${GC(d.grade)}" font-weight="700">${d.score}</text>`; });
-  return `<svg viewBox="-40 -14 420 336" width="100%" style="max-width:340px;display:block;margin:auto" role="img" aria-label="7개 지표 점수 그래프">${g}</svg>`;
+  return `<svg viewBox="-40 -14 420 336" width="100%" style="max-width:340px;display:block;margin:auto" role="img" aria-label="지표 점수 그래프">${g}</svg>`;
 }
 function ring(score, grade){
   const r = 84, c = 2*Math.PI*r, off = c * (1 - score/100);
@@ -265,7 +266,7 @@ function whyBlock(ind){
 }
 function show(r){
   const el = $('result'); el.style.display = 'block';
-  const inds = r.indicators;
+  const allInds = r.indicators, inds = allInds.filter(i => !i.sub), subInds = allInds.filter(i => i.sub);
   const sorted = [...inds].sort((a,b) => b.score - a.score);
   const strong = sorted.filter(i => i.score >= 70).slice(0,2), weak = sorted.filter(i => i.score < 70).reverse().slice(0,3);
   const who = r.input.name || r.finalUrl.replace(/^https?:\/\//,'').replace(/\/$/,'');
@@ -311,11 +312,11 @@ function show(r){
     </div>
     <div class="actions noprint" style="margin-top:4px"><button class="btn" onclick="window.print()">고객 보고서 인쇄·PDF</button><button class="btn ghost" onclick="document.querySelector('.form').scrollIntoView({behavior:'smooth'})">다른 곳 분석</button></div>
     <div class="ind-grid">
-      ${inds.map((i,n) => `<div class="ind"><div class="h"><span class="no">0${n+1}</span><h3>${esc(i.name)}</h3><span class="badge" style="background:${GC(i.grade)}">${i.grade}</span><span class="sc" style="color:${GC(i.grade)}">${i.score}</span></div><p class="d">${esc(i.desc)}</p><div class="bar"><i style="width:${i.score}%;background:${GC(i.grade)}"></i></div>${whyBlock(i)}</div>`).join('')}
+      ${allInds.map((i,n) => `<div class="ind${i.sub ? ' sub' : ''}"><div class="h"><span class="no">${i.sub ? '참고' : '0' + (n+1)}</span><h3>${esc(i.name)}</h3><span class="badge" style="background:${GC(i.grade)}">${i.grade}</span><span class="sc" style="color:${GC(i.grade)}">${i.score}</span></div><p class="d">${esc(i.desc)}</p><div class="bar"><i style="width:${i.score}%;background:${GC(i.grade)}"></i></div>${whyBlock(i)}</div>`).join('')}
     </div>
     <div class="sec${exPrint ? '' : ' noprint'}"><h3>네이버 검색 노출 순위</h3>${exHtml}</div>
     <div class="sec"><h3>${r.mode === 'site' ? `확인한 페이지 (${r.pages.length}개)` : `최근 글 (${r.pages.length}개)`}</h3>${pagesHtml}</div>
-    <div class="sec noprint"><p class="note">점수 기준: A 85점 이상 · B 70점 이상 · C 50점 이상 · D 50점 미만. 종합 점수는 7개 지표의 가중 평균입니다(키워드·지역 최적화 1.2배, AI 검색 1.1배). 검색봇이 받는 원본 HTML을 기준으로 분석하므로 실제 순위를 보장하는 값은 아닙니다.</p></div>
+    <div class="sec noprint"><p class="note">점수 기준: A 85점 이상 · B 70점 이상 · C 50점 이상 · D 50점 미만. 종합 점수는 6개 지표의 가중 평균입니다(지역 최적화 1.5배, AI 검색 1.3배, 검색봇 접근성 1.2배). 지역 최적화에서는 네이버 플레이스 순위의 배점이 가장 큽니다. 검색봇 접근성·AI 검색 최적화는 감점이 하나라도 있으면 점수가 더 내려가는 엄격한 기준으로 채점합니다. 키워드 최적화는 키워드를 입력했을 때만 맨 뒤에 참고 항목으로 표시되며 종합 점수에는 반영되지 않습니다. 검색봇이 받는 원본 HTML을 기준으로 분석하므로 실제 순위를 보장하는 값은 아닙니다.</p></div>
     <div class="printfoot">이 보고서는 검색봇·AI가 받아 보는 원본 페이지를 기준으로 진단한 결과이며, 검색 순위를 보장하지 않습니다. · 모두의마케팅 홈페이지 노출 진단</div>`;
   el.scrollIntoView({ behavior:'smooth', block:'start' });
 }
