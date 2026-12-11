@@ -181,7 +181,8 @@ function psPreview(){
   const placeholderTax = res.taxAuto === null ? '직접 입력 필요' : psW(res.taxAuto);
   const tx = document.querySelector('#psModal [data-k="ovTax"]'); if(tx) tx.placeholder = '비우면 자동 · ' + placeholderTax;
   const pn = document.querySelector('#psModal [data-k="ovPension"]'); if(pn) pn.placeholder = '비우면 자동 · 추정 ' + psW(res.pensionSuggest);
-  document.getElementById('psWarn').innerHTML = res.warnings.map(w=>`<div class="ps-warnline">⚠ ${psE(w)}</div>`).join('');
+  const prorateInfo = (res.days < res.totalDays) ? `<div class="notice info" style="margin-bottom:8px;">📅 입사·퇴사월 일할 계산: 이 달 ${res.days}/${res.totalDays}일만 지급합니다. 직원 정보의 월 기준 실수령은 <b>${psW(r.emp.salary)}원</b>(세전 ${psW(r.emp.monthly_pay)}원)이고, 이 달 명세서는 일할 적용되어 <b>${psW(res.net)}원</b>입니다.</div>` : '';
+  document.getElementById('psWarn').innerHTML = prorateInfo + res.warnings.map(w=>`<div class="ps-warnline">⚠ ${psE(w)}</div>`).join('');
   document.getElementById('psSlip').innerHTML = psSlipHtml(r.emp, res, r.inputs);
 }
 async function psSave(){
