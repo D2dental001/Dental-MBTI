@@ -259,6 +259,11 @@ async function analyzeSite(input) {
     get(origin + '/zz-page-not-exist-' + Date.now().toString(36), { timeout: 6000, ua: probeUA }).catch(() => null),
     ...Object.entries(AIUA).map(([n, ua]) => get(home.url, { timeout: 7000, ua }).then(r => ({ n, r })).catch(() => ({ n, r: null }))),
   ]);
+  // 응답 속도: 최종 주소를 3회 재서 중간값 사용 (한 번의 느린 응답이나 주소 이동 시간 때문에 억울하게 감점되지 않도록)
+  const speedSamples = [];
+  for (let i = 0; i < 3; i++) { const r = await get(home.url, { timeout: 8000, ua: probeUA }).catch(() => null); if (r && r.ok && r.ms) speedSamples.push(r.ms); }
+  speedSamples.sort((x, y) => x - y);
+  const speedMs = speedSamples.length >= 2 ? speedSamples[Math.floor(speedSamples.length / 2)] : home.ms;
   // 없는 주소: 404/410이면 정상, 200이면 '가짜 페이지(소프트 404)'
   const nfStatus = nf && nf.status ? nf.status : null;
   const nfOk = nfStatus === null || isChallenge(nf) ? null : (nfStatus === 404 || nfStatus === 410);
@@ -305,7 +310,7 @@ async function analyzeSite(input) {
       'https 보안 주소를 쓰고, http로 들어와도 https로 자동 이동합니다.',
       finalUrl.protocol === 'https:' ? 'https는 쓰지만 http 주소로 들어오면 https로 넘어가지 않습니다.' : '보안 연결(https)을 쓰지 않아 브라우저에 "주의 요함"이 뜨고 검색 평가에서 불리합니다.',
       'SSL 인증서를 적용하고 http → https 자동 이동을 설정합니다.'),
-    chk('응답 속도', 15, home.ms <= 1000 ? 1 : home.ms <= 1500 ? 0.8 : home.ms <= 2500 ? 0.5 : home.ms <= 3500 ? 0.25 : 0, `메인 페이지가 ${home.ms < 100 ? '0.1초 이내에' : (home.ms / 1000).toFixed(1) + '초 만에'} 응답합니다.`, `메인 페이지 응답에 ${(home.ms / 1000).toFixed(1)}초가 걸립니다(권장 1.5초 이내).`, '이미지 용량을 줄이고 호스팅 속도를 점검합니다.'),
+    chk('응답 속도', 15, speedMs <= 1000 ? 1 : speedMs <= 1500 ? 0.8 : speedMs <= 2500 ? 0.5 : speedMs <= 3500 ? 0.25 : 0, `메인 페이지가 ${speedMs < 100 ? '0.1초 이내에' : (speedMs / 1000).toFixed(1) + '초 만에'} 응답합니다(3회 측정 중간값).`, `메인 페이지 응답에 ${(speedMs / 1000).toFixed(1)}초가 걸립니다(3회 측정 중간값, 권장 1.5초 이내).`, '이미지 용량을 줄이고 호스팅 속도를 점검합니다.'),
     chk('검색봇 차단 여부(robots.txt)', 20, blockedSearch.length ? 0 : 1, robotsTxt ? 'robots.txt가 구글·네이버 검색봇을 막지 않습니다.' : 'robots.txt가 없어 기본적으로 모든 검색봇이 들어올 수 있습니다.', `robots.txt가 ${blockedSearch.join(', ')} 검색봇을 사이트 전체에서 막고 있습니다. 검색에 나오지 않는 직접 원인입니다.`, 'robots.txt의 "Disallow: /" 규칙을 지웁니다.'),
     chk('검색 등록 차단(noindex) 없음', 15, noindex ? 0 : 1, '페이지에 "검색 등록 금지(noindex)" 표시가 없습니다.', '페이지에 "검색 등록 금지(noindex)" 표시가 있어 검색 결과에 나오지 않습니다.', 'meta robots의 noindex를 지웁니다.'),
     chk('robots.txt에 사이트맵 안내', 5, smDeclared.length ? 1 : 0, 'robots.txt에 사이트맵 주소가 안내되어 있어 검색봇이 바로 찾습니다.', 'robots.txt에 사이트맵 주소(Sitemap:) 안내가 없습니다. 검색봇이 사이트맵을 스스로 찾아야 합니다.', 'robots.txt 맨 아래에 "Sitemap: 사이트맵주소" 한 줄을 넣습니다.'),
@@ -474,7 +479,7 @@ async function analyzeSite(input) {
   return finalize({
     mode: 'site', finalUrl: home.url, indicators,
     pages: pages.map(p => ({ url: p.url, title: p.title, desc: (p.desc || '').slice(0, 160), h1: p.h1.length, textLen: p.textLen, imgs: p.imgs, imgAlt: p.imgAlt, ld: p.ldTypes.slice(0, 6) })),
-    facts: { ms: home.ms, https: finalUrl.protocol === 'https:', robots: !!robotsTxt, sitemap: sitemapOk, sitemapCount: sitemapUrls.length, llms: llmsOk, naverVerify: !!H.naverVerify, googleVerify: !!H.googleVerify, riskFound, blockedAI, blockedSearch },
+    facts: { ms: speedMs, https: finalUrl.protocol === 'https:', robots: !!robotsTxt, sitemap: sitemapOk, sitemapCount: sitemapUrls.length, llms: llmsOk, naverVerify: !!H.naverVerify, googleVerify: !!H.googleVerify, riskFound, blockedAI, blockedSearch },
   });
 }
 
