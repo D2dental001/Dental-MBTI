@@ -106,47 +106,66 @@ function psNeedsSetup(emp){
   return items.length === 0 && !(Number(emp.monthly_pay) > 0);
 }
 let PS_SETUP = null;
+// 급여 구성 변경: 실수령액·근로시간을 고르면 현재 계산 방식 그대로 세전 급여와 구성항목을 자동 계산해 직원 정보에 저장
 function psRenderSetup(){
   const box = document.getElementById('psSetup'); PS_SETUP = null;
-  const r = PS.rows[PS.editId], emp = r.emp;
-  if(!psNeedsSetup(emp)){ box.innerHTML = ''; return; }
+  const r = PS.rows[PS.editId], emp = r.emp, inp = r.inputs || {};
+  const need = psNeedsSetup(emp);
   const o = emp.fixed_ot || {};
+  const items = Array.isArray(emp.pay_items) ? emp.pay_items : [];
+  const meal = (items.find(x=>String(x.name).includes('식대')) || {}).amount;
+  const leaveAmt = items.filter(x=>/연차수당/.test(String(x.name)) && !String(x.name).includes('미사용')).reduce((sum,x)=>sum+Number(x.amount||0),0);
+  const res0 = need ? null : calcPayroll(emp, PS.ym, { baseHours: inp.baseHours }, psTax);
+  const leaveH = res0 && res0.hourly && leaveAmt ? Math.round(leaveAmt/res0.hourly*2)/2 : 10;
   const has = (typeof HR_TAX_TABLE !== 'undefined' && HR_TAX_TABLE);
-  box.innerHTML = `<div class="notice info" style="margin-bottom:10px;"><b>이 직원은 급여 구성(기본급·고정수당)이 저장되어 있지 않아 명세서가 0원으로 나옵니다.</b><br>
-    직원 관리의 근로조건에서 설계명부를 올리거나, 아래에서 합의한 <b>실수령액</b>으로 급여 구성을 역산해 직원 정보에 저장하세요.
-    <div class="ps-fields" style="margin-top:8px;">
+  const head = need
+    ? '<b>이 직원은 급여 구성(기본급·고정수당)이 저장되어 있지 않아 명세서가 0원으로 나옵니다.</b><br>실수령액과 근로시간을 고르면 급여 구성을 자동 계산해 직원 정보에 저장합니다.'
+    : '<b>급여가 바뀌었나요?</b> 실수령액과 고정 근로시간을 고르면 현재 계산 방식 그대로 세전 급여·기본급·고정수당을 다시 계산합니다.';
+  const form = `<div class="ps-fields" style="margin-top:8px;">
       <label class="field">실수령액(원)<input type="number" id="pssNet" value="${Number(emp.salary)||''}"></label>
-      <label class="field">식대(비과세, 원)<input type="number" id="pssMeal" value="200000"></label>
+      <label class="field">식대(비과세, 원)<input type="number" id="pssMeal" value="${meal ?? 200000}"></label>
+      <label class="field">월 소정근로시간<input type="number" step="any" id="pssBase" value="${inp.baseHours || 209}"></label>
+      <label class="field">연차수당(시간)<input type="number" step="any" id="pssLeave" value="${leaveH}"></label>
       <label class="field">고정연장(시간)<input type="number" step="any" id="pssExt" value="${o.ext ?? 43.45}"></label>
       <label class="field">고정휴일(시간)<input type="number" step="any" id="pssHol" value="${o.hol ?? 8}"></label>
       <label class="field">고정야간(시간)<input type="number" step="any" id="pssNight" value="${o.night ?? 0}"></label>
-      <label class="field">연차수당(시간)<input type="number" step="any" id="pssLeave" value="10"></label>
+      <label class="field">고정휴일연장(시간)<input type="number" step="any" id="pssHolext" value="${o.holext ?? 0}"></label>
     </div>
-    <button class="btn primary sm" style="margin-top:8px;" onclick="psSetupRun()" ${has?'':'disabled'}>역산하기</button>
-    <div id="pssResult" style="margin-top:8px;"></div></div>`;
+    <button class="btn primary sm" style="margin-top:8px;" onclick="psSetupRun()" ${has?'':'disabled'}>계산하기</button>
+    <div id="pssResult" style="margin-top:8px;"></div>`;
+  box.innerHTML = need
+    ? `<div class="notice info" style="margin-bottom:10px;">${head}${form}</div>`
+    : `<details class="lc-rule" style="margin-bottom:10px;"><summary>급여 구성 변경 (실수령액·근로시간 선택 → 자동 계산)</summary><div class="notice info" style="margin-top:6px;">${head}${form}</div></details>`;
 }
 function psSetupRun(){
   const g = id => psNum(document.getElementById(id).value);
   const r = PS.rows[PS.editId], inp = r.inputs || {};
   const net = g('pssNet'); if(!net){ alert('실수령액을 입력해 주세요.'); return; }
-  const d = plDesignFromNet(net, { ext:g('pssExt'), hol:g('pssHol'), night:g('pssNight'), leaveH:g('pssLeave'), meal:g('pssMeal'),
-    deps: inp.deps || 1, children: inp.children || 0, pension: inp.ovPension, ym: PS.ym }, psTax);
+  const base = g('pssBase') || 209;
+  const d = plDesignFromNet(net, { ext:g('pssExt'), hol:g('pssHol'), night:g('pssNight'), holext:g('pssHolext'), leaveH:g('pssLeave'), meal:g('pssMeal'),
+    baseHours: base, deps: inp.deps || 1, children: inp.children || 0, pension: inp.ovPension, ym: PS.ym }, psTax);
   const out = document.getElementById('pssResult');
   if(!d){ out.innerHTML = '<div class="small-note">계산하지 못했습니다.</div>'; return; }
-  PS_SETUP = d;
-  out.innerHTML = `세전 월급여 <b>${psW(d.monthly)}원</b> · 통상시급 ${psW(d.hourly)}원<br>${d.items.map(x=>psE(x.name)+' '+psW(x.amount)+'원').join(' · ')}
-    <div class="small-note">국민연금은 추정값(공단 고지액을 입력하면 더 정확). 공제대상 가족 수는 아래 입력값을 씁니다.</div>
+  d.net = net; d.baseHours = base; PS_SETUP = d;
+  const cut = d.hours.ext + 0.005 < g('pssExt') ? `<div class="small-note">통상시급이 최저임금(${psW(PAYROLL_RATES.minWageHourly)}원)에 맞춰져 고정연장이 ${d.hours.ext.toFixed(2)}시간으로 조정되었습니다.</div>` : '';
+  out.innerHTML = `세전 월급여 <b>${psW(d.monthly)}원</b> (연봉 ${psW(d.monthly*12)}원) · 통상시급 <b>${psW(d.hourly)}원</b> · 공제 ${psW(d.result.dedTotal)}원 → 실수령 <b>${psW(d.result.net)}원</b><br>
+    ${d.items.map(x=>psE(x.name)+' '+psW(x.amount)+'원').join(' · ')}${cut}
+    <div class="small-note">국민연금은 아래 "공단 고지액"을 입력했으면 그 값, 아니면 추정값으로 계산됩니다. 공제대상 가족 수는 위 입력값을 씁니다.</div>
     <button class="btn green sm" style="margin-top:6px;" onclick="psSetupSave()">이 구성을 직원 정보에 저장</button>`;
 }
 async function psSetupSave(){
   if(!PS_SETUP) return;
   const id = PS.editId, r = PS.rows[id], d = PS_SETUP, h = d.hours;
+  if(!confirm('직원 정보의 급여 구성과 실수령액을 이 값으로 바꿀까요? (이미 저장한 달의 기록은 "저장"을 다시 눌러야 바뀝니다)')) return;
   try{
-    const saved = await hrSaveEmployee({ id, monthly_pay:d.monthly, annual_salary:d.monthly*12,
+    const saved = await hrSaveEmployee({ id, salary:d.net, monthly_pay:d.monthly, annual_salary:d.monthly*12,
       fixed_ot:{ ext:Math.round(h.ext*10000)/10000, night:h.night, hol:h.hol, holext:h.holext }, pay_items:d.items });
     r.emp = { ...r.emp, ...saved };
     const i = EMPLOYEES.findIndex(e=>e.id===id); if(i>=0) EMPLOYEES[i] = { ...EMPLOYEES[i], ...saved };
+    const bi = document.querySelector('#psModal [data-k="baseHours"]'); if(bi) bi.value = d.baseHours;
+    r.inputs = psReadInputs();
     psRenderSetup(); psPreview(); psRenderTable();
+    document.getElementById('psSetup').insertAdjacentHTML('afterbegin', '<div class="notice info" style="margin-bottom:8px;">직원 정보에 저장했습니다. 이 달 명세서에 반영하려면 아래 "저장"을 눌러 주세요.</div>');
   } catch(e){ alert('직원 정보 저장 실패: '+e.message); console.error(e); }
 }
 function psClose(){ document.getElementById('psModal').classList.add('hidden'); PS.editId = null; }
@@ -201,7 +220,7 @@ function psSlipHtml(emp, res, inp){
   let body = '';
   for(let i=0;i<rows;i++){
     const p = pays[i], d = deds[i];
-    body += `<tr><td>${p ? psE(p.name) : ''}</td><td class="n">${p ? psW(p.amount) : ''}</td><td>${d ? psE(d.name) : ''}</td><td class="n">${d ? psW(d.amount) : ''}</td></tr>`;
+    body += `<tr><td>${p ? psE(p.name) : '&nbsp;'}</td><td class="n">${p ? psW(p.amount) : '&nbsp;'}</td><td>${d ? psE(d.name) : '&nbsp;'}</td><td class="n">${d ? psW(d.amount) : '&nbsp;'}</td></tr>`;
   }
   const o = emp.fixed_ot || {}, f = res.totalDays ? res.days/res.totalDays : 0;
   const hh = (fx, vr) => `${(Number(fx||0)*f).toFixed(2).replace(/\.?0+$/,'')||0}+${Number(vr||0)}`;
