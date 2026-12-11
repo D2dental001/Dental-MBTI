@@ -397,6 +397,29 @@ async function hrDecideLeaveRequests(ids, status){
   if(error) throw error;
 }
 
+/* ---------------------- 급여명세서 (월별 급여 입력값/결과) ---------------------- */
+async function hrListPayroll(ym){
+  const { data, error } = await hrsb.from('hr_payroll').select('*').eq('ym', ym);
+  if(error) throw error;
+  return data || [];
+}
+// ym 보다 이전 달 기록 전체(이월 기본값용: 공제대상 가족수·국민연금 고지액 등)
+async function hrListPayrollBefore(ym){
+  const { data, error } = await hrsb.from('hr_payroll').select('employee_id, ym, inputs').lt('ym', ym).order('ym', { ascending:false });
+  if(error) throw error;
+  return data || [];
+}
+async function hrUpsertPayroll(rows){
+  if(!rows || rows.length===0) return;
+  const stamped = rows.map(r=>({ ...r, updated_at: new Date().toISOString() }));
+  const { error } = await hrsb.from('hr_payroll').upsert(stamped, { onConflict: 'employee_id,ym' });
+  if(error) throw error;
+}
+async function hrDeletePayroll(employeeId, ym){
+  const { error } = await hrsb.from('hr_payroll').delete().eq('employee_id', employeeId).eq('ym', ym);
+  if(error) throw error;
+}
+
 /* ---------------------- 외주 디자인 작업 내역 (외주 알바 급여명세서) ---------------------- */
 async function hrListOutsourceMonths(){
   const { data, error } = await hrsb.from('hr_outsource_entries').select('year_month').order('year_month', { ascending:false });

@@ -302,6 +302,11 @@
     body.printing-qr .qr-poster, body.printing-qr .qr-poster *{ visibility:visible; }
     body.printing-qr .qr-poster{ display:block; position:absolute; top:0; left:0; width:100%; }
 
+    body.printing-slip *{ visibility:hidden; }
+    body.printing-slip #psPrintArea, body.printing-slip #psPrintArea *{ visibility:visible; }
+    body.printing-slip #psPrintArea{ display:block; position:absolute; top:0; left:0; width:100%; }
+    body.printing-slip #psPrintArea .ps-sheet{ box-shadow:none; padding:14mm 16mm; page-break-after:always; break-after:page; box-sizing:border-box; }
+    body.printing-slip #psPrintArea .ps-sheet:last-child{ page-break-after:auto; break-after:auto; }
     /* 일반 화면 인쇄(Ctrl+P 등)를 대비한 기본 규칙 */
     .sidebar,.topbar,.no-print{display:none !important;}
     body{background:#fff;}
@@ -351,6 +356,33 @@
   .lc-day-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f0f2f7;flex-wrap:wrap;}
   .lc-day-item:first-child{border-top:0;}
   .lc-chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;}
+
+  /* ----- 급여명세서 ----- */
+  .ps-list td{vertical-align:middle;}
+  .ps-warn{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#fff4e0;color:#b3720a;cursor:help;}
+  .ps-warnline{font-size:12.5px;color:#b3720a;background:#fff8ec;border-radius:8px;padding:6px 10px;margin-bottom:6px;}
+  .ps-modal{max-width:1180px;width:96vw;}
+  .ps-cols{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:20px;align-items:start;}
+  .ps-left{max-height:78vh;overflow:auto;padding-right:6px;}
+  .ps-right{max-height:78vh;overflow:auto;background:#eef1f7;border-radius:12px;padding:12px;}
+  .ps-h{font-size:14px;margin:4px 0 6px;}
+  .ps-fields{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;}
+  .ps-fields .field{font-size:12px;margin:6px 0 0;}
+  .ps-fields input{width:100%;box-sizing:border-box;margin-top:3px;}
+  .ps-sheet{background:#fff;padding:22px 26px;font-size:12.5px;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .ps-title{text-align:center;font-size:20px;font-weight:800;margin-bottom:4px;}
+  .ps-paydate{text-align:right;font-size:12px;margin-bottom:8px;}
+  .ps-sub{font-weight:700;margin:12px 0 4px;}
+  .ps-t{width:100%;border-collapse:collapse;margin-bottom:8px;}
+  .ps-t th,.ps-t td{border:1px solid #444;padding:5px 8px;text-align:left;}
+  .ps-t th{background:#f0f2f6;text-align:center;font-weight:700;}
+  .ps-t td.n{text-align:right;}
+  .ps-t tr.tot td{font-weight:700;background:#fafbfd;}
+  .ps-t tr.net td{font-weight:800;background:#eef3ff;font-size:14px;}
+  .ps-hours td{text-align:center;}
+  .ps-how td:first-child{width:28%;font-weight:600;}
+  .ps-print-area{display:none;}
+  @media (max-width:860px){ .ps-cols{grid-template-columns:1fr;} .ps-left,.ps-right{max-height:none;} }
 </style>
 </head>
 <body>
@@ -374,6 +406,7 @@
 
       <div class="navlabel">급여 / 서류</div>
       <div class="navitem" data-tab="payroll"><span class="dot"></span>급여이체 엑셀</div>
+      <div class="navitem" data-tab="payslip"><span class="dot"></span>급여명세서</div>
       <div class="navitem" data-tab="leave"><span class="dot"></span>연차 계산기</div>
       <div class="navitem" data-tab="severance"><span class="dot"></span>퇴직금 계산기</div>
       <div class="navitem" data-tab="cert"><span class="dot"></span>재직증명서</div>
@@ -710,6 +743,71 @@
             <button class="btn green" onclick="generatePayrollExcel()">급여이체 엑셀 다운로드</button>
           </div>
         </div>
+      </div>
+
+      <!-- ===================== 급여명세서 ===================== -->
+      <div id="tab-payslip" class="tab-panel hidden">
+        <div class="card no-print">
+          <h2>월 급여명세서</h2>
+          <div class="desc">직원 관리에 저장된 <b>급여 구성항목·고정시간·입사/퇴사일</b>로 월 급여를 자동 계산합니다. 매달 바뀌는 <b>변동 연장·휴일 시간, 근태, 상여·공제</b>만 직원별로 입력하세요. 입·퇴사한 달은 일할 계산되고, 건강보험·장기요양·고용보험·소득세(간이세액표)는 자동 계산됩니다. 국민연금은 공단 고지액을 입력합니다(미입력 시 추정값).</div>
+          <div class="grid2">
+            <div><label class="field">귀속월(근무한 달)</label><input type="month" id="psMonth" onchange="psLoad()"></div>
+            <div><label class="field">임금 지급일</label><input type="date" id="psPayDate" onchange="psPayDateChanged()"></div>
+          </div>
+          <div id="psTaxNote"></div>
+          <div class="small-note" id="psSummary" style="margin:10px 0 6px;"></div>
+          <div style="overflow-x:auto;">
+          <table class="wide-table ps-list">
+            <thead><tr><th>이름</th><th>산정일수</th><th>통상시급</th><th style="text-align:right;">지급액 계</th><th style="text-align:right;">공제액 계</th><th style="text-align:right;">실수령</th><th>상태</th><th></th></tr></thead>
+            <tbody id="psBody"></tbody>
+          </table>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+            <button class="btn primary" onclick="psSaveAll()">이 달 전체 저장</button>
+            <button class="btn green" onclick="psPrintAll()">명세서 전체 인쇄 / PDF</button>
+            <button class="btn ghost" onclick="psExportLedger()">급여대장 엑셀 다운로드</button>
+          </div>
+          <div class="small-note" style="margin-top:8px;">※ 명세서 인쇄 창에서 "PDF로 저장"을 고르면 직원별 PDF가 됩니다. 급여대장·저장 기록은 근로기준법상 3년간 보관해야 합니다.</div>
+        </div>
+
+        <div class="card no-print">
+          <h2>신규·변경 직원 급여 설계 (실수령액 → 세전 역산)</h2>
+          <div class="desc">합의한 <b>실수령액</b>을 입력하면 세전 월급여와 급여 구성(기본급·고정연장·휴일·연차수당·식대)을 역산합니다. 통상시급이 <b>최저임금</b> 아래로 내려가면 고정연장 시간을 줄여 최저임금에 맞춥니다.</div>
+          <div class="grid2">
+            <div><label class="field">목표 실수령액(원)</label><input type="number" id="psdNet" placeholder="예: 2300000"></div>
+            <div><label class="field">식대(비과세, 원)</label><input type="number" id="psdMeal" value="200000"></div>
+            <div><label class="field">고정연장(시간)</label><input type="number" id="psdExt" step="any" value="43.45"></div>
+            <div><label class="field">고정휴일(시간)</label><input type="number" id="psdHol" step="any" value="8"></div>
+            <div><label class="field">고정야간(시간)</label><input type="number" id="psdNight" step="any" value="0"></div>
+            <div><label class="field">연차수당(시간)</label><input type="number" id="psdLeave" step="any" value="10"></div>
+            <div><label class="field">공제대상 가족수(본인 포함)</label><input type="number" id="psdDeps" value="1"></div>
+            <div><label class="field">8~20세 자녀 수</label><input type="number" id="psdKids" value="0"></div>
+            <div><label class="field">국민연금(공단 고지액, 모르면 비움)</label><input type="number" id="psdPension" placeholder="비우면 추정"></div>
+          </div>
+          <button class="btn primary" id="psDesignBtn" onclick="psDesign()">역산하기</button> <span class="small-note" id="psDesignNote"></span>
+          <div id="psdResult" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="modal-overlay hidden" id="psModal" onclick="if(event.target===this) psClose()">
+          <div class="modal-box ps-modal">
+            <div class="modal-head"><h2 id="psModalTitle"></h2><button class="modal-close" onclick="psClose()">&times;</button></div>
+            <div class="ps-cols">
+              <div class="ps-left">
+                <div id="psWarn"></div>
+                <h3 class="ps-h">이번 달 입력</h3>
+                <div id="psFields" class="ps-fields"></div>
+                <details class="lc-rule"><summary>공제 금액 직접 입력 (자동 계산값을 바꿀 때만)</summary><div id="psOverrides" class="ps-fields"></div></details>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+                  <button class="btn primary" onclick="psSave()">저장</button>
+                  <button class="btn green" onclick="psPrintOne()">이 명세서 인쇄 / PDF</button>
+                  <button class="btn danger sm" onclick="psDeleteSaved()">저장 기록 삭제</button>
+                </div>
+              </div>
+              <div class="ps-right"><div id="psSlip"></div></div>
+            </div>
+          </div>
+        </div>
+        <div id="psPrintArea" class="ps-print-area"></div>
       </div>
 
       <!-- ===================== 연차 계산기 ===================== -->
@@ -1090,6 +1188,8 @@
 </div>
 
 <script src="supabase-init-hr.js"></script>
+<script src="payroll-engine.js"></script>
+<script src="tax-table.js"></script>
 <script>
 let CURRENT_USER = null;
 let COMPANY = null;
@@ -1120,7 +1220,7 @@ function doLogout(){ hrLogout().then(()=>location.href='index.html'); }
 /* ---------------------- 탭 전환 ---------------------- */
 const TAB_TITLES = {
   home:'홈 (생일 캘린더)', company:'회사 설정 & QR', employees:'직원 관리', interview:'면접 결과',
-  payroll:'급여이체 엑셀', leave:'연차 계산기', severance:'퇴직금 계산기', cert:'재직증명서', docs:'인사 서류',
+  payroll:'급여이체 엑셀', payslip:'급여명세서', leave:'연차 계산기', severance:'퇴직금 계산기', cert:'재직증명서', docs:'인사 서류',
   expense:'비용결산', outsource:'외주디자인'
 };
 function toggleSidebar(){
@@ -1145,6 +1245,7 @@ document.querySelectorAll('.navitem').forEach(btn=>{
     document.getElementById('topTitle').textContent = TAB_TITLES[tab];
     if(tab==='home') renderCalendar();
     if(tab==='payroll') renderPayrollTable();
+    if(tab==='payslip') psInit();
     if(tab==='leave'){ populateEmpSelect('leaveEmpSelect'); lcRefresh(); renderLeaveCalc(); renderLeaveRequests(); }
     if(tab==='severance'){ populateEmpSelect('sevEmpSelect'); renderSeverance(); }
     if(tab==='cert'){ populateEmpSelect('certEmpSelect'); renderCert(); }
@@ -5433,5 +5534,6 @@ async function osDeleteCase(id){
 
 </script>
 <script src="wp-module.js"></script>
+<script src="payslip-module.js"></script>
 </body>
 </html>
