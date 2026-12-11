@@ -714,6 +714,22 @@
 
       <!-- ===================== 연차 계산기 ===================== -->
       <div id="tab-leave" class="tab-panel hidden">
+        <div class="card no-print" id="leaveReqCard">
+          <h2>📲 직원 연차 신청 링크 &amp; 승인</h2>
+          <div class="desc">신청 받을 월을 고르고 링크를 직원들에게 보내세요. 직원은 모바일에서 <b>이름·연락처</b>(직원 정보와 일치해야 입장)를 입력한 뒤 달력에서 연차/오전반차/오후반차를 선택해 신청합니다. 신청은 아래 <b>승인 대기</b>에 쌓이고, 승인하면 연차 사용으로 자동 반영됩니다.</div>
+          <div class="grid2">
+            <div><label class="field">신청 받을 월</label><input type="month" id="leaveReqMonth" onchange="renderLeaveReqLink()"></div>
+            <div><label class="field">직원에게 보낼 링크</label><input type="text" id="leaveReqLink" readonly onclick="this.select()"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <button class="btn primary sm" onclick="copyLeaveReqLink()">링크 복사</button>
+            <button class="btn ghost sm" onclick="shareLeaveReqLink()">공유하기</button>
+          </div>
+          <div class="small-note" id="leaveReqLinkMsg"></div>
+          <h3 style="margin:18px 0 8px;font-size:15px;">승인 대기 <span id="leaveReqCount" class="small-note"></span></h3>
+          <div id="leaveReqList"></div>
+        </div>
+
         <div class="card">
           <div class="cal-head">
             <button class="btn ghost sm" onclick="lcShiftMonth(-1)">← 이전달</button>
@@ -1129,7 +1145,7 @@ document.querySelectorAll('.navitem').forEach(btn=>{
     document.getElementById('topTitle').textContent = TAB_TITLES[tab];
     if(tab==='home') renderCalendar();
     if(tab==='payroll') renderPayrollTable();
-    if(tab==='leave'){ populateEmpSelect('leaveEmpSelect'); lcRefresh(); renderLeaveCalc(); }
+    if(tab==='leave'){ populateEmpSelect('leaveEmpSelect'); lcRefresh(); renderLeaveCalc(); renderLeaveRequests(); }
     if(tab==='severance'){ populateEmpSelect('sevEmpSelect'); renderSeverance(); }
     if(tab==='cert'){ populateEmpSelect('certEmpSelect'); renderCert(); }
     if(tab==='docs') initDocsTab();
@@ -2220,6 +2236,93 @@ async function renderLeaveCalc(opts){
       <div style="margin-top:8px;">예상 연차수당 합계: <b class="big">${fmtWon(allowance)}</b></div>
     </div>`;
 }
+
+/* ---------------------- 직원 연차 신청 링크 / 승인 대기 ---------------------- */
+let LEAVE_REQS = [];
+function leaveReqKindLabel(k){ return k; }
+function renderLeaveReqLink(){
+  const mEl = document.getElementById('leaveReqMonth');
+  if(!mEl.value){ const n = new Date(); mEl.value = n.getFullYear()+'-'+pad2(n.getMonth()+1); }
+  const el = document.getElementById('leaveReqLink');
+  if(!COMPANY || !COMPANY.share_token){ el.value = ''; document.getElementById('leaveReqLinkMsg').textContent = '먼저 "회사 설정 & QR"에서 회사 정보를 저장해 주세요.'; return; }
+  const base = location.href.replace(/hr-dashboard\.html.*$/, 'leave-request.html');
+  el.value = base + '?token=' + COMPANY.share_token + '&m=' + mEl.value;
+  document.getElementById('leaveReqLinkMsg').textContent = '';
+}
+async function copyLeaveReqLink(){
+  const el = document.getElementById('leaveReqLink');
+  if(!el.value){ renderLeaveReqLink(); if(!el.value) return; }
+  try{ await navigator.clipboard.writeText(el.value); document.getElementById('leaveReqLinkMsg').textContent = '링크가 복사되었습니다. 단톡방에 붙여넣어 보내세요.'; }
+  catch(e){ el.select(); document.execCommand && document.execCommand('copy'); document.getElementById('leaveReqLinkMsg').textContent = '링크를 복사했습니다.'; }
+}
+async function shareLeaveReqLink(){
+  const el = document.getElementById('leaveReqLink');
+  if(!el.value) return;
+  const m = document.getElementById('leaveReqMonth').value;
+  if(navigator.share){ try{ await navigator.share({ title: m+' 연차 신청', text: m+' 연차 신청 링크입니다.', url: el.value }); }catch(e){} }
+  else copyLeaveReqLink();
+}
+async function renderLeaveRequests(){
+  renderLeaveReqLink();
+  const box = document.getElementById('leaveReqList'); if(!box) return;
+  try{
+    LEAVE_REQS = await hrListLeaveRequests('pending');
+  }catch(e){
+    box.innerHTML = '<div class="small-note">연차 신청 목록을 불러오지 못했습니다. 연차 신청용 SQL(hr_leave_portal.sql)을 Supabase에서 아직 실행하지 않았다면 먼저 실행해 주세요.</div>';
+    document.getElementById('leaveReqCount').textContent = ''; console.error(e); return;
+  }
+  document.getElementById('leaveReqCount').textContent = LEAVE_REQS.length ? `(${LEAVE_REQS.length}건)` : '';
+  if(LEAVE_REQS.length===0){ box.innerHTML = '<div class="small-note">승인 대기 중인 신청이 없습니다.</div>'; return; }
+  const minY = LEAVE_REQS.reduce((m,r)=>r.leave_date<m?r.leave_date:m, LEAVE_REQS[0].leave_date).slice(0,4);
+  const [usage, adjusts] = await Promise.all([hrListLeaveUsageFrom(minY+'-01-01'), hrListLeaveAdjusts()]);
+  const byEmp = {};
+  LEAVE_REQS.forEach(r=>{ (byEmp[r.employee_id] = byEmp[r.employee_id] || []).push(r); });
+  const DOWK = ['일','월','화','수','목','금','토'];
+  box.innerHTML = '<div style="margin-bottom:10px;"><button class="btn primary sm" onclick="decideLeaveRequests(LEAVE_REQS.map(r=>r.id),true)">전체 승인</button></div>' +
+    Object.keys(byEmp).map(eid=>{
+      const emp = EMPLOYEES.find(e=>e.id===eid);
+      const rows = byEmp[eid].sort((a,b)=>a.leave_date<b.leave_date?-1:1);
+      const asOf = rows[0].leave_date;
+      let remain = '';
+      if(emp){ const s = leaveSummary(emp, Number(asOf.slice(0,4)), usage, adjusts); remain = ` · 잔여 <b style="color:${s.remain<0?'var(--warn)':'var(--accent2)'}">${fmtDays(s.remain)}일</b>`; }
+      const need = rows.reduce((sum,r)=>sum+(r.kind==='연차'?1:0.5),0);
+      return `<div class="sched-item" style="margin-bottom:10px;">
+        <div class="sched-item-head"><span class="sched-item-title">${escHtmlLeave(emp?emp.name:'(삭제된 직원)')}</span>
+          <span class="sched-item-time">신청 ${fmtDays(need)}일${remain ? ' · '+rows[0].leave_date.slice(0,4)+'년 '+remain.replace(' · ','') : ''}</span></div>
+        ${rows.map(r=>{ const d=parseYMD(r.leave_date); return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f0f2f7;flex-wrap:wrap;">
+          <span style="flex:1;min-width:150px;">${d.getMonth()+1}/${d.getDate()}(${DOWK[d.getDay()]}) · <b>${r.kind}</b></span>
+          <button class="btn primary sm" onclick="decideLeaveRequests(['${r.id}'],true)">승인</button>
+          <button class="btn danger sm" onclick="decideLeaveRequests(['${r.id}'],false)">반려</button></div>`; }).join('')}
+      </div>`;
+    }).join('');
+}
+async function decideLeaveRequests(ids, approve){
+  const rows = LEAVE_REQS.filter(r=>ids.includes(r.id));
+  if(rows.length===0) return;
+  if(!approve && !confirm('이 신청을 반려할까요? 직원 화면에는 "반려"로 표시됩니다.')) return;
+  try{
+    const done = [], skipped = [];
+    if(approve){
+      for(const r of rows){
+        const days = r.kind==='연차' ? 1 : 0.5;
+        const sameDay = (await hrListLeaveUsageFrom(r.leave_date, r.leave_date)).filter(u=>u.employee_id===r.employee_id)
+          .reduce((s,u)=>s+Number(u.days||0),0);
+        if(sameDay + days > 1){ skipped.push(`${leaveEmpName(r.employee_id)} ${r.leave_date}`); continue; }
+        const row = { employee_id: r.employee_id, leave_date: r.leave_date, kind: r.kind==='연차'?'연차':'반차', days, memo: '직원 신청(승인)' };
+        if(r.kind!=='연차') row.half = r.kind==='오전반차' ? '오전' : '오후';
+        await hrCreateLeaveUsage([row]);
+        done.push(r.id);
+      }
+      if(done.length) await hrDecideLeaveRequests(done, 'approved');
+      if(skipped.length) alert('이미 같은 날 연차가 입력되어 있어 승인하지 않은 신청:\n'+skipped.join('\n')+'\n(필요하면 반려 처리해 주세요)');
+      await afterLeaveChange();
+    } else {
+      await hrDecideLeaveRequests(rows.map(r=>r.id), 'rejected');
+    }
+    await renderLeaveRequests();
+  } catch(e){ alert('처리 실패: '+e.message); console.error(e); }
+}
+
 
 /* ---------------------- 연차 계산기: 월별 사용 내역 ---------------------- */
 function leaveChipHtml(r){
