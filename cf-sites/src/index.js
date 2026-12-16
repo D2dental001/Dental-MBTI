@@ -5,14 +5,14 @@
    · www.도메인 → 도메인 (301), http → https 는 Cloudflare 설정
 */
 const MAP_TTL = 60;
-let MAP = null, MAP_AT = 0;
+let MAP = null, MAP_AT = 0, VER = {};
 
 async function siteMap(env){
   if (MAP && Date.now() - MAP_AT < MAP_TTL * 1000) return MAP;
-  const r = await fetch(`${env.SUPA_URL}/rest/v1/hp_sites?select=site_key,domains&active=eq.true`, { headers: { apikey: env.SUPA_KEY, authorization: `Bearer ${env.SUPA_KEY}` }, cf: { cacheTtl: MAP_TTL } });
+  const r = await fetch(`${env.SUPA_URL}/rest/v1/hp_sites?select=site_key,domains,published_at&active=eq.true`, { headers: { apikey: env.SUPA_KEY, authorization: `Bearer ${env.SUPA_KEY}` }, cf: { cacheTtl: MAP_TTL } });
   if (!r.ok) { if (MAP) return MAP; throw new Error('map ' + r.status); }
-  const m = {}; for (const row of await r.json()) (row.domains || []).forEach(d => { m[String(d).toLowerCase()] = row.site_key; });
-  MAP = m; MAP_AT = Date.now(); return m;
+  const m = {}, v = {}; for (const row of await r.json()){ v[row.site_key] = Date.parse(row.published_at || '') || 0; (row.domains || []).forEach(d => { m[String(d).toLowerCase()] = row.site_key; }); }
+  MAP = m; VER = v; MAP_AT = Date.now(); return m;
 }
 
 const CT = { html:'text/html; charset=utf-8', xml:'application/xml; charset=utf-8', txt:'text/plain; charset=utf-8', webp:'image/webp', png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', svg:'image/svg+xml', gif:'image/gif', ico:'image/x-icon', mp4:'video/mp4', webm:'video/webm', json:'application/json' };
@@ -64,18 +64,19 @@ async function serve(env, key, path, req, preview, ctx){
   else if (file.endsWith('/')) file += 'index.html';
   else if (!/\.[a-z0-9]+$/i.test(file)) file += '.html';
   const ext = (file.split('.').pop() || '').toLowerCase();
-  const url = `${env.SUPA_URL}/storage/v1/object/public/${env.BUCKET}/${key}/${file}`;
+  const ver = preview ? 0 : (VER[key] || 0), short = ext === 'html' || ext === 'xml' || ext === 'txt' || ext === 'json'; /* 게시 버전을 붙여 HTML도 하루 보관, 새로 게시하면 버전이 바뀜 */
+  const url = `${env.SUPA_URL}/storage/v1/object/public/${env.BUCKET}/${key}/${file}` + (ver && short ? `?v=${ver}` : '');
   const cache = caches.default; const ck = new Request(url, { method: 'GET' });
   let res = await cache.match(ck);
   if (!res){
-    const r = await fetch(url, { cf: { cacheTtl: ext === 'html' || ext === 'xml' || ext === 'txt' ? 60 : 86400 } });
+    const r = await fetch(url, { cf: { cacheTtl: short && !ver ? 60 : 86400 } });
     if (r.status === 404 || r.status === 400){
       if (!preview){ const to = await oldRedirect(env, key, path); if (to === 410) return gone(); if (to) return Response.redirect(`https://${new URL(req.url).hostname}${to}`, 301); }
       return ext === 'html' ? notFound() : new Response('Not found', { status: 404 });
     }
     if (!r.ok) return new Response('Upstream error', { status: 502 });
     const h = new Headers({ 'content-type': CT[ext] || r.headers.get('content-type') || 'application/octet-stream', ...SEC });
-    h.set('cache-control', /^images\/|^video\//.test(file) ? 'public, max-age=31536000, immutable' : 'public, max-age=60');
+    h.set('cache-control', /^images\/|^video\//.test(file) ? 'public, max-age=31536000, immutable' : (ver ? 'public, max-age=60, s-maxage=86400' : 'public, max-age=60'));
     res = new Response(r.body, { status: 200, headers: h });
     ctx.waitUntil(cache.put(ck, res.clone()));
   }
