@@ -685,6 +685,7 @@
           <div class="grid2">
             <div><label class="field">입사일</label><input type="date" id="empHire"></div>
             <div><label class="field">퇴사일 (재직중이면 비워두세요)</label><input type="date" id="empRetire"></div>
+            <div><label class="field">퇴사자 체크</label><label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:6px;"><input type="checkbox" id="empIsRetired" style="width:auto;margin:0;"> 퇴사자 (급여이체 엑셀에서만 제외, 정보·서류는 그대로 보관)</label></div>
           </div>
           <div style="margin-top:4px;">
             <button class="btn primary" onclick="saveEmployee()">저장</button>
@@ -2144,6 +2145,7 @@ function resetEmpForm(){
   document.getElementById('empAllowance').value='';
   document.getElementById('empHire').value='';
   document.getElementById('empRetire').value='';
+  document.getElementById('empIsRetired').checked = false;
   document.getElementById('empFormTitle').textContent='직원 등록';
 }
 async function saveEmployee(){
@@ -2161,7 +2163,8 @@ async function saveEmployee(){
     salary: Number(document.getElementById('empSalary').value || 0),
     allowance: Number(document.getElementById('empAllowance').value || 0),
     hire_date: document.getElementById('empHire').value,
-    retire_date: document.getElementById('empRetire').value || null
+    retire_date: document.getElementById('empRetire').value || null,
+    is_retired: document.getElementById('empIsRetired').checked
   };
   if(!emp.name || !emp.hire_date){ alert('이름과 입사일은 필수입니다.'); return; }
   try{
@@ -2188,6 +2191,7 @@ function editEmployee(id){
   document.getElementById('empAllowance').value = emp.allowance||0;
   document.getElementById('empHire').value = emp.hire_date;
   document.getElementById('empRetire').value = emp.retire_date||'';
+  document.getElementById('empIsRetired').checked = !!emp.is_retired;
   document.getElementById('empFormTitle').textContent = '직원 정보 수정';
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -2203,7 +2207,7 @@ function renderEmpTable(){
   let totalSalaryActive = 0, totalAllowanceActive = 0;
   EMPLOYEES.forEach(emp=>{
     const tr = document.createElement('tr');
-    const status = emp.retire_date ? '<span class="pill retired">퇴사</span>' : '<span class="pill active">재직중</span>';
+    const status = (emp.retire_date || emp.is_retired) ? '<span class="pill retired">퇴사</span>' : '<span class="pill active">재직중</span>';
     tr.innerHTML = `
       <td>${emp.name}</td>
       <td>${emp.department||'-'} ${emp.position?('· '+emp.position):''}</td>
@@ -2220,7 +2224,7 @@ function renderEmpTable(){
         <button class="btn danger sm" onclick="deleteEmployee('${emp.id}')">삭제</button>
       </td>`;
     tbody.appendChild(tr);
-    if(!emp.retire_date){
+    if(!emp.retire_date && !emp.is_retired){
       totalSalaryActive += Number(emp.salary||0);
       totalAllowanceActive += Number(emp.allowance||0);
     }
@@ -2252,7 +2256,7 @@ function populateEmpSelect(selectId){
 function renderPayrollTable(){
   const tbody = document.getElementById('payrollTableBody');
   tbody.innerHTML='';
-  EMPLOYEES.filter(e=>!e.retire_date).forEach(emp=>{
+  EMPLOYEES.filter(e=>!e.retire_date && !e.is_retired).forEach(emp=>{
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><input type="checkbox" class="empcheck" data-id="${emp.id}" checked></td>
