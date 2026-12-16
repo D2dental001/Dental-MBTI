@@ -288,7 +288,7 @@ function psSlipHtml(emp, res, inp){
     <div class="ps-title">${psE(psCompanyName())} ${y}년 ${Number(m)}월 급여명세서</div>
     <div class="ps-paydate">임금 지급일 ${psE(payDate)}</div>
     <table class="ps-t ps-info"><tr><th>성명</th><td>${psE(emp.name)}</td><th>생년월일</th><td>${psE(emp.birth||'')}</td></tr>
-      <tr><th>직급</th><td>${psE(emp.position||emp.job_desc||'')}</td><th>입사일</th><td>${psE(emp.hire_date||'')}</td></tr></table>
+      <tr><th>직급</th><td>${psE(emp.position||emp.job_desc||'')}</td><th>입사일</th><td>${res.biz ? '' : psE(emp.hire_date||'')}</td></tr></table>
     <div class="ps-sub">임금 지급 세부내역 및 공제내역</div>
     <table class="ps-t"><thead><tr><th>지급</th><th>지급 금액(원)</th><th>공제</th><th>공제 금액(원)</th></tr></thead><tbody>${body}
       <tr class="tot"><td>지급액 계</td><td class="n">${psW(res.grossTotal)}</td><td>공제액 계</td><td class="n">${psW(res.dedTotal)}</td></tr>
@@ -337,7 +337,7 @@ function psExportLedger(){
   const head = ['NO','이름','입사일','퇴사일','부서','직책','산정일수','통상시급', ...payNames, '지급합계','비과세','과세급액', ...dedNames, '공제합계','차인지급액','확인사항'];
   const aoa = [[`${psCompanyName()} ${PS.ym.replace('-','년 ')}월 급여대장`], [], head];
   results.forEach(({emp,res},i)=>{
-    aoa.push([i+1, emp.name, emp.hire_date||'', emp.retire_date||'', emp.department||'', emp.position||'', `${res.days}/${res.totalDays}`, res.hourly,
+    aoa.push([i+1, emp.name, res.biz ? '' : (emp.hire_date||''), res.biz ? '' : (emp.retire_date||''), emp.department||'', emp.position||'', `${res.days}/${res.totalDays}`, res.hourly,
       ...payNames.map(n=>(res.pays.find(p=>p.name===n)||{}).amount ?? 0), res.grossTotal, res.nonTax, res.taxable,
       ...dedNames.map(n=>(res.deds.find(d=>d.name===n)||{}).amount ?? 0), res.dedTotal, res.net, res.warnings.join(' / ')]);
   });
