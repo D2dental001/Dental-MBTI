@@ -38,26 +38,50 @@ async function psLoad(){
   psEmployees(ym).forEach(emp=>{
     const s = savedBy[emp.id], p = prevBy[emp.id] || {};
     // 이월 기본값: 공제대상 가족수 / 자녀수 / 소정근로시간 / 국민연금 고지액은 지난달 값을 이어받습니다.
-    const carry = { deps:p.deps, children:p.children, baseHours:p.baseHours, ovPension:p.ovPension };
+    const carry = { deps:p.deps, children:p.children, baseHours:p.baseHours, ovPension:p.ovPension, biz:p.biz, bizBasis:p.bizBasis, bizAmount:p.bizAmount };
     PS.rows[emp.id] = { emp, saved: !!s, inputs: s ? (s.inputs || {}) : carry, payDate: s ? s.pay_date : null };
   });
   PS.payDate = (Object.values(PS.rows).find(r=>r.payDate)||{}).payDate || psDefaultPayDate(ym);
   document.getElementById('psPayDate').value = PS.payDate;
   psRenderTable();
 }
-function psCalc(id){ const r = PS.rows[id]; return calcPayroll(r.emp, PS.ym, r.inputs, psTax); }
+/* ----- 사업소득자(3.3% 원천징수) 계산 ----- */
+const PS_BIZ_TAX = 0.03;          // 소득세 3%
+const PS_BIZ_LOCAL = 0.1;         // 지방소득세 = 소득세의 10% (합계 3.3%)
+function psBizTaxes(gross){ const tax = plFloor10(gross * PS_BIZ_TAX); return { tax, local: plFloor10(tax * PS_BIZ_LOCAL) }; }
+function psIsBiz(inp){ return Number((inp||{}).biz) === 1; }
+function psCalcBiz(emp, ym, inp){
+  inp = inp || {};
+  const amount = Math.max(0, Math.round(psNum(inp.bizAmount)));
+  let gross = amount;
+  if(Number(inp.bizBasis) !== 2 && amount > 0){           // 실수령액 기준 → 세전 지급액 역산(10원 단위)
+    gross = Math.max(0, Math.floor(amount / 0.967 / 10) * 10 - 50);
+    while(true){ const t = psBizTaxes(gross); if(gross - t.tax - t.local >= amount) break; gross += 10; }
+  }
+  const t = psBizTaxes(gross);
+  const tax = inp.ovTax !== undefined && inp.ovTax !== '' ? Math.round(psNum(inp.ovTax)) : t.tax;
+  const local = inp.ovLocal !== undefined && inp.ovLocal !== '' ? Math.round(psNum(inp.ovLocal)) : t.local;
+  const warnings = [];
+  if(!amount) warnings.push('사업소득 금액을 입력해 주세요.');
+  const deds = [{ name:'소득세', amount:tax }, { name:'지방소득세', amount:local }];
+  const dedTotal = tax + local;
+  return { ym, biz:true, hourly:0, days:0, totalDays:0, pays:[{ name:'기본급', amount:gross }], grossTotal:gross, nonTax:0, taxable:gross,
+           deds, dedTotal, net:gross - dedTotal, pensionSuggest:0, taxAuto:t.tax, warnings,
+           ot:{ ext:0, night:0, hol:0, holext:0 }, fixedSum:0, otSum:0, baseHours:0 };
+}
+function psCalc(id){ const r = PS.rows[id]; if(psIsBiz(r.inputs)) return psCalcBiz(r.emp, PS.ym, r.inputs); return calcPayroll(r.emp, PS.ym, r.inputs, psTax); }
 function psRenderTable(){
   const ids = Object.keys(PS.rows), box = document.getElementById('psBody');
   if(ids.length===0){ box.innerHTML = '<tr><td colspan="8" class="small-note">이 달에 재직한 직원이 없습니다. (직원 관리에 입사일과 급여 구성항목이 저장되어 있어야 합니다)</td></tr>'; psRenderSummary([]); return; }
   const results = [];
   box.innerHTML = ids.map(id=>{
     const r = PS.rows[id], res = psCalc(id); results.push(res);
-    const needSetup = psNeedsSetup(r.emp);
+    const needSetup = !psIsBiz(r.inputs) && psNeedsSetup(r.emp);
     const warn = needSetup ? '<span class="ps-warn">급여구성 없음</span>' : res.warnings.length ? `<span class="ps-warn" title="${psE(res.warnings.join('\n'))}">⚠ ${res.warnings.length}</span>` : '<span class="small-note">-</span>';
     return `<tr>
-      <td><b>${psE(r.emp.name)}</b> <span class="small-note">${psE(r.emp.position||'')}</span></td>
-      <td>${res.days}/${res.totalDays}일</td>
-      <td>${psW(res.hourly)}</td>
+      <td><b>${psE(r.emp.name)}</b> <span class="small-note">${psE(r.emp.position||'')}</span>${res.biz ? ' <span class="pill review">사업소득 3.3%</span>' : ''}</td>
+      <td>${res.biz ? '-' : res.days+'/'+res.totalDays+'일'}</td>
+      <td>${res.biz ? '-' : psW(res.hourly)}</td>
       <td style="text-align:right;">${psW(res.grossTotal)}</td>
       <td style="text-align:right;">${psW(res.dedTotal)}</td>
       <td style="text-align:right;"><b>${psW(res.net)}</b></td>
@@ -92,13 +116,44 @@ function psOpen(id){
   PS.editId = id; const r = PS.rows[id];
   const inp = r.inputs || {};
   document.getElementById('psModalTitle').textContent = `${r.emp.name} · ${PS.ym.replace('-','년 ')}월 급여`;
-  document.getElementById('psFields').innerHTML = PS_FIELDS.map(([k,label,ph])=>
-    `<label class="field">${label}<input type="number" step="any" data-k="${k}" value="${inp[k] ?? ''}" placeholder="${ph}" oninput="psPreview()"></label>`).join('');
-  document.getElementById('psOverrides').innerHTML = PS_OVERRIDES.map(([k,label])=>
-    `<label class="field">${label}<input type="number" step="any" data-k="${k}" value="${inp[k] ?? ''}" placeholder="비우면 자동" oninput="psPreview()"></label>`).join('');
+  psRenderFields(inp);
   document.getElementById('psModal').classList.remove('hidden');
-  psRenderSetup();
   psPreview();
+}
+// 급여 유형(근로소득 / 사업소득 3.3%) 선택 + 유형별 입력칸
+function psRenderFields(inp){
+  const biz = psIsBiz(inp), r = PS.rows[PS.editId];
+  const sel = `<div class="ps-type" style="grid-column:1/-1;margin-bottom:6px;"><div style="font-weight:700;margin-bottom:4px;">급여 유형</div>
+    <label style="display:inline-block;margin-right:14px;font-weight:400;"><input type="radio" style="width:auto;display:inline-block;margin:0 5px 0 0;vertical-align:middle" name="psType" data-k="biz" value="0" ${biz?'':'checked'} onchange="psTypeChanged()"> 근로소득 (4대보험·간이세액)</label>
+    <label style="display:inline-block;font-weight:400;"><input type="radio" style="width:auto;display:inline-block;margin:0 5px 0 0;vertical-align:middle" name="psType" data-k="biz" value="1" ${biz?'checked':''} onchange="psTypeChanged()"> 사업소득 (3.3% 공제)</label></div>`;
+  if(biz){
+    const basis = Number(inp.bizBasis) === 2 ? 2 : 1;
+    const hint = r && r.emp && Number(r.emp.salary) > 0 ? `직원 정보 실수령 ${psW(r.emp.salary)}원` : '';
+    document.getElementById('psFields').innerHTML = sel +
+      `<div style="grid-column:1/-1;"><div style="font-weight:700;margin-bottom:4px;">금액 입력 기준</div>
+        <label style="display:inline-block;margin-right:14px;font-weight:400;"><input type="radio" style="width:auto;display:inline-block;margin:0 5px 0 0;vertical-align:middle" name="psBasis" data-k="bizBasis" value="1" ${basis===1?'checked':''} onchange="psPreview()"> 실수령액 기준 (세전 자동 계산)</label>
+        <label style="display:inline-block;font-weight:400;"><input type="radio" style="width:auto;display:inline-block;margin:0 5px 0 0;vertical-align:middle" name="psBasis" data-k="bizBasis" value="2" ${basis===2?'checked':''} onchange="psPreview()"> 세전 지급액 기준</label></div>
+      <label class="field" style="grid-column:1/-1;">금액(원)<input type="number" step="any" data-k="bizAmount" value="${inp.bizAmount ?? ''}" placeholder="${hint}" oninput="psPreview()"></label>
+      <div class="small-note" style="grid-column:1/-1;">소득세 3%(10원 미만 절사) + 지방소득세 0.3%(소득세의 10%, 10원 미만 절사)를 공제합니다. 4대보험은 공제하지 않습니다.</div>`;
+    document.getElementById('psOverrides').innerHTML = [['ovTax','소득세(직접 입력)'],['ovLocal','지방소득세(직접 입력)']].map(([k,label])=>
+      `<label class="field">${label}<input type="number" step="any" data-k="${k}" value="${inp[k] ?? ''}" placeholder="비우면 자동" oninput="psPreview()"></label>`).join('');
+    document.getElementById('psSetup').innerHTML = ''; PS_SETUP = null;
+  } else {
+    document.getElementById('psFields').innerHTML = sel + PS_FIELDS.map(([k,label,ph])=>
+      `<label class="field">${label}<input type="number" step="any" data-k="${k}" value="${inp[k] ?? ''}" placeholder="${ph}" oninput="psPreview()"></label>`).join('');
+    document.getElementById('psOverrides').innerHTML = PS_OVERRIDES.map(([k,label])=>
+      `<label class="field">${label}<input type="number" step="any" data-k="${k}" value="${inp[k] ?? ''}" placeholder="비우면 자동" oninput="psPreview()"></label>`).join('');
+    psRenderSetup();
+  }
+}
+function psTypeChanged(){
+  const r = PS.rows[PS.editId]; if(!r) return;
+  const cur = psReadInputs(), keep = { ovTax:cur.ovTax, ovLocal:cur.ovLocal };
+  const next = psIsBiz(cur) ? { biz:1, bizBasis:cur.bizBasis || r.inputs.bizBasis || 1, bizAmount:cur.bizAmount ?? r.inputs.bizAmount }
+                            : { deps:cur.deps, children:cur.children, baseHours:cur.baseHours };
+  Object.keys(next).forEach(k=>{ if(next[k] === undefined) delete next[k]; });
+  r.inputs = next;
+  psRenderFields(r.inputs); psPreview();
 }
 /* ----- 급여 구성(설계명부)이 없는 직원: 실수령액으로 역산해 직원 정보에 저장 ----- */
 function psNeedsSetup(emp){
@@ -171,7 +226,7 @@ async function psSetupSave(){
 function psClose(){ document.getElementById('psModal').classList.add('hidden'); PS.editId = null; }
 function psReadInputs(){
   const out = {};
-  document.querySelectorAll('#psModal [data-k]').forEach(el=>{ const v = el.value.trim(); if(v !== '') out[el.dataset.k] = psNum(v); });
+  document.querySelectorAll('#psModal [data-k]').forEach(el=>{ if(el.type === 'radio' && !el.checked) return; const v = el.value.trim(); if(v !== '') out[el.dataset.k] = psNum(v); });
   return out;
 }
 function psPreview(){
@@ -180,8 +235,9 @@ function psPreview(){
   const res = psCalc(PS.editId);
   const placeholderTax = res.taxAuto === null ? '직접 입력 필요' : psW(res.taxAuto);
   const tx = document.querySelector('#psModal [data-k="ovTax"]'); if(tx) tx.placeholder = '비우면 자동 · ' + placeholderTax;
+  const lc = document.querySelector('#psModal [data-k="ovLocal"]'); if(lc && res.biz) lc.placeholder = '비우면 자동 · ' + psW(psBizTaxes(res.grossTotal).local);
   const pn = document.querySelector('#psModal [data-k="ovPension"]'); if(pn) pn.placeholder = '비우면 자동 · 추정 ' + psW(res.pensionSuggest);
-  const prorateInfo = (res.days < res.totalDays) ? `<div class="notice info" style="margin-bottom:8px;">📅 입사·퇴사월 일할 계산: 이 달 ${res.days}/${res.totalDays}일만 지급합니다. 직원 정보의 월 기준 실수령은 <b>${psW(r.emp.salary)}원</b>(세전 ${psW(r.emp.monthly_pay)}원)이고, 이 달 명세서는 일할 적용되어 <b>${psW(res.net)}원</b>입니다.</div>` : '';
+  const prorateInfo = (!res.biz && res.days < res.totalDays) ? `<div class="notice info" style="margin-bottom:8px;">📅 입사·퇴사월 일할 계산: 이 달 ${res.days}/${res.totalDays}일만 지급합니다. 직원 정보의 월 기준 실수령은 <b>${psW(r.emp.salary)}원</b>(세전 ${psW(r.emp.monthly_pay)}원)이고, 이 달 명세서는 일할 적용되어 <b>${psW(res.net)}원</b>입니다.</div>` : '';
   document.getElementById('psWarn').innerHTML = prorateInfo + res.warnings.map(w=>`<div class="ps-warnline">⚠ ${psE(w)}</div>`).join('');
   document.getElementById('psSlip').innerHTML = psSlipHtml(r.emp, res, r.inputs);
 }
@@ -237,7 +293,10 @@ function psSlipHtml(emp, res, inp){
     <table class="ps-t"><thead><tr><th>지급</th><th>지급 금액(원)</th><th>공제</th><th>공제 금액(원)</th></tr></thead><tbody>${body}
       <tr class="tot"><td>지급액 계</td><td class="n">${psW(res.grossTotal)}</td><td>공제액 계</td><td class="n">${psW(res.dedTotal)}</td></tr>
       <tr class="net"><td colspan="3">실수령 액</td><td class="n">${psW(res.net)}</td></tr></tbody></table>
-    <table class="ps-t ps-hours"><thead><tr><th>통상시급</th><th>연장시간<br>(고정+변동)</th><th>야간근무시수<br>(고정+변동)</th><th>휴일근무시수<br>(고정+변동)</th><th>휴일연장근무시수<br>(고정+변동)</th><th>연차수당시간<br>(고정)</th><th>근태공제<br>(일수)</th></tr></thead>
+    ${res.biz ? `<table class="ps-t ps-how"><thead><tr><th>공제항목</th><th>산출방법</th></tr></thead><tbody>
+      <tr><td>소득세</td><td>지급액 × 3% (10원 미만 절사)</td></tr>
+      <tr><td>지방소득세</td><td>소득세 × 10% (10원 미만 절사)</td></tr>
+      <tr><td>비고</td><td>사업소득 원천징수(3.3%) — 4대보험 공제 없음</td></tr></tbody></table>` : `<table class="ps-t ps-hours"><thead><tr><th>통상시급</th><th>연장시간<br>(고정+변동)</th><th>야간근무시수<br>(고정+변동)</th><th>휴일근무시수<br>(고정+변동)</th><th>휴일연장근무시수<br>(고정+변동)</th><th>연차수당시간<br>(고정)</th><th>근태공제<br>(일수)</th></tr></thead>
       <tbody><tr><td class="n">${psW(res.hourly)}</td><td>${hh(o.ext, res.ot.ext)}</td><td>${hh(o.night, res.ot.night)}</td><td>${hh(o.hol, res.ot.hol)}</td><td>${hh(o.holext, res.ot.holext)}</td><td>${leaveHours}</td><td>${Number((inp||{}).absentDays||0)}</td></tr></tbody></table>
     <table class="ps-t ps-how"><thead><tr><th>공제항목</th><th>산출방법</th></tr></thead><tbody>
       <tr><td>연장수당</td><td>연장근무시간수 × 통상시급 × 1.5</td></tr>
@@ -246,7 +305,7 @@ function psSlipHtml(emp, res, inp){
       <tr><td>고정휴일연장수당</td><td>휴일연장근무시간수 × 통상시급 × 2.0</td></tr>
       <tr><td>연차수당</td><td>연차수당시간수 × 통상시급</td></tr>
       <tr><td>근태공제</td><td>월 급여 계 / 당월 총일수 × 근태공제일수</td></tr>
-      <tr><td>4대보험</td><td>건강보험·장기요양·고용보험은 과세급액 기준 요율, 국민연금은 공단 고지액</td></tr></tbody></table>
+      <tr><td>4대보험</td><td>건강보험·장기요양·고용보험은 과세급액 기준 요율, 국민연금은 공단 고지액</td></tr></tbody></table>`}
   </div>`;
 }
 
