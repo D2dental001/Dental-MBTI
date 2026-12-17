@@ -330,6 +330,11 @@
     #tab-docs .doc-wrap{ overflow:visible; }
     @page doc{ size:A4; margin:12mm; }
     #tab-docs .doc-sheet{ page:doc; border:none; box-shadow:none; margin:0; width:auto; padding:0; zoom:1; }
+    #tab-ctr.tab-panel{ margin:0; padding:0; }
+    #tab-ctr .card{ margin:0 !important; border:none !important; box-shadow:none !important; padding:0 !important; }
+    #tab-ctr .doc-wrap{ overflow:visible; }
+    @page ctr{ size:A4; margin:12mm; }
+    #tab-ctr .ctr-sheet{ page:ctr; border:none; box-shadow:none; margin:0; width:auto; padding:0; outline:none; }
     #tab-cert.tab-panel{ margin:0; padding:0; }
     #tab-cert .card{ margin:0 !important; }
     .cert-sheet{
@@ -383,6 +388,24 @@
   .ps-how td:first-child{width:28%;font-weight:600;}
   .ps-print-area{display:none;}
   @media (max-width:860px){ .ps-cols{grid-template-columns:1fr;} .ps-left,.ps-right{max-height:none;} }
+  .ctr-sheet{width:210mm;box-sizing:border-box;margin:0 auto;padding:12mm;background:#fff;border:1px solid var(--border);box-shadow:0 2px 14px rgba(20,27,51,.06);color:#111;font-size:9.8pt;line-height:1.5;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;outline:none;}
+  .ctr-sheet:focus{outline:2px dashed #7aa2ff;outline-offset:4px;}
+  .ctp{width:100%;border-collapse:collapse;table-layout:fixed;}
+  .ctp+.ctp{margin-top:8mm;} .ctp.cs{margin-top:-1px;}
+  .ctp td{border:1px solid #222;padding:1.6mm 2.4mm;font-size:9.8pt;vertical-align:middle;word-break:keep-all;}
+  .ctp .lb{text-align:center;font-weight:700;background:#f3f4f6;}
+  .ctp .cl{background:#f3f4f6;text-align:center;font-weight:700;}
+  .ctp .tt{text-align:center;font-size:19pt;font-weight:800;letter-spacing:.06em;line-height:1.3;padding:4mm;}
+  .ctp .tt span{font-size:15pt;}
+  .ctp tr{break-inside:avoid;page-break-inside:avoid;}
+  .ctp .bd{text-align:left;}
+  .ctr-sheet .ci{display:flex;gap:1.5mm;margin:.6mm 0;} .ctr-sheet .ci>span{min-width:5.5mm;}
+  .ctr-sheet .cu{display:inline-block;min-width:30mm;border-bottom:1px solid #333;text-align:center;padding:0 1mm;line-height:1.3;font-weight:700;}
+  .ctr-sheet .cp{width:calc(100% + 2px);margin:-1px;border-collapse:collapse;table-layout:fixed;}
+  .ctr-sheet .cp td{border:1px solid #222;padding:1.6mm 2mm;font-size:9.5pt;}
+  .ctr-sheet .cp .cl{width:22%;} .ctr-sheet .cp .ca{width:22%;text-align:right;} .ctr-sheet .cp .cw{width:6%;text-align:center;}
+  .ctr-sheet .cn{padding:1.5mm 2.5mm;}
+  .ctr-sheet .cdt{display:inline-block;background:#e8e8e8;padding:1.5mm 14mm;}
 </style>
 </head>
 <body>
@@ -411,6 +434,7 @@
       <div class="navitem" data-tab="severance"><span class="dot"></span>퇴직금 계산기</div>
       <div class="navitem" data-tab="cert"><span class="dot"></span>재직증명서</div>
       <div class="navitem" data-tab="docs"><span class="dot"></span>인사 서류 (계약서 등)</div>
+      <div class="navitem" data-tab="ctr"><span class="dot"></span>근로계약서</div>
 
       <div class="navlabel">재무</div>
       <div class="navitem" data-tab="expense"><span class="dot"></span>비용결산</div>
@@ -980,6 +1004,27 @@
         <div class="card"><div class="doc-wrap"><div id="docPreview">서류 종류와 직원을 선택해 주세요.</div></div></div>
       </div>
 
+      <!-- ===================== 근로계약서 ===================== -->
+      <div id="tab-ctr" class="tab-panel hidden">
+        <div class="card no-print">
+          <h2>근로계약서</h2>
+          <div class="desc">직원을 선택하면 직원 관리의 정보와 근로조건으로 표준 근로계약서가 자동으로 만들어집니다. 자동 입력된 내용은 아래 입력칸에서 고치거나, 오른쪽 계약서 본문을 직접 눌러 수정할 수 있습니다. (입력칸을 바꾸면 본문이 다시 만들어지므로, 본문 직접 수정은 마지막에 해 주세요.)</div>
+          <div class="grid2">
+            <div><label class="field">직원 선택</label><select id="ctrEmpSelect" onchange="ctrFill()"></select></div>
+            <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+              <button class="btn ghost" onclick="ctrFill()">직원 정보로 다시 채우기</button>
+              <button class="btn ghost" onclick="const e=EMPLOYEES.find(x=>x.id===ctrEl('ctrEmpSelect').value); if(e) openTermsModal(e.id)">근로조건 수정</button>
+            </div>
+          </div>
+          <div id="ctrForm"></div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn green" onclick="printCtr()">인쇄 / PDF 저장</button>
+          </div>
+          <div class="small-note">인쇄 창에서 용지 A4 · 여백 "기본"으로 두면 가장 정확합니다. 2페이지로 자동 구분됩니다.</div>
+        </div>
+        <div class="card"><div class="doc-wrap"><div id="ctrPreview">직원을 선택해 주세요.</div></div></div>
+      </div>
+
       <!-- ===================== 외주디자인 ===================== -->
       <div id="tab-outsource" class="tab-panel hidden">
         <div class="card no-print">
@@ -1229,7 +1274,7 @@ function doLogout(){ hrLogout().then(()=>location.href='index.html'); }
 /* ---------------------- 탭 전환 ---------------------- */
 const TAB_TITLES = {
   home:'홈 (생일 캘린더)', company:'회사 설정 & QR', employees:'직원 관리', interview:'면접 결과',
-  payroll:'급여이체 엑셀', payslip:'급여명세서', leave:'연차 계산기', severance:'퇴직금 계산기', cert:'재직증명서', docs:'인사 서류',
+  payroll:'급여이체 엑셀', payslip:'급여명세서', leave:'연차 계산기', severance:'퇴직금 계산기', cert:'재직증명서', docs:'인사 서류', ctr:'근로계약서',
   expense:'비용결산', outsource:'외주디자인'
 };
 function toggleSidebar(){
@@ -1259,6 +1304,7 @@ document.querySelectorAll('.navitem').forEach(btn=>{
     if(tab==='severance'){ populateEmpSelect('sevEmpSelect'); renderSeverance(); }
     if(tab==='cert'){ populateEmpSelect('certEmpSelect'); renderCert(); }
     if(tab==='docs') initDocsTab();
+    if(tab==='ctr') ctrInit();
     if(tab==='employees'){ renderEmpTable(); }
     if(tab==='interview') renderSubmissions();
     if(tab==='expense') initExpenseTab();
@@ -2221,6 +2267,7 @@ function renderEmpTable(){
         <button class="btn ghost sm" onclick="editEmployee('${emp.id}')">수정</button>
         <button class="btn ghost sm" onclick="openTermsModal('${emp.id}')">근로조건</button>
         <button class="btn ghost sm" onclick="gotoDocsFor('${emp.id}','contract')">서류</button>
+        <button class="btn ghost sm" onclick="gotoCtrFor('${emp.id}')">근로계약서</button>
         <button class="btn danger sm" onclick="deleteEmployee('${emp.id}')">삭제</button>
       </td>`;
     tbody.appendChild(tr);
@@ -5547,5 +5594,6 @@ async function osDeleteCase(id){
 </script>
 <script src="wp-module.js"></script>
 <script src="payslip-module.js"></script>
+<script src="contract-module.js"></script>
 </body>
 </html>
