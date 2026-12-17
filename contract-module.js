@@ -104,8 +104,9 @@ function ctrFill(){
     cAnnual: emp.annual_salary || '', cMonthly: emp.monthly_pay || '',
     cHolDay: emp.weekly_holiday || '', cPay: '익월 10', cDate: ''
   };
+  const HANDLER = { cAnnual:'ctrOnAnnual()', cMonthly:'ctrOnMonthly()', cDays:'ctrOnSchedule()', cS:'ctrOnSchedule()', cE:'ctrOnSchedule()', cBreak:'ctrOnSchedule()' };
   const t = (id, label, type_ = 'text', extra = '') =>
-    `<div><label class="field">${label}</label><input type="${type_}" id="ctr_${id}" value="${dE(v[id] ?? '')}" oninput="renderCtr()" ${extra}></div>`;
+    `<div><label class="field">${label}</label><input type="${type_}" id="ctr_${id}" value="${dE(v[id] ?? '')}" oninput="${HANDLER[id] || 'renderCtr()'}" ${extra}></div>`;
   const chk = (id, label, on) =>
     `<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13.5px;"><input type="checkbox" id="ctr_${id}" ${on ? 'checked' : ''} onchange="renderCtr()" style="width:auto;margin-top:3px;"> <span>${label}</span></label>`;
   box.innerHTML = `
@@ -118,12 +119,14 @@ function ctrFill(){
     <div class="grid3">${t('cDept', '부서')}${t('cPos', '직책')}${t('cJob', '업무내용')}</div>
     <div class="grid2">${t('cPlace', '근무장소')}${t('cBreak', '휴게시간')}</div>
     <div class="grid3">${t('cDays', '근무요일 (예: 월-금)')}${t('cS', '출근 시각', 'time')}${t('cE', '퇴근 시각', 'time')}</div>
-    <div class="grid2">${t('cAnnual', '연봉 총액(원)', 'number')}${t('cMonthly', '월 급여액(원)', 'number')}</div>
+    <div class="grid2">${t('cAnnual', '연봉 총액(원) — 입력하면 월 급여액·구성항목 자동 계산', 'number')}${t('cMonthly', '월 급여액(원) — 입력하면 연봉·구성항목 자동 계산', 'number')}</div>
     <div class="grid3">${t('cHolDay', '유급주휴일 요일 (예: 일)')}${t('cPay', '임금 지급일 (예: 익월 10)')}${t('cDate', '계약서 작성일', 'date')}</div>
     <div style="margin:8px 0 2px;font-weight:700;">임금 구성항목 <span class="small-note">(항목명 · 시간 표기 · 금액을 고칠 수 있습니다)</span></div>
     <div id="ctrItems"></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;">
       <button class="btn ghost sm" onclick="ctrAddItem()">+ 항목 추가</button>
+      <button class="btn ghost sm" onclick="ctrSyncFromItems()">구성항목 합계로 월급여·연봉 맞추기</button>
+      <button class="btn ghost sm" onclick="ctrRedesign()">월 급여액 기준으로 구성항목 다시 계산</button>
       <span class="small-note" id="ctrSum"></span>
     </div>
     <div style="margin-top:8px;">
@@ -285,4 +288,83 @@ function printCtr(){
   document.title = '근로계약서' + (emp ? '_' + emp.name : '');
   window.print();
   setTimeout(() => { document.title = old; }, 500);
+}
+
+
+/* ---------------------- 월급여 ↔ 연봉 ↔ 구성항목 자동 계산 ---------------------- */
+function ctrSetVal(id, v){ const e = ctrEl('ctr_' + id); if(e) e.value = (v === 0 || v) ? v : ''; }
+function ctrOnMonthly(){
+  const m = ctrNum(ctrVal('ctr_cMonthly'));
+  ctrSetVal('cAnnual', m ? m * 12 : '');
+  ctrRedesign();
+}
+function ctrOnAnnual(){
+  const a = ctrNum(ctrVal('ctr_cAnnual'));
+  ctrSetVal('cMonthly', a ? Math.round(a / 12) : '');
+  ctrRedesign();
+}
+function ctrOnSchedule(){
+  const base = ctrBaseHours(ctrVal('ctr_cDays'), ctrVal('ctr_cS'), ctrVal('ctr_cE'), ctrVal('ctr_cBreak'));
+  const b = CTR_ITEMS.find(x => x.name === '기본급');
+  if(b){ b.hrs = `(월 ${ctrH2(base)} 시간)`; ctrRenderItems(); }
+  renderCtr();
+}
+function ctrSyncFromItems(){
+  const sum = CTR_ITEMS.reduce((s, x) => s + Number(x.amount || 0), 0);
+  if(!sum){ alert('구성항목 금액이 없습니다.'); return; }
+  ctrSetVal('cMonthly', sum); ctrSetVal('cAnnual', sum * 12);
+  renderCtr();
+}
+/* 현재 구성항목의 "(월 N 시간)" 표기에서 시간 읽기 */
+function ctrHoursOf(nameRe){
+  const it = CTR_ITEMS.find(x => nameRe.test(String(x.name || '')));
+  if(!it) return null;
+  const m = String(it.hrs || '').match(/([\d.]+)\s*시간/);
+  return m ? Number(m[1]) : null;
+}
+/* 월 급여액 → 기본급 + 고정수당 + 식대 로 나누기 (급여 설계와 같은 방식: 통상시급 ≥ 최저임금) */
+function ctrRedesign(){
+  const emp = EMPLOYEES.find(e => e.id === ctrEl('ctrEmpSelect').value);
+  const M = ctrNum(ctrVal('ctr_cMonthly'));
+  if(!M){ renderCtr(); return; }
+  const R = (typeof PAYROLL_RATES !== 'undefined') ? PAYROLL_RATES : { minWageHourly: 10320, multi: { ext: 1.5, night: 0.5, hol: 1.5, holext: 2 } };
+  const fo = (emp && emp.fixed_ot) || {};
+  const std = /^(기본급|고정연장|고정야간|고정휴일|연차수당|식대)/;
+  const extras = CTR_ITEMS.filter(x => x.name && !std.test(String(x.name)));
+  const extraSum = extras.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const base = ctrBaseHours(ctrVal('ctr_cDays'), ctrVal('ctr_cS'), ctrVal('ctr_cE'), ctrVal('ctr_cBreak'));
+  const hasItems = CTR_ITEMS.length > 0;
+  const mealItem = CTR_ITEMS.find(x => /^식대/.test(String(x.name || '')));
+  const meal = mealItem ? Number(mealItem.amount || 0) : (hasItems ? 0 : 200000);
+  const pick = (re, key, dflt) => { const h = ctrHoursOf(re); return h != null ? h : (fo[key] != null && fo[key] !== '' ? Number(fo[key]) : dflt); };
+  const hasLeave = CTR_ITEMS.some(x => /^연차수당/.test(String(x.name || '')));
+  const H = {
+    ext: pick(/^고정연장/, 'ext', 43.45), night: pick(/^고정야간/, 'night', 0),
+    hol: pick(/^고정휴일근로|^고정휴일(?!연장)/, 'hol', 0), holext: pick(/^고정휴일연장/, 'holext', 0),
+    leaveH: hasLeave ? (ctrHoursOf(/^연차수당/) || 10) : (hasItems ? 0 : 10)
+  };
+  const net = M - extraSum - meal;
+  if(net <= 0){ alert('월 급여액이 식대·기타 항목 합계보다 작아 구성항목을 계산할 수 없습니다.'); return; }
+  const fixedMul = k => base + R.multi.night * k.night + R.multi.hol * k.hol + R.multi.holext * k.holext + k.leaveH;
+  let hourly = net / (fixedMul(H) + R.multi.ext * H.ext);
+  if(hourly < R.minWageHourly){
+    hourly = R.minWageHourly;
+    H.ext = Math.max((net / hourly - fixedMul(H)) / R.multi.ext, 0);   // 최저임금에 맞춰 고정연장 시간을 줄임
+  }
+  hourly = Math.ceil(hourly - 1e-9);
+  const r10 = x => Math.round(x / 10) * 10;
+  const ot = [
+    ['고정연장근로수당', H.ext, r10(H.ext * hourly * R.multi.ext)],
+    ['고정야간근로수당', H.night, r10(H.night * hourly * R.multi.night)],
+    ['고정휴일근로수당', H.hol, r10(H.hol * hourly * R.multi.hol)],
+    ['고정휴일연장근로수당', H.holext, r10(H.holext * hourly * R.multi.holext)],
+    ['연차수당', H.leaveH, r10(H.leaveH * hourly)]
+  ].filter(x => x[2] > 0);
+  const otSum = ot.reduce((s, x) => s + x[2], 0);
+  const out = [{ name: '기본급', hrs: `(월 ${ctrH2(base)} 시간)`, amount: Math.round(net - otSum) }];
+  ot.forEach(([name, h, amt]) => out.push({ name, hrs: `(월 ${ctrH2(h)} 시간)`, amount: amt }));
+  if(meal > 0) out.push({ name: '식대', hrs: '(복리후생)', amount: meal });
+  extras.forEach(x => out.push(x));
+  CTR_ITEMS = out;
+  ctrRenderItems(); renderCtr();
 }
