@@ -7,7 +7,8 @@
  * ===================================================================== */
 const PAYROLL_RATES = {
   year: 2026,
-  minWageHourly: 10320,      // 2026년 최저임금(시급)
+  minWageHourly: 10320,      // 2026년 최저임금(시급) — 법정 최저임금 경고 기준
+  designWageHourly: 10700,   // 급여·근로계약 설계 기준시급(2027년 인상 예상분 반영, 2026-12 대표 지정)
   monthlyHours: 209,         // 월 소정근로시간(주 40시간 + 주휴 포함)
   pension: 0.0475,           // 국민연금 근로자 부담 (기준소득월액 천원 미만 절사)
   health: 0.03595,           // 건강보험 근로자 부담
@@ -149,8 +150,9 @@ function plDesignFromNet(targetNet, opt, taxFn){
     const h = { ...H };
     const fixedMul = k => base + 0.5*k.night + 1.5*k.hol + 2*k.holext + k.leaveH;
     let hourly = M / (fixedMul(h) + 1.5*h.ext);
-    if(hourly < R.minWageHourly){
-      hourly = R.minWageHourly;
+    const floorWage = R.designWageHourly || R.minWageHourly;
+    if(hourly < floorWage){
+      hourly = floorWage;
       h.ext = Math.max((M / hourly - fixedMul(h)) / 1.5, 0);       // 고정연장 시간을 줄여 시급을 최저임금에 맞춤
     }
     hourly = Math.ceil(hourly - 1e-9);

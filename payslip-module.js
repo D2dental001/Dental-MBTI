@@ -202,7 +202,7 @@ function psSetupRun(){
   const out = document.getElementById('pssResult');
   if(!d){ out.innerHTML = '<div class="small-note">계산하지 못했습니다.</div>'; return; }
   d.net = net; d.baseHours = base; PS_SETUP = d;
-  const cut = d.hours.ext + 0.005 < g('pssExt') ? `<div class="small-note">통상시급이 최저임금(${psW(PAYROLL_RATES.minWageHourly)}원)에 맞춰져 고정연장이 ${d.hours.ext.toFixed(2)}시간으로 조정되었습니다.</div>` : '';
+  const cut = d.hours.ext + 0.005 < g('pssExt') ? `<div class="small-note">통상시급이 기준시급(${psW(PAYROLL_RATES.designWageHourly||PAYROLL_RATES.minWageHourly)}원)에 맞춰져 고정연장이 ${d.hours.ext.toFixed(2)}시간으로 조정되었습니다.</div>` : '';
   out.innerHTML = `세전 월급여 <b>${psW(d.monthly)}원</b> (연봉 ${psW(d.monthly*12)}원) · 통상시급 <b>${psW(d.hourly)}원</b> · 공제 ${psW(d.result.dedTotal)}원 → 실수령 <b>${psW(d.result.net)}원</b><br>
     ${d.items.map(x=>psE(x.name)+' '+psW(x.amount)+'원').join(' · ')}${cut}
     <div class="small-note">국민연금은 아래 "공단 고지액"을 입력했으면 그 값, 아니면 추정값으로 계산됩니다. 공제대상 가족 수는 위 입력값을 씁니다.</div>
@@ -362,7 +362,7 @@ function psDesign(){
   const r = plDesignFromNet(net, { ext:g('psdExt'), hol:g('psdHol'), night:g('psdNight'), leaveH:g('psdLeave'), meal:g('psdMeal'), deps:g('psdDeps')||1, children:g('psdKids'), pension:document.getElementById('psdPension').value ? g('psdPension') : undefined, ym:PS.ym||undefined }, psTax);
   const box = document.getElementById('psdResult');
   if(!r){ box.innerHTML = '<div class="notice info">소득세 표가 없어 계산할 수 없습니다.</div>'; return; }
-  const minNote = r.hourly <= PAYROLL_RATES.minWageHourly ? `<div class="small-note">통상시급이 최저임금(${psW(PAYROLL_RATES.minWageHourly)}원)에 맞춰져 고정연장 시간이 ${r.hours.ext.toFixed(2)}시간으로 조정되었습니다.</div>` : '';
+  const minNote = r.hourly <= (PAYROLL_RATES.designWageHourly||PAYROLL_RATES.minWageHourly) ? `<div class="small-note">통상시급이 기준시급(${psW(PAYROLL_RATES.designWageHourly||PAYROLL_RATES.minWageHourly)}원)에 맞춰져 고정연장 시간이 ${r.hours.ext.toFixed(2)}시간으로 조정되었습니다.</div>` : '';
   box.innerHTML = `<div class="result-box">세전 월급여 <b class="big">${psW(r.monthly)}원</b> (연봉 ${psW(r.monthly*12)}원) · 통상시급 <b>${psW(r.hourly)}원</b>
     <div style="margin-top:6px;">${r.items.map(x=>`${psE(x.name)} ${psW(x.amount)}원`).join(' · ')}</div>
     <div style="margin-top:6px;">공제 합계 ${psW(r.result.dedTotal)}원 → 실수령 <b>${psW(r.result.net)}원</b></div>${minNote}

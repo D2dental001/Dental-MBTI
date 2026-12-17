@@ -327,7 +327,7 @@ function ctrRedesign(){
   const emp = EMPLOYEES.find(e => e.id === ctrEl('ctrEmpSelect').value);
   const M = ctrNum(ctrVal('ctr_cMonthly'));
   if(!M){ renderCtr(); return; }
-  const R = (typeof PAYROLL_RATES !== 'undefined') ? PAYROLL_RATES : { minWageHourly: 10320, multi: { ext: 1.5, night: 0.5, hol: 1.5, holext: 2 } };
+  const R = (typeof PAYROLL_RATES !== 'undefined') ? PAYROLL_RATES : { minWageHourly: 10320, designWageHourly: 10700, multi: { ext: 1.5, night: 0.5, hol: 1.5, holext: 2 } };
   const fo = (emp && emp.fixed_ot) || {};
   const std = /^(기본급|고정연장|고정야간|고정휴일|연차수당|식대)/;
   const extras = CTR_ITEMS.filter(x => x.name && !std.test(String(x.name)));
@@ -347,9 +347,10 @@ function ctrRedesign(){
   if(net <= 0){ alert('월 급여액이 식대·기타 항목 합계보다 작아 구성항목을 계산할 수 없습니다.'); return; }
   const fixedMul = k => base + R.multi.night * k.night + R.multi.hol * k.hol + R.multi.holext * k.holext + k.leaveH;
   let hourly = net / (fixedMul(H) + R.multi.ext * H.ext);
-  if(hourly < R.minWageHourly){
-    hourly = R.minWageHourly;
-    H.ext = Math.max((net / hourly - fixedMul(H)) / R.multi.ext, 0);   // 최저임금에 맞춰 고정연장 시간을 줄임
+  const floorWage = R.designWageHourly || R.minWageHourly;
+  if(hourly < floorWage){
+    hourly = floorWage;
+    H.ext = Math.max((net / hourly - fixedMul(H)) / R.multi.ext, 0);   // 기준시급에 맞춰 고정연장 시간을 줄임
   }
   hourly = Math.ceil(hourly - 1e-9);
   const r10 = x => Math.round(x / 10) * 10;
@@ -367,4 +368,189 @@ function ctrRedesign(){
   extras.forEach(x => out.push(x));
   CTR_ITEMS = out;
   ctrRenderItems(); renderCtr();
+}
+
+
+/* =====================================================================
+   엑셀(.xlsx) 내려받기 — 양식 그대로, 내용은 셀에서 직접 수정 가능
+   (ExcelJS 를 처음 누를 때 한 번만 불러옵니다)
+   ===================================================================== */
+function ctrLoadExcelJS(){
+  return new Promise((resolve, reject) => {
+    if(window.ExcelJS) return resolve(window.ExcelJS);
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+    sc.onload = () => window.ExcelJS ? resolve(window.ExcelJS) : reject(new Error('ExcelJS 로드 실패'));
+    sc.onerror = () => reject(new Error('엑셀 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'));
+    document.head.appendChild(sc);
+  });
+}
+async function ctrDownloadExcel(){
+  const emp = EMPLOYEES.find(e => e.id === ctrEl('ctrEmpSelect').value);
+  if(!emp){ alert('직원을 선택해 주세요.'); return; }
+  try{
+    const ExcelJS = await ctrLoadExcelJS();
+    const wb = ctrBuildWorkbook(ExcelJS, emp);
+    const buf = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `근로계약서_${emp.name}.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }catch(e){ console.error(e); alert('엑셀 생성 중 오류가 발생했습니다: ' + e.message); }
+}
+
+function ctrBuildWorkbook(ExcelJS, emp){
+  const C = COMPANY || {};
+  const g = id => ctrVal('ctr_' + id);
+  const type = g('cType') || '정규직', isTerm = type === '기간제';
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('근로계약서', { pageSetup:{ paperSize:9, orientation:'portrait', fitToPage:true, fitToWidth:1, fitToHeight:2, margins:{ left:.5, right:.5, top:.6, bottom:.6, header:.3, footer:.3 } },
+    views:[{ showGridLines:false }] });
+  const W = [13, 14, 17, 8, 14, 17, 8];   // A..G
+  W.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+  const thin = { style:'thin', color:{ argb:'FF222222' } };
+  const BORDER = { top:thin, left:thin, bottom:thin, right:thin };
+  const FONT = { name:'맑은 고딕', size:10 };
+  const GRAY = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFF3F4F6' } };
+  let r = 1;
+
+  /* 글자 폭(한글=2) 기준으로 줄 수를 어림해 행 높이를 정합니다 */
+  const wlen = t => [...String(t)].reduce((s, ch) => s + (ch.charCodeAt(0) > 255 ? 2 : 1.05), 0);
+  const heightFor = (text, widthUnits) => Math.max(1, String(text).split('\n').reduce((s, ln) => s + Math.max(1, Math.ceil(wlen(ln) / Math.max(widthUnits - 2, 8))), 0)) * 14.5 + 4;
+  const colW = (c1, c2) => W.slice(c1 - 1, c2).reduce((a, b) => a + b, 0);
+
+  /* 셀 쓰기: from~to 열을 병합해서 값·서식을 넣는다 */
+  const cell = (row, c1, c2, value, o = {}) => {
+    const r2 = o.rowEnd || row;
+    if(c2 > c1 || r2 > row) ws.mergeCells(row, c1, r2, c2);
+    const c = ws.getCell(row, c1);
+    c.value = value;
+    c.font = { ...FONT, bold: !!o.bold, size: o.size || 10, underline: o.underline ? true : undefined };
+    c.alignment = { horizontal:o.h || 'left', vertical:'middle', wrapText:true, indent: o.indent || 0 };
+    if(o.fill) c.fill = o.fill;
+    if(o.numFmt) c.numFmt = o.numFmt;
+    for(let rr = row; rr <= r2; rr++) for(let cc = c1; cc <= c2; cc++){ const x = ws.getCell(rr, cc); x.border = BORDER; if(o.fill) x.fill = o.fill; }
+    return c;
+  };
+  const setH = (row, h) => { ws.getRow(row).height = h; };
+  const label = (row, c1, c2, text, o = {}) => cell(row, c1, c2, text, { bold:true, h:'center', fill:GRAY, ...o });
+
+  /* 제목 */
+  cell(r, 1, 7, `근로계약서\n〈${type}〉`, { bold:true, h:'center', size:18 }); setH(r, 58); r++;
+  /* 사용자 / 근로자 */
+  label(r, 1, 1, '(甲)\n사용자', { rowEnd:r + 1 }); label(r, 2, 2, '상 호'); cell(r, 3, 4, C.name || ''); label(r, 5, 5, '대 표'); cell(r, 6, 7, C.ceo_name || ''); setH(r, 22); r++;
+  label(r, 2, 2, '주 소'); cell(r, 3, 7, C.address || ''); setH(r, heightFor(C.address || '', colW(3, 7))); r++;
+  label(r, 1, 1, '(乙)\n근로자', { rowEnd:r + 1 }); label(r, 2, 2, '성 명'); cell(r, 3, 4, emp.name); label(r, 5, 5, '생년월일'); cell(r, 6, 7, dKD(emp.birth)); setH(r, 22); r++;
+  label(r, 2, 2, '주 소'); cell(r, 3, 4, emp.address || ''); label(r, 5, 5, '전화번호'); cell(r, 6, 7, emp.phone || ''); setH(r, Math.max(22, heightFor(emp.address || '', colW(3, 4)))); r++;
+  /* 서문 */
+  const st = g('cStart') ? dKD(g('cStart')) : '          년    월    일', en = g('cEnd') ? dKD(g('cEnd')) : '          년    월    일';
+  const period = isTerm ? `${st} 부터 ${en} 까지` : `${st} 부터 기간의 정함이 없는`;
+  cell(r, 1, 7, `甲과 乙은 ${period} 근로계약을 체결하고,\n이에 따라 아래의 근로조건을 성실히 이행할 것을 약정한다.\n- 아   래 -`, { bold:true, h:'center' }); setH(r, 62); r++;
+  /* 부서 / 직책 */
+  label(r, 1, 1, '부 서'); label(r, 2, 4, g('cDept'), { fill:GRAY }); label(r, 5, 5, '직 책'); label(r, 6, 7, g('cPos')); setH(r, 22); r++;
+
+  let n = 0;
+  const lines = (arr) => arr.map((t, i) => `${i + 1}. ${t}`);
+  /* 조항: 제목 + 본문 줄들(각각 한 행, 번호 포함) */
+  const article = (title, arr, opt = {}) => {
+    n++;
+    const rows = arr.length;
+    label(r, 1, 1, `(제${n}조)\n${title}`, { rowEnd:r + rows - 1 });
+    arr.forEach((t, i) => {
+      const o = typeof t === 'object' ? t : { text:t };
+      cell(r + i, 2, 7, o.text, { h:o.h || 'left', bold:o.bold, indent:o.indent });
+      setH(r + i, heightFor(o.text, colW(2, 7)));
+    });
+    r += rows;
+  };
+
+  article('근무장소 및\n업무내용', lines([
+    `乙의 근무장소는 [ ${g('cPlace')} ] 내로 하며, 업무내용은 [ ${g('cJob')} ] 로 한다.`,
+    '위 1항에도 불구하고 甲이 필요하다고 인정할 경우 乙의 의견을 들어 근무장소 및 업무내용을 변경할 수 있다.'
+  ]));
+  if(ctrChk('ctr_Prob')) article('수습기간', [
+    ...lines(['근로계약일로부터 (    )개월은 수습(시용)기간으로 하며, 동 기간 중의 월 급여는 제5조 임금의 (    )%을 지급한다.',
+      '甲은 수습기간 중 乙의 업무능력, 성실도, 적격성, 인품 등을 평가하여 본채용여부를 결정할 수 있다.']),
+    { text:'수습기간 적용여부   □적용 ※ 동의자 성명:               (인) ,   □비적용', h:'right', bold:true }
+  ]);
+  const h3 = [
+    `乙의 소정근로시간은 ${g('cDays')} ${ctrTimeKo(g('cS'))} 부터 ${ctrTimeKo(g('cE'))} 까지로 한다.`,
+    '제1항에도 불구하고, 회사의 사정에 따라 특정 주의 소정근로일을 변경할 수 있으며 乙은 이에 동의한다.'
+  ];
+  if(ctrChk('ctr_FixedOT')) h3.push('乙은 제1항의 소정근로시간 외에 업무 특성상 연장, 야간 및 휴일 근로가 발생할 경우 연장, 야간, 휴일 근로함에 동의하며,\n    아래의 고정 시간외근로를 수행한다.');
+  h3.push('乙은 업무상 필요에 의해 연장, 야간, 휴일 근로는 반드시 甲의 승인을 요하며, 승인을 득한 근로에 대하여만 수당을 지급한다.');
+  article('근로시간', lines(h3));
+  article('휴게시간', [`乙의 휴게시간은 ${g('cBreak')} 을 부여한다.\n다만, 상기의 휴게시간은 업무의 진행상황 등을 고려하여 변경될 수 있다.`]);
+
+  /* 제5조 임금 — 표 + 안내 */
+  n++;
+  const wageStart = r;
+  const items = CTR_ITEMS.length ? CTR_ITEMS : [];
+  const itemRows = Math.max(1, Math.ceil(items.length / 2));
+  const notes = lines([
+    '임금항목은 기본급, 고정연장수당, 고정휴일근로수당, 고정휴일연장근로수당, 연차수당 등으로 구성한다.',
+    '연장, 야간 및 휴일근로에 대한 법정가산수당은 근로기준법에 정한 바에 따라 지급한다.',
+    '임금은 임금지급기일에 4대보험료, 근로소득세 등을 공제한 뒤 乙이 정한 예금통장에 입금(또는 현금지급)한다.',
+    `임금산정기간은 당월 1일부터 당월 말일까지로 하며 ${g('cPay') || '익월 10'}일에 지급 한다.`,
+    '결근, 휴직 등 乙의 귀책사유로 인하여 근로를 제공하지 못할 경우, 그 기간만큼 임금을 일할 계산하여 지급하지 아니한다.',
+    ...(ctrChk('ctr_Adv') ? ['乙은 월급여에 연차수당을 선지급함에 동의하며, 甲은 乙의 자유로운 연차사용을 제한하지 아니한다.'] : [])
+  ]);
+  const totalRows = 2 + itemRows + notes.length + (ctrChk('ctr_Adv') ? 1 : 0);
+  label(wageStart, 1, 1, `(제${n}조)\n임 금`, { rowEnd:wageStart + totalRows - 1 });
+  const annual = ctrNum(g('cAnnual')), monthly = ctrNum(g('cMonthly'));
+  label(r, 2, 2, '○ 연봉 총액', { h:'left' }); cell(r, 3, 3, annual || '', { bold:true, h:'right', numFmt:'#,##0' }); cell(r, 4, 4, '원', { h:'center' });
+  label(r, 5, 5, '○ 월 급여액', { h:'left' }); cell(r, 6, 6, monthly || '', { bold:true, h:'right', numFmt:'#,##0' }); cell(r, 7, 7, '원', { h:'center' }); setH(r, 22); r++;
+  label(r, 2, 7, '□ 월 급여액 및 연봉 구성항목'); setH(r, 22); r++;
+  for(let i = 0; i < itemRows * 2; i += 2){
+    [[items[i], 2], [items[i + 1], 5]].forEach(([x, c]) => {
+      label(r, c, c, x ? `${x.name}${x.hrs ? '\n' + x.hrs : ''}` : '');
+      cell(r, c + 1, c + 1, x && x.amount ? Number(x.amount) : '', { h:'right', numFmt:'#,##0' });
+      cell(r, c + 2, c + 2, '원', { h:'center' });
+    });
+    setH(r, 32); r++;
+  }
+  notes.forEach(t => { cell(r, 2, 7, t, {}); setH(r, heightFor(t, colW(2, 7))); r++; });
+  if(ctrChk('ctr_Adv')){ cell(r, 2, 7, '동의자 성명:                    (인)', { h:'right', bold:true }); setH(r, 22); r++; }
+
+  if(ctrChk('ctr_Bonus')) article('상 여 금', ['甲은 경영성과에 따라 지급일 현재 재직 중인 자에 한하여 상여금을 지급할 수 있다.']);
+  article('휴 일', [`乙이 만근할 경우 ${g('cHolDay') || '______'}요일을 유급주휴일로 부여한다.\n제3조 2항에 따라 주의 소정근로일이 변경될경우 유급주휴일도 변동될수 있다.`]);
+  article('연차휴가', ['甲은 乙에게 근로기준법에 따른 연차휴가를 부여하되, 근로자대표와의 서면합의로 특정일을 연차로 대체할 수 있다.']);
+  ws.getRow(r - 1).addPageBreak();   // 1쪽 끝
+
+  article('복무규정', lines(['乙은 甲의 복무수칙을 준수 하여야 한다.', '乙은 최선을 다하여 甲의 업무지시에 응해야 하며, 이 계약에 의하여 부과된 업무를 성실히 수행하여야 한다.']));
+  article('근로계약\n해지사유', lines([
+    '근로 성적 또는 능률이 불량한 자로서 취업이 부당하다고 인정되며, 개선의 가망이 전혀 없을 때',
+    '출근 상황이 불량하여 월 3회 이상 징계 처분을 받았거나 연이어 5일 이상 무단결근한 때',
+    '신체 또는 정신상 병으로 직무를 감당할 수 없다고 인정될 때',
+    '고의 또는 중대한 사유로 회사에 손해를 끼쳤거나 명예를 손상시켰을 때',
+    '업무의 축소, 폐쇄 및 영업부진 등 경영상 이유에 의하여 감원이 필요하다고 인정된 때',
+    '정기 또는 임시 건강진단 결과 취업 부적격자로 판정된 때',
+    '채용결격사유가 발견되었을 때 혹은 학력, 경력을 이력서에 누락시키거나 허위기재 등 부정한 방법으로 채용되었을 때',
+    '형사상의 유죄 판결이 확정 되었을 때',
+    '규칙을 위반하여 직장 내 질서를 문란케 할 때',
+    '회사의 승낙 없이 타 직업에 종사할 때',
+    '정당한 사유 없이 지시에 불복종하거나 노무 제공 불이행 등 기타 전 각 호에 준하는 부득이한 사유가 있을 때'
+  ]));
+  article('손해배상', ['乙은 본인의 귀책사유로 인하여 甲의 재산상의 손해를 끼쳤을 경우에는 그 손해액을 배상하여야 한다.']);
+  article('비밀유지', ['乙은 계약기간 중은 물론 계약 종료 후에도 甲의 영업 및 기술과 관련된 비밀, 고객에 대한 개인정보 등 본 계약과 관련하여 취득한 일체의 정보를 타인 및 타 영업장에 누설하거나 영업활동의 자료로 삼아서는 아니되며, 이를 위반하여 甲 또는 제3자에게 재산상 손해가 발생한 경우 이를 배상하여야 하며, 모든 민사·형사상의 책임을 진다.']);
+  article('분쟁 해결', ['이 계약으로 인한 법적 분쟁의 관할은 甲의 관할 지방법원 소재지로 한다.']);
+  article('법령과의\n관계', ['이 계약에서 정하지 않은 사항에 대해서는 취업규칙 등 사규 및 기타 노동관계법에 정하는 바에 따른다.']);
+  if(ctrChk('ctr_Privacy')){
+    const pv = r;
+    label(r, 1, 1, '개인정보\n수집·이용에\n대한 동의', { rowEnd:r + 3 });
+    label(r, 2, 3, '정보의 수집·이용 목적'); cell(r, 4, 7, '당사의 인적자원관리'); setH(r, 22); r++;
+    label(r, 2, 3, '개인정보의 항목'); cell(r, 4, 7, '1. 성명, 주민번호, 가족사항\n2. 주소, 이메일, 휴대전화번호 등 연락처\n3. 학력, 근무경력\n4. 기타 근로와 관련된 개인정보'); setH(r, 62); r++;
+    label(r, 2, 3, '보유 및 이용기간'); cell(r, 4, 7, '근로관계가 유지되는 기간 및 근로기준법 42조에 따라 필요한 기간'); setH(r, 32); r++;
+    cell(r, 2, 7, '◇ 甲은 개인정보를 다른 목적으로 이용하거나 제3자에게 제공하지 않습니다.\n◇ 乙은 개인정보의 수집 또는 이용에 동의하지 않을 권리가 있습니다.\n다만, 개인정보의 수집 및 이용 동의를 거부한 때에는 불이익이 있을 수 있습니다.\n위 내용을 충분히 숙지하고 개인정보의 수집 및 이용에 대하여 동의합니다.\n□ 동의    □ 동의하지 않음', { h:'center' }); setH(r, 82); r++;
+  }
+  /* 날짜 / 서명 */
+  cell(r, 1, 7, g('cDate') ? dKD(g('cDate')) : '년        월        일', { bold:true, h:'center' }); setH(r, 26); r++;
+  cell(r, 1, 3, '甲 (사용자)', { bold:true, h:'center' }); cell(r, 4, 7, '乙 (근로자)', { bold:true, h:'center' }); setH(r, 22); r++;
+  label(r, 1, 1, '대 표'); cell(r, 2, 2, C.ceo_name || '', { h:'center' }); cell(r, 3, 3, '(인)', { h:'center' });
+  label(r, 4, 4, '성 명'); cell(r, 5, 6, emp.name, { h:'center' }); cell(r, 7, 7, '(인)', { h:'center' }); setH(r, 26); r++;
+  cell(r, 1, 7, '* 근로계약서를 교부받았음을 확인합니다.                    (인)', { bold:true, h:'right' }); setH(r, 24);
+  ws.printOptions = { horizontalCentered:true };
+  return wb;
 }
