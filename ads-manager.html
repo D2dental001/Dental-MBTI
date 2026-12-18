@@ -182,7 +182,7 @@ async function clicks(){
     const { data, error } = await sb.from('ad_clicks').select('created_at,ip,device,keyword,query,country,asorg').gte('created_at', since).order('created_at', { ascending:false }).limit(5000);
     if (error) throw new Error(error.message.includes('does not exist') ? '클릭 기록 표가 아직 없습니다. ads_setup.sql 을 먼저 실행해 주세요.' : error.message);
     BLOCKED = new Set();
-    try { (await call('ipblock/list')).items.forEach(x => BLOCKED.add(String(x.ip || x.filteringIp || '').trim())); } catch(e){ $('blMsg').className = 'msg err'; $('blMsg').textContent = '네이버 차단 목록을 불러오지 못했습니다: ' + e.message; }
+    try { (await call('ipblock/list')).items.forEach(x => BLOCKED.add(String(x.filterIp || x.ip || '').trim())); } catch(e){ $('blMsg').className = 'msg err'; $('blMsg').textContent = '네이버 차단 목록을 불러오지 못했습니다: ' + e.message; }
     const by = {};
     data.forEach(r => (by[r.ip] = by[r.ip] || []).push(r));
     const list = Object.entries(by).map(([ip, rs]) => {
