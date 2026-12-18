@@ -77,8 +77,9 @@
     <h2>광고 클릭 기록과 의심 IP</h2>
     <p class="lead">홈페이지가 네이버 광고로 들어온 방문을 기록합니다(최근 30일 표시, 90일 후 자동 삭제). 같은 IP가 24시간 안에 3번 이상 클릭하거나 10분 안에 2번 이상 클릭하면 '의심'으로 표시합니다. 해외·데이터센터 접속도 함께 표시합니다.</p>
     <div class="row"><button class="btn ghost" id="btnClicks">클릭 기록 불러오기</button><span class="msg" id="clMsg"></span></div>
-    <div class="tbl-wrap"><table id="ipTbl"><thead><tr><th class="l">IP</th><th class="l">판정</th><th>클릭 수(30일)</th><th>최대(24시간)</th><th class="l">최근 클릭</th><th class="l">기기</th><th class="l">키워드</th><th class="l">국가·통신사</th></tr></thead><tbody></tbody></table></div>
-    <p class="note">의심 IP를 네이버 '노출 제한 IP'에 등록하는 기능은 다음 단계에서 대표님 승인 후 추가합니다.</p>
+    <div class="tbl-wrap"><table id="ipTbl"><thead><tr><th class="l">IP</th><th class="l">판정</th><th>클릭 수(30일)</th><th>최대(24시간)</th><th class="l">최근 클릭</th><th class="l">기기</th><th class="l">키워드</th><th class="l">국가·통신사</th><th class="l">네이버 차단</th></tr></thead><tbody></tbody></table></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" id="btnBlockForeign">해외·데이터센터 IP 지금 등록</button><span class="msg" id="blMsg"></span></div>
+    <p class="note">해외·데이터센터 IP는 매일 새벽 3시(한국시간)에 자동으로 네이버 '노출 제한 IP'에 등록됩니다. 국내 IP는 표의 '차단 등록' 버튼을 눌러야 등록됩니다(여러 사람이 같은 IP를 나눠 쓰는 통신사 회선이라 실제 고객을 막을 수 있어서 직접 확인하는 방식입니다). 해제는 네이버 검색광고 → 도구 → 광고 노출 제한 설정에서 하실 수 있습니다.</p>
   </section>
 
   <section class="card">
@@ -172,6 +173,7 @@ async function estimate(){
   busy(btn, false);
 }
 
+let BLOCKED = new Set(); let LAST_LIST = [];
 const HOSTING = /amazon|google|microsoft|azure|oracle|digitalocean|ovh|hetzner|linode|vultr|alibaba|tencent|cloudflare|naver cloud|nhn|kt cloud|gabia|cafe24|leaseweb|choopa|m247|datacamp/i;
 async function clicks(){
   const btn = $('btnClicks'); busy(btn, true); $('clMsg').className = 'msg'; $('clMsg').textContent = '불러오는 중…';
@@ -179,6 +181,8 @@ async function clicks(){
     const since = new Date(Date.now() - 30*864e5).toISOString();
     const { data, error } = await sb.from('ad_clicks').select('created_at,ip,device,keyword,query,country,asorg').gte('created_at', since).order('created_at', { ascending:false }).limit(5000);
     if (error) throw new Error(error.message.includes('does not exist') ? '클릭 기록 표가 아직 없습니다. ads_setup.sql 을 먼저 실행해 주세요.' : error.message);
+    BLOCKED = new Set();
+    try { (await call('ipblock/list')).items.forEach(x => BLOCKED.add(String(x.ip || x.filteringIp || '').trim())); } catch(e){ $('blMsg').className = 'msg err'; $('blMsg').textContent = '네이버 차단 목록을 불러오지 못했습니다: ' + e.message; }
     const by = {};
     data.forEach(r => (by[r.ip] = by[r.ip] || []).push(r));
     const list = Object.entries(by).map(([ip, rs]) => {
@@ -193,8 +197,9 @@ async function clicks(){
     $('ipTbl').querySelector('tbody').innerHTML = list.map(x => {
       const last = x.rs[0];
       const kws = [...new Set(x.rs.map(r => r.keyword || r.query).filter(Boolean))].slice(0,3).join(', ');
-      return `<tr><td class="l">${esc(x.ip)}</td><td class="l">${label(x)}</td><td>${x.rs.length}</td><td>${x.max24}</td><td class="l">${new Date(last.created_at).toLocaleString('ko-KR')}</td><td class="l">${esc(last.device)}</td><td class="l">${esc(kws)}</td><td class="l">${esc(last.country)} · ${esc(last.asorg)}</td></tr>`;
+      return `<tr><td class="l">${esc(x.ip)}</td><td class="l">${label(x)}</td><td>${x.rs.length}</td><td>${x.max24}</td><td class="l">${new Date(last.created_at).toLocaleString('ko-KR')}</td><td class="l">${esc(last.device)}</td><td class="l">${esc(kws)}</td><td class="l">${esc(last.country)} · ${esc(last.asorg)}</td><td class="l">${BLOCKED.has(x.ip) ? '<span class="pill ok">차단됨</span>' : (x.flag === 'ok' ? '' : `<button class="btn ghost blk" data-ip="${esc(x.ip)}" data-d="${esc(((x.foreign || x.host) ? '해외·서버 ' : '수동 ') + (last.country || '') + ' ' + (last.asorg || ''))}">차단 등록</button>`)}</td></tr>`;
     }).join('') || '<tr><td class="l" colspan="8">최근 30일 광고 클릭 기록이 없습니다.</td></tr>';
+    LAST_LIST = list;
     const bad = list.filter(x => x.flag === 'bad').length;
     $('clMsg').textContent = `광고 클릭 ${data.length}건 · IP ${list.length}개 · 의심 ${bad}개`;
   } catch(e){ $('clMsg').className = 'msg err'; $('clMsg').textContent = e.message; }
@@ -220,6 +225,28 @@ async function kwtool(){
   if (!profile || profile.role !== 'admin') { $('gate').style.display = 'block'; return; }
   $('app').style.display = 'flex';
   $('btnLoad').onclick = load; $('btnEst').onclick = estimate; $('btnClicks').onclick = clicks; $('btnKw').onclick = kwtool;
+
+async function blockIps(items, label){
+  $('blMsg').className = 'msg'; $('blMsg').textContent = '네이버에 등록하는 중…';
+  try {
+    const r = await call('ipblock/add', { ips: items });
+    items.forEach(x => { if (r.added.includes(x.ip) || r.skipped.includes(x.ip)) BLOCKED.add(x.ip); });
+    $('blMsg').textContent = `${label}: ${r.added.length}개 등록, 이미 등록 ${r.skipped.length}개` + (r.failed.length ? `, 실패 ${r.failed.length}개 (${r.failed[0].error})` : '');
+    if (r.failed.length) $('blMsg').className = 'msg err';
+    clicks();
+  } catch(e){ $('blMsg').className = 'msg err'; $('blMsg').textContent = e.message; }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.blk'); if (!b) return;
+  if (!confirm(`${b.dataset.ip} 를 네이버 노출 제한 IP에 등록할까요?\n(같은 회선을 쓰는 다른 사람도 광고를 보지 못할 수 있습니다)`)) return;
+  blockIps([{ ip: b.dataset.ip, desc: b.dataset.d }], '차단 등록');
+});
+$('btnBlockForeign').onclick = () => {
+  const t = LAST_LIST.filter(x => (x.foreign || x.host) && !BLOCKED.has(x.ip));
+  if (!t.length){ $('blMsg').className = 'msg'; $('blMsg').textContent = '새로 등록할 해외·데이터센터 IP가 없습니다. (먼저 [클릭 기록 불러오기]를 눌러 주세요)'; return; }
+  if (!confirm(`해외·데이터센터 IP ${t.length}개를 네이버 노출 제한 IP에 등록할까요?`)) return;
+  blockIps(t.map(x => ({ ip: x.ip, desc: '해외·서버 ' + (x.rs[0].country || '') + ' ' + (x.rs[0].asorg || '') })), '일괄 등록');
+};
 })();
 </script>
 </body>
