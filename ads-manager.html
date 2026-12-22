@@ -179,10 +179,12 @@ async function clicks(){
   const btn = $('btnClicks'); busy(btn, true); $('clMsg').className = 'msg'; $('clMsg').textContent = '불러오는 중…';
   try {
     const since = new Date(Date.now() - 30*864e5).toISOString();
-    const { data, error } = await sb.from('ad_clicks').select('created_at,ip,device,keyword,query,country,asorg').gte('created_at', since).order('created_at', { ascending:false }).limit(5000);
+    const { data, error } = await sb.from('ad_clicks').select('created_at,ip,device,keyword,query,country,asorg,path').gte('created_at', since).order('created_at', { ascending:false }).limit(5000);
     if (error) throw new Error(error.message.includes('does not exist') ? '클릭 기록 표가 아직 없습니다. ads_setup.sql 을 먼저 실행해 주세요.' : error.message);
     BLOCKED = new Set();
     try { (await call('ipblock/list')).items.forEach(x => BLOCKED.add(String(x.filterIp || x.ip || '').trim())); } catch(e){ $('blMsg').className = 'msg err'; $('blMsg').textContent = '네이버 차단 목록을 불러오지 못했습니다: ' + e.message; }
+    // 사이트 구분: 모두의덴탈마케팅 클릭은 경로 앞에 modoomarketing.co.kr 이 붙어 저장됨
+    data.forEach(r => r.site = /^modoomarketing/.test(r.path || '') ? '모두' : '디투');
     const by = {};
     data.forEach(r => (by[r.ip] = by[r.ip] || []).push(r));
     const list = Object.entries(by).map(([ip, rs]) => {
@@ -197,11 +199,13 @@ async function clicks(){
     $('ipTbl').querySelector('tbody').innerHTML = list.map(x => {
       const last = x.rs[0];
       const kws = [...new Set(x.rs.map(r => r.keyword || r.query).filter(Boolean))].slice(0,3).join(', ');
-      return `<tr><td class="l">${esc(x.ip)}</td><td class="l">${label(x)}</td><td>${x.rs.length}</td><td>${x.max24}</td><td class="l">${new Date(last.created_at).toLocaleString('ko-KR')}</td><td class="l">${esc(last.device)}</td><td class="l">${esc(kws)}</td><td class="l">${esc(last.country)} · ${esc(last.asorg)}</td><td class="l">${BLOCKED.has(x.ip) ? '<span class="pill ok">차단됨</span>' : (x.flag === 'ok' ? '' : `<button class="btn ghost blk" data-ip="${esc(x.ip)}" data-d="${esc(((x.foreign || x.host) ? '해외·서버 ' : '수동 ') + (last.country || '') + ' ' + (last.asorg || ''))}">차단 등록</button>`)}</td></tr>`;
+      const sites = [...new Set(x.rs.map(r => r.site))].map(s => `<span class="pill ${s === '모두' ? 'warn' : 'mute'}">${s === '모두' ? '모두의덴탈' : '디투덴탈'}</span>`).join(' ');
+      return `<tr><td class="l">${esc(x.ip)}</td><td class="l">${label(x)}</td><td>${x.rs.length}</td><td>${x.max24}</td><td class="l">${new Date(last.created_at).toLocaleString('ko-KR')}</td><td class="l">${esc(last.device)}</td><td class="l">${sites} ${esc(kws)}</td><td class="l">${esc(last.country)} · ${esc(last.asorg)}</td><td class="l">${BLOCKED.has(x.ip) ? '<span class="pill ok">차단됨</span>' : (x.flag === 'ok' ? '' : `<button class="btn ghost blk" data-ip="${esc(x.ip)}" data-d="${esc(((x.foreign || x.host) ? '해외·서버 ' : '수동 ') + (last.country || '') + ' ' + (last.asorg || ''))}">차단 등록</button>`)}</td></tr>`;
     }).join('') || '<tr><td class="l" colspan="8">최근 30일 광고 클릭 기록이 없습니다.</td></tr>';
     LAST_LIST = list;
     const bad = list.filter(x => x.flag === 'bad').length;
-    $('clMsg').textContent = `광고 클릭 ${data.length}건 · IP ${list.length}개 · 의심 ${bad}개`;
+    const nModoo = data.filter(r => r.site === '모두').length;
+    $('clMsg').textContent = `광고 클릭 ${data.length}건 (디투덴탈 ${data.length - nModoo} · 모두의덴탈마케팅 ${nModoo}) · IP ${list.length}개 · 의심 ${bad}개`;
   } catch(e){ $('clMsg').className = 'msg err'; $('clMsg').textContent = e.message; }
   busy(btn, false);
 }
