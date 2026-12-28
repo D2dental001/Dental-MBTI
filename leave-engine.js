@@ -28,6 +28,9 @@ const LEAVE_HOLIDAYS = {
   '2027-10-03':'개천절', '2027-10-04':'대체공휴일(개천절)', '2027-10-09':'한글날', '2027-10-11':'대체공휴일(한글날)',
   '2027-12-25':'성탄절', '2027-12-27':'대체공휴일(성탄절)'
 };
+// 시스템 시작일: 이 날짜 이전의 사용·조정 기록(수기 관리분)과 누적 잔여는 계산에서 제외합니다.
+// 시작일의 연차는 "현재 연차 연도의 발생분"으로 새로 지급되고, 이후 발생분은 입사일 기준으로 계속 쌓입니다.
+const LEAVE_SYSTEM_START = '2027-01-01';
 const LEAVE_HOLIDAY_LAST = '2027-12-31';   // 이 날짜 이후는 공휴일 정보가 없어 주말만 제외됩니다
 
 function lvP2(n){ return String(n).padStart(2,'0'); }
@@ -96,10 +99,10 @@ function leaveBalance(emp, asOf, usageRows, adjustRows){
   const w = emp && emp.hire_date ? lvWindow(emp.hire_date, asOf) : null;
   if(!w) return { ok:false, accrued:0, adjust:0, used:0, remain:0, start:'', endIncl:'', endEx:'', year:Number(asOf.slice(0,4)), accruedNote: emp && emp.hire_date ? '입사 전' : '입사일이 없습니다', adjustMemo:'' };
   const inWin = d => d >= w.S && d <= w.E;
-  const mine = (usageRows||[]).filter(r => r.employee_id === emp.id && inWin(r.leave_date));
+  const mine = (usageRows||[]).filter(r => r.employee_id === emp.id && inWin(r.leave_date) && r.leave_date >= LEAVE_SYSTEM_START);
   const used = mine.reduce((s,r)=>s+Number(r.days||0), 0);
   const usedToDate = mine.filter(r => r.leave_date <= asOf).reduce((s,r)=>s+Number(r.days||0), 0);
-  const adj = (adjustRows||[]).filter(x => x.employee_id === emp.id && inWin(String(x.period_start).slice(0,10)));
+  const adj = (adjustRows||[]).filter(x => x.employee_id === emp.id && inWin(String(x.period_start).slice(0,10)) && String(x.period_start).slice(0,10) >= LEAVE_SYSTEM_START);
   const adjust = adj.reduce((s,x)=>s+Number(x.adjust_days||0), 0);
   const adjustMemo = (adj.find(x=>x.memo) || {}).memo || '';
   return { ok:true, k:w.k, start:w.S, endIncl:w.E, endEx:lvAddDays(w.E,1), year:Number(w.S.slice(0,4)),
@@ -107,4 +110,4 @@ function leaveBalance(emp, asOf, usageRows, adjustRows){
            adjust, adjustMemo, used, usedToDate, planned: used - usedToDate, remain: w.accrued + adjust - used,
            daysToEnd: Math.round((lvParse(w.E) - lvParse(asOf))/86400000) };
 }
-if(typeof module !== 'undefined') module.exports = { LEAVE_HOLIDAYS, lvWindow, leaveBalance, lvIsWorkday, lvRangeDays, lvAddMonths, lvAddYears, lvAddDays };
+if(typeof module !== 'undefined') module.exports = { LEAVE_SYSTEM_START, LEAVE_HOLIDAYS, lvWindow, leaveBalance, lvIsWorkday, lvRangeDays, lvAddMonths, lvAddYears, lvAddDays };
