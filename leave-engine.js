@@ -98,14 +98,15 @@ function leaveBalance(emp, asOf, usageRows, adjustRows){
   asOf = asOf || lvToday();
   const w = emp && emp.hire_date ? lvWindow(emp.hire_date, asOf) : null;
   if(!w) return { ok:false, accrued:0, adjust:0, used:0, remain:0, start:'', endIncl:'', endEx:'', year:Number(asOf.slice(0,4)), accruedNote: emp && emp.hire_date ? '입사 전' : '입사일이 없습니다', adjustMemo:'' };
+  const cut = asOf >= LEAVE_SYSTEM_START ? LEAVE_SYSTEM_START : '0000-00-00';   // 2026년 이전 기준일(정산용 조회)은 기록을 그대로 사용
   const inWin = d => d >= w.S && d <= w.E;
-  const mine = (usageRows||[]).filter(r => r.employee_id === emp.id && inWin(r.leave_date) && r.leave_date >= LEAVE_SYSTEM_START);
+  const mine = (usageRows||[]).filter(r => r.employee_id === emp.id && inWin(r.leave_date) && r.leave_date >= cut);
   const used = mine.reduce((s,r)=>s+Number(r.days||0), 0);
   const usedToDate = mine.filter(r => r.leave_date <= asOf).reduce((s,r)=>s+Number(r.days||0), 0);
-  const adj = (adjustRows||[]).filter(x => x.employee_id === emp.id && inWin(String(x.period_start).slice(0,10)) && String(x.period_start).slice(0,10) >= LEAVE_SYSTEM_START);
+  const adj = (adjustRows||[]).filter(x => x.employee_id === emp.id && inWin(String(x.period_start).slice(0,10)) && String(x.period_start).slice(0,10) >= cut);
   const adjust = adj.reduce((s,x)=>s+Number(x.adjust_days||0), 0);
   const adjustMemo = (adj.find(x=>x.memo) || {}).memo || '';
-  return { ok:true, k:w.k, start:w.S, endIncl:w.E, endEx:lvAddDays(w.E,1), year:Number(w.S.slice(0,4)),
+  return { ok:true, cut, k:w.k, start:w.S, endIncl:w.E, endEx:lvAddDays(w.E,1), year:Number(w.S.slice(0,4)),
            accrued:w.accrued, accruedNote:w.note, grants:w.grants, granted:w.granted, next:w.next,
            adjust, adjustMemo, used, usedToDate, planned: used - usedToDate, remain: w.accrued + adjust - used,
            daysToEnd: Math.round((lvParse(w.E) - lvParse(asOf))/86400000) };

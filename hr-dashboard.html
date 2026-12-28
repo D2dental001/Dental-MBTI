@@ -1924,7 +1924,7 @@ function lcRenderTable(){
 
 /* ----- 조정 (−/+) : 직원의 현재 연차 연도(입사일~다음 해 입사일 전날) 안에 저장된 조정값의 합 ----- */
 function lcWin(empId){ const emp = EMPLOYEES.find(e=>e.id===empId); return emp ? leaveSummary(emp, LC.y, LC.usage, LC.adjusts) : null; }
-function lcAdjRows(empId){ const w = lcWin(empId); if(!w || !w.ok) return []; return LC.adjusts.filter(x=>x.employee_id===empId && String(x.period_start).slice(0,10)>=(w.start>LEAVE_SYSTEM_START?w.start:LEAVE_SYSTEM_START) && String(x.period_start).slice(0,10)<=w.endIncl); }
+function lcAdjRows(empId){ const w = lcWin(empId); if(!w || !w.ok) return []; return LC.adjusts.filter(x=>x.employee_id===empId && String(x.period_start).slice(0,10)>=(w.start>w.cut?w.start:w.cut) && String(x.period_start).slice(0,10)<=w.endIncl); }
 function lcCurAdjust(empId){ return lcAdjRows(empId).reduce((a,x)=>a+Number(x.adjust_days||0),0); }
 function lcCurMemo(empId){ const r = lcAdjRows(empId).find(x=>x.memo); return r ? r.memo : ''; }
 function lcAdjBy(empId, delta){ lcAdjSet(empId, Math.round((lcCurAdjust(empId) + delta)*100)/100); }
@@ -1933,7 +1933,7 @@ async function lcAdjSet(empId, val, memoOverride){
   const v = Math.round((Number(val)||0)*100)/100;
   const memo = memoOverride !== undefined ? (memoOverride||null) : (lcCurMemo(empId) || null);
   const rows = lcAdjRows(empId);
-  const keyDate = rows.length ? String(rows[0].period_start).slice(0,10) : (w.start>LEAVE_SYSTEM_START?w.start:LEAVE_SYSTEM_START);   // 이미 저장된 날짜가 있으면 그 행에 합계를 저장
+  const keyDate = rows.length ? String(rows[0].period_start).slice(0,10) : (w.start>w.cut?w.start:w.cut);   // 이미 저장된 날짜가 있으면 그 행에 합계를 저장
   try{
     await hrUpsertLeaveAdjust({ employee_id: empId, period_start: keyDate, adjust_days: v, memo });
     for(const x of rows.slice(1)){ await hrUpsertLeaveAdjust({ employee_id: empId, period_start: String(x.period_start).slice(0,10), adjust_days: 0, memo: x.memo||null }); }
@@ -2047,7 +2047,7 @@ function lcRenderDetail(){
     <details style="margin-top:8px;"><summary style="cursor:pointer;font-weight:700;">이번 연차 연도 발생 내역 (${s.start} ~ ${s.endIncl})</summary>${grantRows}</details>`;
   const memoEl = document.getElementById('lcDetailMemo');
   if(document.activeElement !== memoEl) memoEl.value = s.adjustMemo || '';
-  const rows = LC.usage.filter(r=>r.employee_id===emp.id && r.leave_date>=s.start && r.leave_date>=LEAVE_SYSTEM_START && r.leave_date<=s.endIncl).sort((a,b)=>a.leave_date<b.leave_date?-1:1);
+  const rows = LC.usage.filter(r=>r.employee_id===emp.id && r.leave_date>=s.start && r.leave_date>=s.cut && r.leave_date<=s.endIncl).sort((a,b)=>a.leave_date<b.leave_date?-1:1);
   const today = dateToYMD(new Date());
   document.getElementById('lcDetailList').innerHTML = rows.length===0 ? '<div class="sched-empty">이 기간에 사용한 연차가 없습니다.</div>'
     : rows.map(r=>`<div class="lc-day-item" style="font-size:15px;"><span class="lc-chip" style="background:${lcColor(r)}">${leaveLabel(r)}</span>
