@@ -18,10 +18,39 @@ function pcKD(s){
 }
 
 /* 삭감 계산 — 원 단위 반올림 (엑셀 양식의 ROUND(기존×삭감률,0)과 같음) */
-function pcCalc(base, ratePct){
+function pcCalc(base, ratePct, cutMonths, instMonths){
   const b = Math.max(0, Math.round(Number(base) || 0)), r = Number(ratePct) || 0;
   const cut = Math.round(b * r / 100);
-  return { base: b, rate: r, cut, after: b - cut };
+  const cm = Math.max(1, Math.round(Number(cutMonths) || 6)), im = Math.max(1, Math.round(Number(instMonths) || 6));
+  const total = cut * cm;                       // 삭감 총액 = 월 감액금액 × 삭감 개월수
+  const inst = Math.round(total / im);          // 월 분할지급액 (원 단위 반올림)
+  const lastInst = total - inst * (im - 1);     // 마지막 달 = 단수 조정
+  return { base: b, rate: r, cut, after: b - cut, cutMonths: cm, instMonths: im, total, inst, lastInst, instAfter: b + inst };
+}
+/* 날짜 계산 (YYYY-MM-DD 문자열) */
+function pcAddMonths(ymd, n){
+  const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return '';
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1 + n, +m[3]));
+  if(d.getUTCDate() !== +m[3]) d.setUTCDate(0);   // 말일 보정
+  return d.toISOString().slice(0, 10);
+}
+function pcAddDays(ymd, n){
+  const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return '';
+  return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + n)).toISOString().slice(0, 10);
+}
+/* 시작일 + 개월수 → 종료일 (예: 2027-01-01 + 6개월 → 2027-06-30) */
+function pcEndFromStart(start, months){ const x = pcAddMonths(start, months); return x ? pcAddDays(x, -1) : ''; }
+/* 적용 종료일 다음 날이 1일이면 그 달부터, 아니면 다음 달부터 M개월 → {from:'2027년 7월', to:'2027년 12월'} */
+function pcInstRange(end, M){
+  const m = String(end || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return null;
+  const nx = pcAddDays(end, 1);
+  const first = nx.slice(8, 10) === '01' ? nx.slice(0, 8) + '01' : pcAddMonths(nx.slice(0, 8) + '01', 1);
+  const last = pcAddMonths(first, M - 1);
+  const f = s => `${Number(s.slice(0, 4))}년 ${Number(s.slice(5, 7))}월`;
+  const sameYear = first.slice(0, 4) === last.slice(0, 4);
+  // 표 칸용 줄바꿈 표기: 같은 해면 "2027년 7월 ~ 12월", 해가 바뀌면 두 줄로 나눔
+  const cell = sameYear ? `${f(first)} ~ ${Number(last.slice(5, 7))}월<br>(${M}개월)` : `${f(first)} ~<br>${f(last)} (${M}개월)`;
+  return { from: f(first), to: f(last), cell };
 }
 
 /* ---------------------------- 화면·인쇄 스타일 ---------------------------- */
@@ -40,20 +69,20 @@ function pcInjectCss(){
   .pc-warn{color:#b45309;font-size:12.5px;margin:6px 0 0;}
   @media (max-width:640px){ .pc-result{grid-template-columns:1fr;} }
   .pc-wrap{overflow-x:auto;}
-  .pc-sheet{width:210mm;height:297mm;box-sizing:border-box;margin:0 auto;padding:15mm 19mm 12mm;background:#fff;border:1px solid var(--border,#e3e8f2);
-    box-shadow:0 2px 14px rgba(20,27,51,.06);color:#111;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-size:10.5pt;line-height:1.7;outline:none;overflow:hidden;}
+  .pc-sheet{width:210mm;height:297mm;box-sizing:border-box;margin:0 auto;padding:12mm 19mm 8mm;background:#fff;border:1px solid var(--border,#e3e8f2);
+    box-shadow:0 2px 14px rgba(20,27,51,.06);color:#111;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-size:10.3pt;line-height:1.6;outline:none;overflow:hidden;}
   .pc-sheet:focus{outline:2px dashed #7aa2ff;outline-offset:4px;}
   .pc-sheet h1{margin:0 0 2.5mm;text-align:center;font-size:22pt;font-weight:800;letter-spacing:.5mm;line-height:1.3;}
-  .pc-sheet .pc-sub{text-align:center;font-size:11pt;margin:0 0 8mm;}
+  .pc-sheet .pc-sub{text-align:center;font-size:11pt;margin:0 0 6mm;}
   .pc-sheet table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;}
-  .pc-sheet td{height:12mm;padding:0 2mm;text-align:center;vertical-align:middle;border:1.2px solid #fff;font-size:10.5pt;line-height:1.3;
+  .pc-sheet td{height:10.5mm;padding:0 2mm;text-align:center;vertical-align:middle;border:1.2px solid #fff;font-size:10.5pt;line-height:1.3;
     -webkit-print-color-adjust:exact;print-color-adjust:exact;word-break:keep-all;}
   .pc-sheet td.l{background:#e9edf2;font-weight:700;} .pc-sheet td.v{background:#eaf4ff;} .pc-sheet td.g{background:#e8f0e9;font-weight:700;}
   .pc-sheet td.v.big,.pc-sheet td.g.big{font-size:11pt;}
-  .pc-sheet .pc-h{margin:7mm 0 1.5mm;font-weight:700;font-size:10.5pt;}
-  .pc-sheet .pc-art{margin:6.5mm 0 0;text-align:left;word-break:keep-all;}
-  .pc-sheet table.pc-per{margin-top:5.5mm;} .pc-sheet table.pc-per td.pl{text-align:left;padding-left:5mm;}
-  .pc-sheet .pc-date{margin:11mm 0 0;text-align:center;}
+  .pc-sheet .pc-h{margin:5mm 0 1.5mm;font-weight:700;font-size:10.5pt;}
+  .pc-sheet .pc-art{margin:4.5mm 0 0;text-align:left;word-break:keep-all;}
+  .pc-sheet table.pc-per{margin-top:4mm;} .pc-sheet table.pc-per td.pl{text-align:left;padding-left:5mm;}
+  .pc-sheet .pc-date{margin:8mm 0 0;text-align:center;}
   .pc-sheet .pc-sign{margin:5mm 0 0;text-align:center;}
   @media print{
     #tab-cut.tab-panel{margin:0;padding:0;}
@@ -75,12 +104,20 @@ const PC_ARTICLES_2 = [
   '제5조 (자발적 합의) 근로자는 경영상황 및 급여 조정 내용을 설명받고 충분히 검토한 후 자유로운 의사로 동의한다. 동의 거부 자체를 이유로 불이익을 주지 않는다. 회사와 근로자는 각 1부를 보관한다.'
 ];
 
+/* 제3조의2 (삭감액의 분할 지급) 본문 */
+function pcInstText(d){
+  const rg = pcInstRange(d.end, d.instMonths);
+  const when = rg ? `종료 후 ${d.instMonths}개월간(${rg.from} ~ ${rg.to})` : `종료 후 ${d.instMonths}개월간`;
+  return `제3조의2 (삭감액의 분할 지급) 적용 기간 중 삭감된 급여의 총액(월 감액금액 ${d.base ? pcWon(d.cut) : '__________원'} × ${d.cutMonths}개월 = ${d.base ? pcWon(d.total) : '__________원'})은 적용 기간 ${when} 매월 급여에 포함하여 월 ${d.base ? pcWon(d.inst) : '__________원'}씩 분할 지급한다. (세후 실수령액 기준${d.base && d.lastInst !== d.inst ? ', 단수는 마지막 달에 조정' : ''})`;
+}
 function pcBuild(d){
   const blank = '&nbsp;';
   const per = `<tr>
       <td class="l" style="width:25%">적용 기간</td>
       <td class="v pl" colspan="3" style="text-align:left;padding-left:6mm;">시작일: ${d.start ? pcEsc(pcKD(d.start)) : '&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;'}
         <span style="display:inline-block;width:16mm"></span>종료일: ${d.end ? pcEsc(pcKD(d.end)) : '&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;'}</td></tr>`;
+  const rg = pcInstRange(d.end, d.instMonths);
+  const instRange = rg ? rg.cell : `종료 후 ${d.instMonths}개월간`;
   const signDate = d.signDate ? pcEsc(pcKD(d.signDate)) : '20&emsp;&emsp;&emsp;년&emsp;&emsp;&emsp;월&emsp;&emsp;&emsp;일';
   return `
     <h1>급여 삭감 동의서</h1>
@@ -98,8 +135,16 @@ function pcBuild(d){
       <tr><td class="l">월 감액금액</td><td class="g big">${d.base ? pcWon(d.cut) : blank}</td>
           <td class="l">변경 월 고정 실수령액</td><td class="g big">${d.base ? pcWon(d.after) : blank}</td></tr>
     </table>
+    <div class="pc-h">삭감액 분할지급 내역 (적용 기간 종료 후)</div>
+    <table>
+      <tr><td class="l" style="width:25%">삭감 총액 (${d.cutMonths}개월)</td><td class="g big" style="width:25%">${d.base ? pcWon(d.total) : blank}</td>
+          <td class="l" style="width:25%">분할지급 기간</td><td class="v" style="width:25%">${instRange}</td></tr>
+      <tr><td class="l">월 분할지급액</td><td class="g big">${d.base ? pcWon(d.inst) : blank}</td>
+          <td class="l">분할지급 기간 월 실수령액</td><td class="g big">${d.base ? pcWon(d.instAfter) : blank}</td></tr>
+    </table>
     ${PC_ARTICLES.map(t => `<p class="pc-art">${pcEsc(t)}</p>`).join('')}
     <table class="pc-per">${per}</table>
+    <p class="pc-art">${pcEsc(pcInstText(d))}</p>
     ${PC_ARTICLES_2.map(t => `<p class="pc-art">${pcEsc(t)}</p>`).join('')}
     <div class="pc-date">${signDate}</div>
     <div class="pc-sign" style="margin-top:7mm;">근로자 성명: ____________________ (서명 또는 인)</div>
@@ -121,6 +166,13 @@ function pcInit(){
     }
     rate.value = 15;
   }
+  ['pcCutM', 'pcInstM'].forEach(id => {
+    const el = pcEl(id);
+    if(!el.options.length){
+      for(let n = 1; n <= 12; n++){ const o = document.createElement('option'); o.value = n; o.textContent = n + '개월'; el.appendChild(o); }
+      el.value = 6;
+    }
+  });
   const prev = sel.value || PC_EMP_ID;
   sel.innerHTML = '<option value="">— 직원을 선택하세요 —</option>';
   [...pcEmps()].sort((a, b) => pcRetired(a) - pcRetired(b)).forEach(e => {
@@ -143,10 +195,19 @@ function pcOnEmp(){
 
 function pcData(){
   const emp = pcEmps().find(e => e.id === pcEl('pcEmp').value);
-  const c = pcCalc(pcNum(pcEl('pcBase').value), pcEl('pcRate').value);
+  const c = pcCalc(pcNum(pcEl('pcBase').value), pcEl('pcRate').value, pcEl('pcCutM').value, pcEl('pcInstM').value);
   return { emp, ...c, name: emp ? emp.name : '', position: emp ? (emp.position || '') : '', birth: emp ? (emp.birth || '') : '',
            start: pcEl('pcStart').value, end: pcEl('pcEnd').value, signDate: pcEl('pcSign').value };
 }
+
+/* 시작일·삭감 개월수가 바뀌면 종료일을 자동으로 채웁니다 (종료일을 직접 고치면 그 값을 유지) */
+let PC_END_AUTO = true;
+function pcOnStartOrMonths(){
+  const st = pcEl('pcStart').value, n = Number(pcEl('pcCutM').value) || 6;
+  if(st && (PC_END_AUTO || !pcEl('pcEnd').value)){ pcEl('pcEnd').value = pcEndFromStart(st, n); PC_END_AUTO = true; }
+  pcRender();
+}
+function pcOnEnd(){ PC_END_AUTO = false; pcRender(); }
 
 function pcRender(){
   const d = pcData();
@@ -159,6 +220,11 @@ function pcRender(){
   } else info.textContent = '직원을 선택하면 직원 관리에 입력된 실수령급여와 기타수당 합계가 자동으로 들어갑니다.';
   pcEl('pcCutAmt').textContent = d.base ? pcWon(d.cut) : '-';
   pcEl('pcNewAmt').textContent = d.base ? pcWon(d.after) : '-';
+  pcEl('pcTotalAmt').textContent = d.base ? pcWon(d.total) : '-';
+  pcEl('pcInstAmt').textContent = d.base ? pcWon(d.inst) : '-';
+  pcEl('pcInstAfter').textContent = d.base ? pcWon(d.instAfter) : '-';
+  const rg = pcInstRange(d.end, d.instMonths);
+  pcEl('pcInstPeriod').textContent = rg ? `${rg.from} ~ ${rg.to} (${d.instMonths}개월)` : `적용 기간 종료 후 ${d.instMonths}개월 (종료일을 입력하면 기간이 표시됩니다)`;
   const w = [];
   if(d.emp && !d.base) w.push('직원 관리에 실수령급여가 입력되어 있지 않습니다. 위 칸에 금액을 직접 입력해 주세요.');
   if(d.start && d.end && d.end < d.start) w.push('종료일이 시작일보다 앞입니다. 날짜를 확인해 주세요.');
@@ -178,4 +244,4 @@ function pcPrint(){
   setTimeout(() => { document.title = old; }, 500);
 }
 
-if(typeof module !== 'undefined') module.exports = { pcCalc, pcBuild, pcKD, PC_RATE_MIN, PC_RATE_MAX };
+if(typeof module !== 'undefined') module.exports = { pcCalc, pcBuild, pcKD, pcEndFromStart, pcInstRange, pcInstText, PC_RATE_MIN, PC_RATE_MAX };
